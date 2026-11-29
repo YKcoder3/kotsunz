@@ -1254,6 +1254,90 @@
     .sptiers.p3 .spt b{font-size:17px}.sptiers.p3 .spt .bolt{display:none}
     .sp2 .spstate{display:none}
   }
+
+  /* =================================================================
+     v9 KOバトルの演出：HP表示・KO・逆転・観戦とおじゃま
+     ================================================================= */
+  .gtop .alivec{font-size:12px;font-weight:900;color:var(--sub);margin-left:auto;margin-right:8px;white-space:nowrap}
+  .gtop .alivec b{color:var(--ink);font-size:15px;margin:0 1px}
+  .rs .hpb{height:7px;border-radius:4px}
+  .rs .hpb i.mid{background:#F2B233}
+  .rs .hpb i.low{background:var(--bad);animation:hpblink .8s infinite}
+  @keyframes hpblink{50%{opacity:.45}}
+  .rs .hpn{font-size:11px}
+  .rs .pinch{position:absolute;left:50%;top:31px;transform:translateX(-50%);background:var(--bad);color:#fff;font-size:9px;font-weight:900;border-radius:999px;padding:0 5px;line-height:14px;white-space:nowrap;z-index:3;box-shadow:0 2px 6px rgba(217,75,75,.5);animation:pinchpop 1s ease-in-out infinite}
+  .rs .pinch.one{background:linear-gradient(90deg,#ff3b3b,#ff8a00)}
+  @keyframes pinchpop{50%{transform:translateX(-50%) scale(1.12)}}
+  .rs.leader:not(.ok) .pic{box-shadow:0 0 0 2px #FFC531;border-radius:50%}
+  .rs .ghosticon{position:absolute;right:-4px;top:22px;font-size:15px;z-index:3;animation:bob 1.2s ease-in-out infinite}
+  .rs.koed{opacity:1}
+  .rs.koed .pic{animation:kohit .9s ease-out forwards}
+  @keyframes kohit{0%{filter:brightness(3) saturate(0);transform:scale(1.25)}40%{filter:none;transform:scale(.9) rotate(-8deg)}100%{filter:grayscale(1);opacity:.45;transform:rotate(-8deg)}}
+  .rs .kostamp{position:absolute;left:50%;top:14px;font-family:var(--round);font-weight:900;font-size:13px;color:#fff;background:var(--bad);border:2px solid #fff;border-radius:6px;padding:0 4px;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap;animation:kostampin .5s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes kostampin{0%{transform:translateX(-50%) scale(3) rotate(-30deg);opacity:0}100%{transform:translateX(-50%) scale(1) rotate(-14deg);opacity:1}}
+  .rs.rev .pic{animation:revglow 1.6s ease-out}
+  @keyframes revglow{0%{box-shadow:0 0 0 0 rgba(255,197,49,.9);border-radius:50%}50%{box-shadow:0 0 24px 8px rgba(255,197,49,.85);border-radius:50%}100%{box-shadow:none}}
+  .rs .revtag{position:absolute;left:50%;top:-6px;background:linear-gradient(90deg,#FFD866,#FF7A1C);color:#2a1600;font-size:9px;font-weight:900;border-radius:999px;padding:0 6px;line-height:15px;white-space:nowrap;z-index:5;animation:revpop .45s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes revpop{0%{transform:translateX(-50%) scale(2.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+  .myhud.mid .hpbar i{background:#F2B233}
+  .myhud.out{display:none}
+  .myhud.low .hpbar i{animation:hpblink .8s infinite}
+  .banner.ghostb{background:linear-gradient(90deg,#3b2a8a,#7B5CFF);color:#fff;font-size:18px}
+  /* 大きい演出（KO・逆転・FINISH） */
+  .bigfx{position:fixed;inset:0;z-index:18;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;overflow:hidden}
+  .bigfx.on{animation:bigfxin 1.7s ease-out forwards}
+  @keyframes bigfxin{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+  .bigfx .bf-main{position:relative;font-family:var(--round);font-weight:900;font-size:64px;line-height:1.05;color:#fff;-webkit-text-stroke:2px #111;text-shadow:0 6px 0 #111;animation:bfslam .55s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
+  .bigfx .bf-sub{position:relative;margin-top:14px;font-weight:900;font-size:17px;color:#fff;background:#111;border-radius:999px;padding:6px 16px;max-width:92vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:fadein0 .4s .25s both}
+  @keyframes bfslam{0%{transform:scale(3.2) rotate(-10deg);opacity:0}55%{transform:scale(.92) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-4deg)}}
+  .bigfx.ko{background:radial-gradient(circle at 50% 45%,rgba(217,75,75,.55),rgba(80,0,0,0) 70%)}
+  .bigfx.ko .bf-main{color:#FF4D4D;font-size:76px}
+  .bigfx.rev{background:radial-gradient(circle at 50% 45%,rgba(255,216,102,.65),rgba(255,122,28,0) 70%)}
+  .bigfx.rev .bf-main{color:#FFD84D;-webkit-text-stroke:2px #3a1d00;text-shadow:0 6px 0 #3a1d00,0 0 26px rgba(255,184,0,.8)}
+  .bigfx.fin{background:radial-gradient(circle at 50% 45%,rgba(255,216,77,.5),rgba(0,0,0,0) 70%)}
+  .bigfx.fin .bf-main{font-size:72px;color:#FFD84D}
+  .bigfx .bf-rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:50%;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.28) 0 6deg,transparent 6deg 18deg);animation:spin 6s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%);mask-image:radial-gradient(circle,#000 8%,transparent 55%)}
+  body.koshake #s-game{animation:tshake .5s}
+  body.revflash::after{content:"";position:fixed;inset:0;background:#FFE27A;opacity:0;pointer-events:none;z-index:40;animation:hurt .6s ease-out}
+  /* 自分がKOされたとき */
+  .ov.ko .kotext{font-family:var(--round);letter-spacing:.02em;text-shadow:0 8px 0 rgba(0,0,0,.35);animation:bfslam .6s cubic-bezier(.2,1.6,.4,1) both}
+  .ov.ko .kocrack{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 48.7%,rgba(255,255,255,.55) 49%,transparent 49.3%),linear-gradient(65deg,transparent 58.7%,rgba(255,255,255,.4) 59%,transparent 59.3%),linear-gradient(160deg,transparent 30.7%,rgba(255,255,255,.35) 31%,transparent 31.3%);animation:fadein0 .2s both}
+  .ov.ko .koby{position:relative;margin-top:12px;font-weight:900;font-size:17px}
+  .ov.ko .kosub{position:relative;margin-top:8px;font-weight:700;font-size:13px;opacity:.85;max-width:300px;line-height:1.5}
+  /* おじゃま（目かくし） */
+  .jamcover{position:fixed;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:18px;background:repeating-linear-gradient(135deg,#2a1b6e 0 14px,#3b2a8a 14px 28px);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(42,27,110,.45);animation:jamin .35s cubic-bezier(.2,1.6,.4,1) both}
+  .jamcover .jg{font-size:46px;line-height:1;animation:bob 1s ease-in-out infinite}
+  .jamcover .jt{font-family:var(--round);font-size:20px}
+  .jamcover .jn{font-size:13px;opacity:.85}
+  @keyframes jamin{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+  .jamcover.out{animation:tout .3s forwards}
+  .choices.jammed button{filter:blur(7px);pointer-events:none}
+  /* 観戦パネル（KOされた人） */
+  .ghost{background:linear-gradient(160deg,#2A1B6E,#1E1B3A);color:#fff;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 20px rgba(42,27,110,.25)}
+  .ghost .gh-hd{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}
+  .ghost .gh-hd small{font-weight:700;font-size:11px;opacity:.7;margin-left:auto}
+  .ghost .gh-t{font-weight:900;font-size:13px;margin-bottom:4px}
+  .ghost .gh-d{font-size:11px;opacity:.75;font-weight:700;margin-bottom:6px;line-height:1.45}
+  .ghost .gh-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .ghost .gh-row::-webkit-scrollbar{display:none}
+  .ghost .gh-p{flex:none;appearance:none;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;font:inherit;font-size:11px;font-weight:800;padding:5px 6px;width:68px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+  .ghost .gh-p .pic{width:36px;height:36px;background:#fff;border-radius:10px;overflow:hidden}
+  .ghost .gh-p .pic svg{width:100%;height:100%}
+  .ghost .gh-p span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ghost .gh-p small{font-size:9px;opacity:.8}
+  .ghost .gh-p:disabled{opacity:.35}
+  .ghost .gh-p.jam:not(:disabled){border-color:#B79CFF;animation:glow2 1.4s ease-in-out infinite}
+  @keyframes glow2{50%{box-shadow:0 0 0 4px rgba(183,156,255,.55)}}
+  .ghost .gh-p.sel{border-color:#FFD84D;background:rgba(255,216,77,.18)}
+  .ghost .gh-done{font-size:13px;font-weight:800;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+  .ghost .gh-hint{font-size:11px;font-weight:700;opacity:.7;margin-top:6px}
+  /* 結果：優勝予想 */
+  .eguess{margin:4px 0;border-radius:16px;background:#F2EEFF;padding:10px 12px;font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:4px}
+  .eguess .gt{font-weight:900}
+  .eguess .hit{color:#16916A}
+  .eguess .miss{color:var(--sub)}
+  .rk .hitb{font-size:11px;font-weight:900;color:#16916A;margin-left:4px}
+  .setnote{font-size:11px;color:var(--sub);font-weight:700;margin:6px 2px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1397,7 +1481,7 @@
     </div>
     <div class="pgrid" id="l-players"></div>
     <div class="mine" id="l-me"></div>
-    <button class="setrow" id="l-set"><span class="sl">ジャンル・問題数</span><span class="sv" id="l-genre-text"></span><span class="chev" id="l-set-chev">›</span></button>
+    <button class="setrow" id="l-set"><span class="sl">ジャンル・問題数・ルール</span><span class="sv" id="l-genre-text"></span><span class="chev" id="l-set-chev">›</span></button>
     <div class="spacer"></div>
     <div class="dock">
       <div class="status" id="l-status"></div>
@@ -1409,16 +1493,18 @@
   <!-- ゲーム -->
   <section id="s-game" hidden>
     <div class="roster" id="g-roster"></div>
-    <div class="gtop"><span id="g-round"></span><span class="genre" id="g-genre"></span></div>
+    <div class="gtop"><span id="g-round"></span><span class="alivec" id="g-alive"></span><span class="genre" id="g-genre"></span></div>
     <div class="qcard" id="g-card"></div>
     <div class="skev" id="g-skev" aria-live="polite"></div>
     <div class="timer"><i id="g-timer"></i></div>
     <div class="choices" id="g-choices"></div>
     <div class="sppanel" id="g-sp" hidden></div>
+    <div class="ghost" id="g-ghost" hidden></div>
     <div class="gstat" id="g-stat"></div>
     <div class="res" id="g-res" hidden></div>
     <div class="banner" id="g-banner"></div>
     <div class="spfx" id="g-spfx" aria-hidden="true"></div>
+    <div class="bigfx" id="g-bigfx" aria-live="polite"></div>
     <div class="myhud" id="g-me">
       <div class="pic" id="gm-pic"></div>
       <div class="tx">
@@ -1438,6 +1524,7 @@
     <div class="rewards" id="e-rw"></div>
     <div class="lvup" id="e-lv"></div>
     <div class="plist" id="e-rank"></div>
+    <div class="eguess" id="e-guess" hidden></div>
     <p style="text-align:center;font-weight:900" id="e-rule" hidden></p>
     <p class="muted" style="text-align:center" id="e-save"></p>
     <div class="status" id="e-status"></div>
@@ -1471,7 +1558,7 @@
   <p style="opacity:.75;font-size:12px;margin-top:6px">10文字まで。空にするともとの名前にもどります。</p>
   <div class="row" style="max-width:300px;width:100%;margin-top:14px"><button class="btn ghost" style="color:#fff;border-color:#fff" id="b-rn-cancel">やめる</button><button class="btn" style="background:#fff;color:#111" id="b-rn-ok">決定</button></div>
 </div>
-<div class="ov ko" id="ko" hidden><div class="kotext">KO</div><p>HPが0になった…あとは観戦しよう</p></div>
+<div class="ov ko" id="ko" hidden><div class="kocrack"></div><div class="kotext">K.O.</div><p class="koby" id="ko-by">HPが0になった…</p><p class="kosub" id="ko-sub">あとは観戦しよう</p></div>
 <div class="shbg" id="shbg"></div>
 
 <!-- 図鑑 -->
@@ -1499,11 +1586,14 @@
 
 <!-- ジャンル・問題数（ホスト） -->
 <div class="sheet tall" id="sh-genre">
-  <div class="shhead"><h2>ジャンル・問題数</h2><button class="xbtn" data-close>決定</button></div>
+  <div class="shhead"><h2>ジャンル・問題数・ルール</h2><button class="xbtn" data-close>決定</button></div>
   <p class="lbl">問題数</p>
   <div class="seg" id="l-count-seg"><button data-n="5">5問</button><button data-n="10">10問</button><button data-n="15">15問</button></div>
   <div id="l-cpu-box" hidden><p class="lbl">CPUの強さ</p>
   <div class="seg" id="l-cpu-seg"><button data-lv="easy">よわい</button><button data-lv="normal">ふつう</button><button data-lv="hard">つよい</button></div></div>
+  <div id="l-jam-box"><p class="lbl" style="margin-top:12px">KOされた人の「おじゃま」</p>
+  <div class="seg" id="l-jam-seg"><button data-j="1">あり</button><button data-j="0">なし</button></div>
+  <p class="setnote">KOされた人が1試合に1回だけ、生きている人をえらんで「おじゃま」できます。えらばれた人は、次の問題の選択肢が2秒見えなくなります。</p></div>
   <div class="row" style="margin-top:12px"><p class="lbl" style="margin:0;align-self:center" id="l-genre-sum"></p></div>
   <div id="l-genres"></div>
 </div>
@@ -1546,6 +1636,7 @@
   <div class="about">
     <p><b>遊びかた</b>　ホストが部屋を作り、招待リンクかコードでみんなが入ります（最大10人）。ゲームを始めるには、全員が近くの人とスマホをコツンしてキャラを生む必要があります（試作では2人で同時に「コツンした！」を押しても成立）。速く正解した人ほど、たくさんの相手に大きなダメージを与えます。</p>
     <p><b>必殺技</b>　ジャンルが出てから問題が出るまでに、自分のキャラの必殺技を、小（25）・中（55）・大（90）からえらびます。攻撃の技は1位で正解したとき、回復の技は正解したときに発動してゲージを使います（不発ならゲージは使いません）。防御の技は、まちがえても・時間切れでも発動して、受けるダメージを減らします。だれが何を使ったかは、答え合わせのあとに全員に出ます。</p>
+    <p><b>KOのあと</b>　KOされても観戦しながら、だれが優勝するか1回だけ予想できます（結果画面で発表）。ホストが「おじゃま あり」にしていれば、1試合に1回だけ、生きている人をえらんで「おじゃま」できます。えらばれた人は、次の問題の選択肢が2秒見えなくなります（2秒より速くは押せません）。</p>
     <p><b>コラボ</b>　他社の作品（Disney・アニメ・ドラマなど）とのコラボは、権利者の許可がないので入れていません。<button class="linkbtn" id="b-collab" type="button">コラボ枠の管理画面（すべてロック中）</button></p>
     <p><b>記録とアカウント</b>　アカウント（ニックネームとあいことば）とキャラ・戦績は、このスマホのブラウザの中だけに保存し、サーバーには送りません。あいことばはそのままではなく、変換した値（ハッシュ）だけを保存します。引き継ぎのときだけ、暗号化したデータを公開の中継サーバーに一時的に置きます。</p>
     <p><b>通信</b>　対戦中は、ニックネーム・キャラ・答えだけを公開の中継サーバーを通して部屋の人に送ります。本名・位置情報・写真・連絡先は集めません。ニックネームに本名は入れないでね。</p>
@@ -1678,6 +1769,8 @@
   const BASE_LIMIT = 10000;                          // 1問の制限時間
   const COUNTDOWN = 5000, RESULT_MS = 4300;           // ジャンル発表から問題まで5秒（このあいだに技をえらぶ）
   const SP_CLOSE = 400;                               // 問題が出る400ミリ秒前で、技の宣言をしめきる
+  const JAM_MS = 2000;                                // KOされた人の「おじゃま」：選択肢が2秒見えなくなる
+  const ONE_HIT = 14;                                 // 1位の攻撃（8×1.8＝14.4以上）1発でKOになるHP
   const STORE = "kotsunz-hayaoshi-v1";
 
   function rid(n){ const c = "abcdefghijkmnpqrstuvwxyz23456789"; let s = ""; const a = new Uint32Array(n); crypto.getRandomValues(a); for(const v of a) s += c[v % c.length]; return s; }
@@ -4566,7 +4659,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     opts = opts || {};
     roomCode = code;
     H = { code, players: new Map(), order: [], genres: new Set(POPULAR_GENRES), count: 10, phase: "lobby", spikes: [], game: null, cpuLv: (S.cpuLv in CPU_LV) ? S.cpuLv : "normal",
-          online: !!opts.online, expect: opts.expect || 1, t0: performance.now(), queue: opts.queue || "all" };
+          online: !!opts.online, expect: opts.expect || 1, t0: performance.now(), queue: opts.queue || "all", jam: !opts.online && S.jam !== false };
     if(H.online){ const q = rqOf(H.queue); H.genres = new Set(q.genres || Object.keys(GENRES)); }
     addPlayer("host", S.name, S.deviceId, myFighter(), false);
     H.players.get("host").today = todayBumps(); H.players.get("host").title = eqTitle(); H.players.get("host").rp = P().rk.rp;
@@ -4596,7 +4689,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     }else{ p.gone = true; toast(p.name + "の接続が切れました"); }
   }
   function lobbyView(){
-    return { t:"lobby", lv: H.lv || 0, online: !!H.online, queue: H.queue || "all", code: H.code, phase: H.phase, count: H.count, genres: [...H.genres], demo, cpuLv: H.cpuLv || "normal",
+    return { t:"lobby", lv: H.lv || 0, online: !!H.online, queue: H.queue || "all", code: H.code, phase: H.phase, count: H.count, genres: [...H.genres], demo, cpuLv: H.cpuLv || "normal", jam: !!H.jam,
       players: H.order.map(id => { const p = H.players.get(id); return { id, name: p.name, fighter: p.fighter, bumps: p.bumps.size, host: id === "host", cpu: p.cpu, title: p.title || "", rp: p.rp || 0 }; }) };
   }
   function pushLobby(){ if(H){ H.lv = (H.lv || 0) + 1; bcast(lobbyView()); } }
@@ -4643,6 +4736,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
           if(G.q && G.lastQ) sendTo(from, G.lastQ);
           else if(G.lastRes && G.lastRes.r === G.r){ if(G.lastQ && G.lastQ.r === G.r) sendTo(from, G.lastQ); sendTo(from, G.lastRes); }
           sendTo(from, spView(p));
+          if(G.jams && G.q) for(const [to, fr] of G.jams) sendTo(from, jamMsg(G, fr, to));
         }
         else if(H.phase === "end" && H.lastEnd) sendTo(from, H.lastEnd);
         break;
@@ -4651,6 +4745,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       case "fighter": if(p && H.phase !== "game"){ const c = sanitize(m.c); if(c){ p.fighter = c; pushLobby(); } } break;
       case "ans": if(p) answer(from, m.r, m.c, m.ms); break;
       case "skill": if(p) onSkillIntent(from, m); break;
+      case "jam": if(p) onJam(from, m); break;
+      case "guess": if(p) onGuess(from, m); break;
       case "mfail": if(p) onMediaFail(from, m); break;
     }
   }
@@ -4710,6 +4806,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       p.max = maxHp(p.fighter); p.hp = p.max; p.alive = true; p.streak = 0; p.correct = 0; p.totalMs = 0; p.outR = null;
       // 必殺技（試合のあいだだけホストが持つ。クライアントの値は信用しない）
       p.meter = SPC.meter.initial; p.fstreak = 0; p.sealNext = false; p.sealedR = -1; p.immuneTo = -1; p.hintNext = false; p.focusNext = 0; p.focusRes = 0; p.spSeq = -1; p.skills = 0;
+      p.jamUsed = false; p.guess = null;     // KOされたあとの「おじゃま」（1回）と優勝予想
     }
     H.game = { id: rid(6), r: -1, total: H.count, genres: [...H.genres], used: seenSet(), q: null, ans: new Map(), timer: null, limit: {}, intent: new Map(), nonces: new Map() };
     bcast(startView());
@@ -4743,7 +4840,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     // 同じジャンルが続かないようにする
     const pool = G.genres.length > 1 ? G.genres.filter(g => g !== G.lastGenre) : G.genres;
     const genre = pick(pool); G.lastGenre = genre;
-    const q = makeQuestion(genre, G.used); G.q = q; G.ans = new Map();
+    const q = makeQuestion(genre, G.used); G.q = q; G.ans = new Map(); G.jams = new Map();
     if(DEBUG && window.__dbgImg){ q.img = window.__dbgImg; window.__dbgImg = null; }
     const limit = {}, hide = {};
     for(const p of alive){
@@ -4762,6 +4859,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     bcast(G.lastQ);
     for(const p of alive) if(!p.cpu) sendTo(p.id, spView(p));
     for(const p of alive) if(p.cpu) cpuDeclare(p);
+    cpuGhosts(G);
     G.timer = setTimeout(resolveQ, COUNTDOWN + Math.max(...Object.values(limit)) + 1500);
     const CL = CPU_LV[H.cpuLv] || CPU_LV.normal;
     for(const p of alive) if(p.cpu){
@@ -4773,7 +4871,9 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const G = H && H.game; if(!G || !G.q || r !== G.r) return;
     const p = H.players.get(id); if(!p || !p.alive || G.ans.has(id)) return;
     const lim = G.limit[id] || BASE_LIMIT;
-    G.ans.set(id, { c: Number.isInteger(c) && c >= 0 && c < 4 ? c : -1, ms: Math.max(0, Math.min(+ms || lim, lim)) });
+    let t = Math.max(0, Math.min(+ms || lim, lim));
+    if(G.jams && G.jams.has(id)) t = Math.max(t, Math.min(JAM_MS, lim));   // おじゃまされた人は、2秒より速くは押せない
+    G.ans.set(id, { c: Number.isInteger(c) && c >= 0 && c < 4 ? c : -1, ms: t });
     bcast({ t:"answered", r, ids: [...G.ans.keys()] });
     if(live().every(x => G.ans.has(x.id) || x.gone)){ clearTimeout(G.timer); G.timer = setTimeout(resolveQ, 600); }
   }
@@ -4795,7 +4895,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   function spView(p){
     const G = H.game; if(!G || !p) return { t:"sp" };
     const m = isK(p.fighter) ? KMASTER[p.fighter.cid] : null;
-    return { t:"sp", g: G.id, r: G.r, m: p.meter, sealed: p.sealedR === G.r, alive: !!p.alive, open: !!G.q && performance.now() < G.declareUntil,
+    return { t:"sp", g: G.id, r: G.r, m: p.meter, sealed: p.sealedR === G.r, alive: !!p.alive, open: !!G.q && performance.now() < G.declareUntil, gj: !!H.jam, ju: !!p.jamUsed, gs: p.guess || null,
              sk: m ? { n: m.skill.name, f: m.skill.fam, c: SK_CAT[m.skill.fam] } : null, av: spOwn(p.fighter), it: (G.intent.get(p.id) || null) && { k: G.intent.get(p.id).k, tier: G.intent.get(p.id).tier, n: G.intent.get(p.id).n } };
   }
   function onSkillIntent(id, m){
@@ -4819,6 +4919,50 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const msg = { t:"skack", g: G.id, r: m.r, n, ok: res[0], k: res[0] ? (m.k || null) : null, tier: res[0] && m.k ? m.tier : null, why: res[1] };
     G.nonces.set(key, msg);
     sendTo(id, msg);
+  }
+
+  // ---------- KOされた人：おじゃま（1試合に1回）と優勝予想（ホストが判定する） ----------
+  const jamMsg = (G, from, to) => ({ t:"jam", g: G.id, r: G.r, from, to, fn: (H.players.get(from) || {}).name || "", tn: (H.players.get(to) || {}).name || "", ms: JAM_MS });
+  function doJam(p, T){
+    const G = H.game; p.jamUsed = true; G.jams.set(T.id, p.id);
+    bcast(jamMsg(G, p.id, T.id));
+  }
+  function onJam(id, m){
+    const G = H.game, p = H.players.get(id), to = String(m.to || "");
+    const no = why => sendTo(id, { t:"jamack", ok: false, why, used: !!p.jamUsed });
+    if(!G || !G.q || m.r !== G.r || (m.g && m.g !== G.id)) return no("いまは使えません");
+    if(p.jamUsed && G.jams.get(to) === id) return sendTo(id, jamMsg(G, id, to));   // 同じおじゃまの送り直し
+    if(!H.jam) return no("この部屋では「おじゃま」はオフです");
+    if(p.alive) return no("KOされた人だけが使えます");
+    if(p.jamUsed) return no("おじゃまは1試合に1回だけです");
+    if(performance.now() > G.declareUntil) return no("問題が出る前に使ってね");
+    const T = H.players.get(to);
+    if(!T || !T.alive || T.gone || T.id === id) return no("その人にはおじゃまできません");
+    if(G.jams.has(T.id)) return no("その人はもう、ほかの人におじゃまされています");
+    doJam(p, T);
+  }
+  function onGuess(id, m){
+    const G = H.game, p = H.players.get(id);
+    const view = () => sendTo(id, { t:"gv", guess: p.guess || null, used: !!p.jamUsed });
+    if(!G || p.alive || p.guess) return view();
+    const T = H.players.get(String(m.to || ""));
+    if(!T || !T.alive || T.id === id) return view();
+    p.guess = T.id; view();
+    bcast({ t:"guessed", from: id, to: T.id, fn: p.name, tn: T.name });
+  }
+  // CPUもKOされたら、ときどきトップの人におじゃまする（練習で見られるように）
+  function cpuGhosts(G){
+    for(const p of H.players.values()){
+      if(!p.cpu || p.alive || p.outR == null) continue;
+      if(!p.guess){ const top = live().sort((a, b) => b.hp - a.hp)[0]; if(top){ p.guess = top.id; bcast({ t:"guessed", from: p.id, to: top.id, fn: p.name, tn: top.name }); } }
+      if(!H.jam || p.jamUsed || Math.random() < .5) continue;
+      const r = G.r;
+      setTimeout(() => {
+        if(!H || H.game !== G || G.r !== r || !G.q || p.jamUsed || performance.now() > G.declareUntil) return;
+        const T = live().filter(x => !x.gone && !G.jams.has(x.id)).sort((a, b) => b.hp - a.hp)[0];
+        if(T) doJam(p, T);
+      }, 900 + Math.random() * 2400);
+    }
   }
   // CPUの強さ（3段階）。正解する確率・押す速さ・技を使う回数がちがう
   const CPU_LV = {
@@ -4914,7 +5058,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const ps = [...H.players.values()];
     ps.sort((a, b) => (b.alive - a.alive) || (a.alive ? 0 : (b.outR ?? -1) - (a.outR ?? -1)) || (b.hp - a.hp) || (b.correct - a.correct) || ((a.correct ? a.totalMs / a.correct : 1e9) - (b.correct ? b.totalMs / b.correct : 1e9)));
     H.phase = "end"; H.game = null;
-    H.lastEnd = { t:"end", id: G ? G.id : rid(6), ranking: ps.map((p, i) => ({ id: p.id, place: i + 1, name: p.name, fighter: p.fighter, hp: p.hp, max: p.max, correct: p.correct, avg: p.correct ? Math.round(p.totalMs / p.correct) : null })) };
+    H.lastEnd = { t:"end", id: G ? G.id : rid(6), ranking: ps.map((p, i) => ({ id: p.id, place: i + 1, name: p.name, fighter: p.fighter, hp: p.hp, max: p.max, correct: p.correct, avg: p.correct ? Math.round(p.totalMs / p.correct) : null })),
+                  guesses: Object.fromEntries(ps.filter(p => p.guess).map(p => [p.id, p.guess])) };
     bcast(H.lastEnd);
   }
   function rematch(){ if(!H || H.phase !== "end") return; H.phase = "lobby"; pushLobby(); }
@@ -4969,6 +5114,10 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       case "sp": onSpView(m); break;
       case "skack": onSkAck(m); break;
       case "end": onEnd(m); break;
+      case "jam": onJamMsg(m); break;
+      case "jamack": if(VS.game){ const G = VS.game; G.ghost.jamWait = null; if(m.used) G.ghost.used = true; renderGhost(); } if(!m.ok && m.why) toast(String(m.why).slice(0, 40)); break;
+      case "gv": if(VS.game){ const G = VS.game; G.ghost.guessWait = null; if(m.guess) G.ghost.guess = String(m.guess); if(m.used) G.ghost.used = true; renderGhost(); } break;
+      case "guessed": onGuessed(m); break;
     }
   }
 
@@ -4992,6 +5141,9 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     if(kind === "crit"){ tone(660, .08, "square", .07); tone(990, .08, "square", .07, .08); tone(1480, .2, "square", .07, .16); }
     if(kind === "ko"){ tone(440, .15, "sawtooth", .07); tone(330, .15, "sawtooth", .07, .15); tone(220, .4, "sawtooth", .07, .3); }
     if(kind === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, "triangle", .1, i * .13));
+    if(kind === "rev"){ [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .14, "square", .06, i * .06)); tone(1568, .5, "triangle", .09, .4); }
+    if(kind === "fin"){ tone(110, .5, "sawtooth", .1); [784, 988, 1175, 1568].forEach((f, i) => tone(f, .25, "triangle", .1, .35 + i * .1)); }
+    if(kind === "jam"){ tone(520, .25, "sine", .07); tone(390, .25, "sine", .07, .18); tone(260, .45, "sine", .08, .36); }
     if(kind === "birth") [784, 988, 1175, 1568].forEach((f, i) => tone(f, .15, "triangle", .08, i * .09));
     if(kind.startsWith("charge")){ const g = +kind.slice(6) || 2, n = [0, 4, 4, 7, 12][g]; for(let i = 0; i < n; i++) tone(330 + i * (g === 4 ? 60 : 35), .08, "square", .04, i * (g === 4 ? .2 : .26)); }
     if(kind === "born1"){ tone(392, .12, "triangle", .08); tone(330, .25, "triangle", .08, .12); }
@@ -5130,7 +5282,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     }
     const isHost = role === "host";
     $("b-start").hidden = !isHost;
-    $("l-genre-text").textContent = L.genres.length + "ジャンル・" + L.count + "問" + (L.demo ? "・CPU" + ({ easy: "よわい", normal: "ふつう", hard: "つよい" })[L.cpuLv || "normal"] : "") + (L.genres.length <= 4 ? "（" + L.genres.map(g => GENRES[g]).join("・") + "）" : "");
+    $("l-genre-text").textContent = L.genres.length + "ジャンル・" + L.count + "問" + (L.demo ? "・CPU" + ({ easy: "よわい", normal: "ふつう", hard: "つよい" })[L.cpuLv || "normal"] : "") + (L.online ? "" : "・おじゃま" + (L.jam ? "あり" : "なし")) + (L.genres.length <= 4 ? "（" + L.genres.map(g => GENRES[g]).join("・") + "）" : "");
     $("l-set").disabled = !isHost || !!L.online; $("l-set-chev").hidden = !isHost || !!L.online;
     if(isHost){
       const gbox = $("l-genres");
@@ -5159,6 +5311,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       for(const b of $("l-count-seg").children) b.setAttribute("aria-pressed", +b.dataset.n === L.count ? "true" : "false");
       $("l-cpu-box").hidden = !L.demo;
       for(const b of $("l-cpu-seg").children) b.setAttribute("aria-pressed", b.dataset.lv === (L.cpuLv || "normal") ? "true" : "false");
+      $("l-jam-box").hidden = !!L.online;
+      for(const b of $("l-jam-seg").children) b.setAttribute("aria-pressed", (b.dataset.j === "1") === !!L.jam ? "true" : "false");
       const why = canStart();
       $("b-start").disabled = !!why;
       $("l-status").textContent = why || "全員そろいました。スタートできます！";
@@ -5235,7 +5389,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
 
   // ----- ゲームの画面 -----
   let qTimer = null, cdTimer = null, showTimer = null, fxTimers = [];
-  function stopGameTimers(){ clearInterval(qTimer); clearInterval(cdTimer); clearTimeout(showTimer); fxTimers.forEach(clearTimeout); fxTimers = []; stopMelody(); }
+  function stopGameTimers(){ clearInterval(qTimer); clearInterval(cdTimer); clearTimeout(showTimer); fxTimers.forEach(clearTimeout); fxTimers = []; stopMelody(); endJam(); }
   const later = (fn, ms) => fxTimers.push(setTimeout(fn, ms));
   function onStart(m){
     if(VS.game && m.id && VS.game.id === m.id && screen === "game"){
@@ -5245,11 +5399,13 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     }
     $("birth").hidden = true; closeSheets(); $("rename").hidden = true;
     VS.game = { id: m.id, total: m.total, r: -1, players: new Map(), order: [], myCorrect: 0, counted: new Set(),
-                sp: { m: SPC.meter.initial, r: -1, sealed: false, sk: null, sel: null, seq: 0, used: 0 } };
+                sp: { m: SPC.meter.initial, r: -1, sealed: false, sk: null, sel: null, seq: 0, used: 0 },
+                ghost: { used: false, guess: null, jamWait: null, guessWait: null }, jamOn: !!(VS.lobby && VS.lobby.jam), jamSet: new Set(), jamSeen: new Set() };
     for(const p of m.players){ const c = sanitize(p.fighter); VS.game.players.set(p.id, { id: p.id, name: String(p.name).slice(0, 10), fighter: c, hp: p.hp, max: p.max, alive: p.hp > 0 }); VS.game.order.push(p.id); }
     show("game"); renderRoster(); renderMe();
     $("g-card").textContent = ""; $("g-card").append(el("div", "count3", "BATTLE"), el("div", "muted", VS.game.order.length + "人で早押しバトル！"));
     $("g-choices").textContent = ""; $("g-res").hidden = true; $("g-stat").textContent = ""; $("g-round").textContent = ""; $("g-genre").textContent = "";
+    $("ko").hidden = true; $("g-bigfx").className = "bigfx"; renderGhost();
     sfx("go");
   }
   // 画面下にいつも出す、自分のキャラとHP
@@ -5262,10 +5418,12 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const r = Math.max(0, p.hp / p.max);
     $("gm-bar").style.width = (r * 100) + "%";
     $("g-me").classList.toggle("low", r <= .3 && p.alive);
+    $("g-me").classList.toggle("mid", r > .3 && r <= .5 && p.alive);
     $("g-me").classList.toggle("out", !p.alive);
     if(note !== undefined) $("gm-note").textContent = note;
     if(!p.alive) $("gm-note").textContent = "KO…観戦中";
-    renderMeter();
+    else if(p.hp <= ONE_HIT && !$("gm-note").textContent) $("gm-note").textContent = "⚠ あと1発でKO！ 先に正解して当てよう";
+    renderMeter(); renderGhost();
   }
   // 必殺技ゲージ（0〜100。25・55・90に目盛り。使える段階だけ光る）
   function renderMeter(){
@@ -5279,13 +5437,20 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   // marks: { id: 1,2,3…(正解の順位) | "ng"(不正解) | "none"(時間切れ) }
   function renderRoster(ans, marks){
     const G = VS.game; const box = $("g-roster"); box.textContent = "";
+    const alive = G.order.map(id => G.players.get(id)).filter(p => p && p.alive);
+    // HPがいちばん多い人（同点ならなし）
+    let lead = null; { let bh = -1, tie = false; for(const p of alive){ if(p.hp > bh){ lead = p.id; bh = p.hp; tie = false; } else if(p.hp === bh) tie = true; } if(tie || alive.length < 2) lead = null; }
+    const ac = $("g-alive"); ac.textContent = ""; if(G.order.length > 2){ ac.append(document.createTextNode("残り"), el("b", null, String(alive.length)), document.createTextNode("人")); }
     for(const id of G.order){
       const p = G.players.get(id); if(!p) continue;
       const mk = marks ? marks[id] : null;
-      const d = el("div", "rs" + (id === myId ? " me" : "") + (p.alive ? "" : " out") + (ans && ans.includes(id) ? " ans" : "") + (typeof mk === "number" ? " ok" : mk ? " " + mk : ""));
+      const d = el("div", "rs" + (id === myId ? " me" : "") + (p.alive ? "" : " out") + (ans && ans.includes(id) ? " ans" : "") + (typeof mk === "number" ? " ok" : mk ? " " + mk : "") + (id === lead ? " leader" : ""));
       d.dataset.id = id;
       const pic = el("div", "pic"); pic.innerHTML = drawCreature(p.fighter);
-      const hb = el("div", "hpb"); const i = el("i"); const r = Math.max(0, p.hp / p.max); i.style.width = (r * 100) + "%"; if(r <= .3) i.className = "low"; hb.append(i);
+      const hb = el("div", "hpb"); const i = el("i"); const r = Math.max(0, p.hp / p.max); i.style.width = (r * 100) + "%"; if(r <= .3) i.className = "low"; else if(r <= .5) i.className = "mid"; hb.append(i);
+      if(p.alive && p.hp <= ONE_HIT) d.append(el("span", "pinch one", "あと1発"));
+      else if(p.alive && r <= .3) d.append(el("span", "pinch", "ピンチ"));
+      if(G.jamSet && G.jamSet.has(id) && p.alive){ d.classList.add("jammed"); d.append(el("span", "ghosticon", "👻")); }
       const badge = el("span", "mark", mk === 1 ? "👑" : typeof mk === "number" ? "" : mk === "ng" ? "×" : mk === "none" ? "…" : "");
       d.append(el("span", "bolt", "押した"), badge, pic, hb, el("div", "n", p.name), el("div", "hpn", p.alive ? String(Math.max(0, p.hp)) : "KO"), el("div", "dmg"));
       if(G.sealedSet && G.sealedSet.has(id) && p.alive){ const ch = el("div", "chain"); ch.innerHTML = CHAIN_SVG; d.append(ch); d.classList.add("sealed"); }
@@ -5298,6 +5463,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     if(G.q && G.q.r === m.r) return;            // 同じ問題の送り直しは無視
     stopGameTimers();
     G.r = m.r; G.q = m; G.res = null; G.answered = false; G.lastMarks = null; G.shown = false; G.animUntil = 0; G.mfail = false;
+    G.jamSet = new Set(); G.qShownAt = 0; $("ko").hidden = true; $("g-bigfx").className = "bigfx"; document.body.classList.remove("koshake", "revflash");
     G.sealedSet = new Set(m.sealed || []);
     $("g-me").classList.toggle("sealed", G.sealedSet.has(myId));
     const me = G.players.get(myId), alive = me && me.alive;
@@ -5330,8 +5496,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     G.spCloseAt = showAt - (m.close || SP_CLOSE) - 150;
     if(G.sp.r !== m.r){ G.sp.sel = null; G.sp.sealed = (m.sealed || []).includes(myId); }
     G.sp.r = m.r;
-    renderSkillPanel();
-    later(() => { G.spLocked = true; renderSkillPanel(); }, Math.max(0, G.spCloseAt - performance.now()));
+    renderSkillPanel(); renderGhost();
+    later(() => { G.spLocked = true; renderSkillPanel(); renderGhost(); }, Math.max(0, G.spCloseAt - performance.now()));
     G.spLocked = false;
     let lastN = null;
     const tick = () => { const left = showAt - performance.now(); const n = left > 0 ? Math.ceil(left / 1000) : 0; cd.textContent = n ? String(n) : ""; if(n && n !== lastN){ lastN = n; sfx("tick"); } };
@@ -5347,12 +5513,13 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       if(m.melody){ card.append(el("div", "disc")); const again = el("button", "btn ghost small", "もう一度きく"); again.style.width = "auto"; again.addEventListener("click", () => playMelody(m.melody)); card.append(again); playMelody(m.melody); }
       ch.className = "choices" + (m.choices.some(x => String(x).length > 9) ? " one" : "");
       const t0 = performance.now(), limit = (m.limit && m.limit[myId]) || BASE_LIMIT;
+      G.qShownAt = t0;
       m.choices.forEach((txt, i) => {
         const b = el("button", null, txt);
         if(m.hide && m.hide[myId] === i) b.classList.add("gone");
         if(!alive) b.disabled = true;
         b.addEventListener("click", () => {
-          if(G.answered || !alive) return; G.answered = true;
+          if(G.answered || !alive || ch.classList.contains("jammed")) return; G.answered = true;
           const ms = performance.now() - t0;
           b.classList.add("mine"); for(const x of ch.children) x.disabled = true;
           buzz(25);
@@ -5362,6 +5529,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
         ch.appendChild(b);
       });
       $("g-stat").textContent = alive ? "" : "KO…観戦中";
+      if(alive && G.jamMe && G.jamMe.r === m.r) applyJam();
+      renderGhost();
       qTimer = setInterval(() => {
         const left = Math.max(0, limit - (performance.now() - t0));
         $("g-timer").style.width = (left / limit * 100) + "%";
@@ -5401,8 +5570,10 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     G.sealedSet = new Set();
     const myAns = m.answers[myId];
     const myRank = m.ranking.findIndex(x => x.id === myId) + 1;
+    const prev = {}; for(const [id, p] of G.players) prev[id] = { hp: p.hp, max: p.max, alive: p.alive };
     // 1) 数字はすぐに反映する（このあと演出が止まっても、HPがずれない）
     for(const [id, hp] of Object.entries(m.hp)){ const p = G.players.get(id); if(p){ p.hp = hp; p.alive = hp > 0; } }
+    const moments = battleMoments(m, prev);
     const marks = {};
     m.ranking.forEach((x, i) => { marks[x.id] = i + 1; });
     for(const id of G.order) if(!(id in marks)) marks[id] = (m.answers[id] == null || m.answers[id] < 0) ? "none" : "ng";
@@ -5457,11 +5628,160 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       if(taken || m.self[myId]){ document.body.classList.remove("hurt"); void document.body.offsetWidth; document.body.classList.add("hurt"); const hm = $("gm-dmg"); hm.textContent = "-" + (taken + (m.self[myId] || 0)); hm.classList.remove("on"); void hm.offsetWidth; hm.classList.add("on"); buzz([90, 40, 60]); }
       for(const d of $("g-roster").children){ const h = m.heal && m.heal[d.dataset.id]; if(h) d.append(el("span", "healn", "+" + h)); }
       if(m.heal && m.heal[myId]){ const hud = $("g-me"); hud.classList.remove("fx-heal"); void hud.offsetWidth; hud.classList.add("fx-heal"); }
-      if(m.out.includes(myId)){ later(() => { $("ko").hidden = false; sfx("ko"); later(() => { $("ko").hidden = true; }, 1600); }, 300); }
-      else if(m.out.length) later(() => sfx("ko"), 250);
+      playMoments(moments);
       showResultPanel(m, myRank, myAns);
       showSkillEvents(m);
     }, 1300);
+  }
+
+  // ---------- KO・逆転の演出 ----------
+  // 前のHP（prev）と今のHPをくらべて、その問題で起きた「見せ場」を決める
+  function battleMoments(m, prev){
+    const G = VS.game, top = m.ranking[0], A = top && top.id;
+    const nm = id => String((G.players.get(id) || {}).name || "").slice(0, 10);
+    const aliveAfter = G.order.filter(id => { const p = G.players.get(id); return p && p.alive; });
+    const out = (m.out || []).slice();
+    const finish = out.length > 0 && aliveAfter.length <= 1;
+    let rev = null;
+    if(A && prev[A] && prev[A].alive && (m.dealt || {})[A]){
+      const ratio = prev[A].max ? prev[A].hp / prev[A].max : 1;
+      const before = G.order.filter(id => prev[id] && prev[id].alive);
+      const lead = (ids, hpOf) => { let best = null, bh = -1, tie = false; for(const id of ids){ const h = hpOf(id); if(h > bh){ best = id; bh = h; tie = false; } else if(h === bh) tie = true; } return tie ? null : best; };
+      const lb = lead(before, id => prev[id].hp), la = lead(aliveAfter, id => G.players.get(id).hp);
+      const koOthers = out.filter(id => id !== A);
+      if(ratio <= .3 && koOthers.length) rev = { kind: "gekoku", text: "下剋上KO！", sub: nm(A) + " → " + koOthers.map(nm).join("・") };
+      else if(la === A && lb != null && lb !== A && prev[A].hp < prev[lb].hp) rev = { kind: "overtake", text: "逆転！", sub: nm(A) + "がトップに浮上！" };
+      else if(ratio <= .3) rev = { kind: "comeback", text: "起死回生！", sub: "ピンチの" + nm(A) + "が一撃！" };
+    }
+    return { A, rev, finish, out, nm };
+  }
+  function bigFx(kind, main, sub){
+    const b = $("g-bigfx"); b.textContent = ""; b.className = "bigfx " + kind;
+    if(kind !== "ko") b.append(el("div", "bf-rays"));
+    b.append(el("div", "bf-main", main)); if(sub) b.append(el("div", "bf-sub", sub));
+    void b.offsetWidth; b.classList.add("on");
+  }
+  function bodyFx(cls){ document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); later(() => document.body.classList.remove(cls), 900); }
+  function playMoments(fx){
+    const G = VS.game;
+    for(const d of $("g-roster").children){
+      const id = d.dataset.id;
+      if(fx.out.includes(id)){ d.classList.add("koed"); d.append(el("span", "kostamp", "K.O.")); }
+      if(fx.rev && id === fx.A){ d.classList.add("rev"); d.append(el("span", "revtag", fx.rev.kind === "overtake" ? "逆転" : fx.rev.kind === "gekoku" ? "下剋上" : "反撃")); }
+    }
+    const revFx = () => { bigFx("rev", fx.rev.text, fx.rev.sub); bodyFx("revflash"); sfx("rev"); buzz([30, 30, 30, 30, 160]); };
+    if(fx.out.includes(myId)){
+      // 自分がKO：だれの一撃でやられたかを大きく出す
+      later(() => {
+        const how = fx.rev ? (fx.rev.kind === "gekoku" ? "下剋上の一撃" : "逆転の一撃") : "一撃";
+        $("ko-by").textContent = fx.A && fx.A !== myId ? fx.nm(fx.A) + "の" + how + "で…" : "HPが0になった…";
+        $("ko-sub").textContent = fx.finish ? "決着！" : G.jamOn ? "このあとは観戦。優勝予想と、1回だけの「おじゃま」ができるよ" : "このあとは観戦。優勝予想ができるよ";
+        $("ko").hidden = false; sfx("ko"); buzz([120, 60, 220]);
+        later(() => { $("ko").hidden = true; renderGhost(); }, 2100);
+      }, 300);
+      return;
+    }
+    if(fx.out.length){
+      later(() => {
+        bodyFx("koshake"); sfx(fx.finish ? "fin" : "ko"); buzz([60, 40, 120]);
+        const who = fx.out.map(fx.nm).join("・");
+        if(fx.rev && fx.rev.kind === "gekoku"){ bigFx("rev", fx.finish ? "下剋上FINISH！" : fx.rev.text, fx.rev.sub); sfx("rev"); }
+        else if(fx.finish) bigFx("fin", "FINISH！", who + " K.O.　決着！");
+        else bigFx("ko", "K.O.！", who + " がKOされた！");
+      }, 300);
+      if(fx.rev && fx.rev.kind !== "gekoku" && !fx.finish) later(revFx, 1700);
+    }else if(fx.rev) later(revFx, 300);
+  }
+
+  // ---------- KOされた人：観戦パネル（優勝予想・おじゃま） ----------
+  function renderGhost(){
+    const G = VS.game, box = $("g-ghost"); if(!G || !box) return;
+    const me = G.players.get(myId);
+    if(!me || me.alive || screen !== "game"){ box.hidden = true; return; }
+    box.hidden = false; box.textContent = "";
+    const alive = G.order.map(id => G.players.get(id)).filter(p => p && p.alive && p.id !== myId);
+    const hd = el("div", "gh-hd"); hd.append(document.createTextNode("👻 観戦中"), el("small", null, "KOされても、まだ遊べる！")); box.append(hd);
+    const pbtn = (p, cls) => { const b = el("button", "gh-p " + cls); const pic = el("div", "pic"); pic.innerHTML = drawCreature(p.fighter); b.append(pic, el("span", null, p.name), el("small", null, "HP " + Math.max(0, p.hp))); return b; };
+    // 優勝予想
+    const s1 = el("div", "gh-sec"); s1.append(el("div", "gh-t", "🎯 優勝予想"));
+    if(G.ghost.guess){ const t = G.players.get(G.ghost.guess); s1.append(el("div", "gh-done", "予想：" + (t ? t.name : "") + "　（試合の最後に発表）")); }
+    else if(!alive.length) s1.append(el("div", "gh-done", "もう決着がつきそう！"));
+    else{
+      s1.append(el("div", "gh-d", "だれが優勝すると思う？ 1回だけえらべます"));
+      const row = el("div", "gh-row");
+      for(const p of alive){ const b = pbtn(p, "guess" + (G.ghost.guessWait === p.id ? " sel" : "")); b.disabled = !!G.ghost.guessWait; b.addEventListener("click", () => sendGuess(p.id)); row.append(b); }
+      s1.append(row);
+    }
+    box.append(s1);
+    // おじゃま
+    if(G.jamOn){
+      const s2 = el("div", "gh-sec"); s2.append(el("div", "gh-t", "👻 おじゃま（1試合に1回）"));
+      if(G.ghost.used) s2.append(el("div", "gh-done", "おじゃまは使いました。あとは見守ろう"));
+      else if(alive.length){
+        s2.append(el("div", "gh-d", "えらんだ人は、次の問題の選択肢が2秒見えなくなります"));
+        const open = !!G.q && G.q.r === G.r && !G.shown && G.resR !== G.r && performance.now() < (G.spCloseAt || 0);
+        const row = el("div", "gh-row");
+        for(const p of alive){
+          const taken = G.jamSet && G.jamSet.has(p.id);
+          const b = pbtn(p, "jam" + (G.ghost.jamWait === p.id ? " sel" : "")); b.disabled = !open || taken || !!G.ghost.jamWait;
+          if(taken) b.lastChild.textContent = "おじゃま中";
+          b.addEventListener("click", () => sendJam(p.id)); row.append(b);
+        }
+        s2.append(row);
+        if(!open) s2.append(el("div", "gh-hint", "次の問題の「ジャンル発表」のあいだに使えます"));
+      }
+      box.append(s2);
+    }
+  }
+  function sendGuess(to){
+    const G = VS.game; if(!G || G.ghost.guess || G.ghost.guessWait) return;
+    G.ghost.guessWait = to; sendToHost({ t:"guess", g: G.id, to }); buzz(15); renderGhost();
+    setTimeout(() => { if(VS.game === G && G.ghost.guessWait === to && !G.ghost.guess) sendToHost({ t:"guess", g: G.id, to }); }, 1000);
+    setTimeout(() => { if(VS.game === G && G.ghost.guessWait === to && !G.ghost.guess){ G.ghost.guessWait = null; renderGhost(); } }, 3000);
+  }
+  function sendJam(to){
+    const G = VS.game; if(!G || G.ghost.used || G.ghost.jamWait) return;
+    const msg = { t:"jam", g: G.id, r: G.r, to };
+    G.ghost.jamWait = to; sendToHost(msg); buzz(20); sfx("jam"); renderGhost();
+    setTimeout(() => { if(VS.game === G && G.ghost.jamWait === to && !G.ghost.used) sendToHost(msg); }, 900);
+    setTimeout(() => { if(VS.game === G && G.ghost.jamWait === to && !G.ghost.used){ G.ghost.jamWait = null; renderGhost(); } }, 3000);
+  }
+  function onJamMsg(m){
+    const G = VS.game; if(!G || (m.g && G.id && m.g !== G.id)) return;
+    const key = m.r + ":" + m.to; if(G.jamSeen.has(key)) return; G.jamSeen.add(key);
+    if(m.r === G.r){ G.jamSet.add(m.to); renderRoster(null, G.lastMarks); }
+    if(m.from === myId){ G.ghost.used = true; G.ghost.jamWait = null; }
+    const fn = String(m.fn || "").slice(0, 10), tn = String(m.tn || "").slice(0, 10);
+    if(m.to === myId){
+      G.jamMe = { r: m.r, ms: num(m.ms, 500, 5000) };
+      sfx("jam"); buzz([30, 30, 30, 30, 120]); banner("👻 " + fn + "におじゃまされた！", "ghostb");
+      if(G.shown && G.q && G.q.r === m.r) applyJam();
+    }else banner("👻 " + fn + " → " + tn + "におじゃま！", "ghostb");
+    renderGhost();
+  }
+  function onGuessed(m){
+    const G = VS.game; if(!G) return;
+    if(m.from === myId){ G.ghost.guess = String(m.to); G.ghost.guessWait = null; toast("優勝予想：" + String(m.tn || "").slice(0, 10)); renderGhost(); }
+    else toast("👻 " + String(m.fn || "").slice(0, 10) + "は「" + String(m.tn || "").slice(0, 10) + "が優勝」と予想！");
+  }
+  // おじゃまされた人：問題が出てから2秒、選択肢をかくす（ホストも2秒より速い回答は受けつけない）
+  let jamIv = null;
+  function applyJam(){
+    const G = VS.game; if(!G || !G.jamMe || !G.q || G.jamMe.r !== G.q.r || $("g-jam")) return;
+    const ch = $("g-choices"), until = (G.qShownAt || performance.now()) + G.jamMe.ms;
+    if(until - performance.now() <= 80) return;
+    ch.classList.add("jammed");
+    const r = ch.getBoundingClientRect(), cv = el("div", "jamcover"); cv.id = "g-jam";
+    Object.assign(cv.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: Math.max(r.height, 120) + "px" });
+    const n = el("div", "jn", ""); cv.append(el("div", "jg", "👻"), el("div", "jt", "おじゃま中！"), n);
+    document.body.append(cv);
+    const tick = () => { const l = until - performance.now(); if(l <= 0){ endJam(); return; } n.textContent = "あと" + (l / 1000).toFixed(1) + "秒"; };
+    clearInterval(jamIv); jamIv = setInterval(tick, 100); tick();
+  }
+  function endJam(){
+    clearInterval(jamIv); jamIv = null;
+    const ch = $("g-choices"); if(ch) ch.classList.remove("jammed");
+    const cv = $("g-jam"); if(cv){ cv.id = ""; cv.classList.add("out"); setTimeout(() => cv.remove(), 320); }
   }
   function showResultPanel(m, myRank, myAns){
     const G = VS.game;
@@ -5485,6 +5805,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   function onSpView(m){
     const G = VS.game; if(!G || (m.g && G.id && m.g !== G.id)) return;
     G.sp.m = num(m.m, 0, SPC.meter.max); G.sp.sk = m.sk || G.sp.sk; if(Array.isArray(m.av)) G.sp.av = m.av;
+    if("gj" in m){ G.jamOn = !!m.gj; if(m.ju) G.ghost.used = true; if(m.gs) G.ghost.guess = String(m.gs); }
     if(!m.after){ if(G.sp.r !== m.r) G.sp.sel = null; G.sp.r = m.r; G.sp.sealed = !!m.sealed; }
     if(!m.after && m.it && (!G.sp.sel || G.sp.sel.n === m.it.n)) G.sp.sel = { k: m.it.k, tier: m.it.tier, n: m.it.n, st: "ok" };   // 再接続：ホストが受けとった宣言を表示
     if(m.after){
@@ -5696,9 +6017,19 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       const row = el("div", "rk" + (x.id === myId ? " me" : ""));
       const p = el("div", "pic"); p.innerHTML = drawCreature(sanitize(x.fighter));
       row.append(el("div", "no", String(x.place)), p, el("div", "nm", String(x.name).slice(0, 10)), el("div", "st", "HP " + x.hp + "/" + x.max + "\n正解" + x.correct + (x.avg != null ? "・平均" + (x.avg / 1000).toFixed(1) + "秒" : "")));
+      if(m.guesses && m.guesses[x.id] === win.id) row.querySelector(".nm").append(el("span", "hitb", "🎯予想的中"));
       row.lastChild.style.whiteSpace = "pre-line";
       list.append(row);
     }
+    { const gb = $("e-guess"), gs = m.guesses || {}; gb.textContent = "";
+      const ids = Object.keys(gs).filter(id => m.ranking.some(x => x.id === id) && m.ranking.some(x => x.id === gs[id]));
+      gb.hidden = !ids.length;
+      if(ids.length){
+        gb.append(el("div", "gt", "🎯 優勝予想（KOされた人）"));
+        for(const id of ids){ const a = m.ranking.find(x => x.id === id), b = m.ranking.find(x => x.id === gs[id]), hit = gs[id] === win.id;
+          gb.append(el("div", hit ? "hit" : "miss", String(a.name).slice(0, 10) + " → " + String(b.name).slice(0, 10) + (hit ? "　的中！🎯" : "　はずれ"))); }
+        if(gs[myId] === win.id) setTimeout(() => toast("優勝予想が的中！🎯"), 600);
+      } }
     const last = m.ranking[m.ranking.length - 1];
     $("e-rule").textContent = "";
     $("b-again").hidden = role !== "host";
@@ -7012,6 +7343,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   $("rn-input").addEventListener("keydown", e => { if(e.key === "Enter") saveRename(); });
   $("b-rn-cancel").addEventListener("click", () => { $("rename").hidden = true; });
   $("l-count-seg").addEventListener("click", e => { const b = e.target.closest("button"); if(b && H){ H.count = +b.dataset.n; pushLobby(); } });
+  $("l-jam-seg").addEventListener("click", e => { const b = e.target.closest("button"); if(b && H && !H.online && H.phase === "lobby"){ H.jam = b.dataset.j === "1"; S.jam = H.jam; save(); pushLobby(); } });
   $("l-cpu-seg").addEventListener("click", e => { const b = e.target.closest("button"); if(b && H && CPU_LV[b.dataset.lv]){ H.cpuLv = b.dataset.lv; S.cpuLv = H.cpuLv; save(); pushLobby(); } });
   $("b-share").addEventListener("click", async () => {
     const link = $("b-share").dataset.link; if(!link) return;
@@ -7056,7 +7388,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   };
   if(DEBUG) window.__qtest = (g, n) => { const used = new Set(), out = []; for(let i = 0; i < n; i++){ const q = makeQuestion(g, used); out.push({ prompt: q.prompt, choices: q.choices, answer: q.answer, qid: q.qid || null, ex: q.ex || "", flag: q.flag || null }); } return out; };
   if(DEBUG) window.__genres = () => ({ GENRES, GENRE_GROUPS, counts: Object.fromEntries(Object.entries(BANK).map(([g, l]) => [g, l.length])), flags: Object.keys(FLAGS).length, rq: RQ.map(x => x.key), titles: TITLES.length });
-  if(DEBUG) window.__hb = { host: () => H, view: () => VS, me: () => myId, sp: () => VS.game && VS.game.sp, spSend: (k, t) => spSend(k, t), toHost: m => sendToHost(m), kInfoText: cid => kInfo(KMASTER[cid], 1, true).textContent, spike: () => localSpike(performance.now()), state: () => S, born: m => onBorn(m), pair: () => makePair(1, true),
+  if(DEBUG) window.__hb = { hh: (from, m) => hostHandle(from, m), host: () => H, view: () => VS, me: () => myId, sp: () => VS.game && VS.game.sp, spSend: (k, t) => spSend(k, t), toHost: m => sendToHost(m), kInfoText: cid => kInfo(KMASTER[cid], 1, true).textContent, spike: () => localSpike(performance.now()), state: () => S, born: m => onBorn(m), pair: () => makePair(1, true),
     // テスト用：あいことばなしで、すぐにアカウントを作ってログインする
     col: () => S.col, master: () => ({ bad: validateMaster(), kids: KIDS.length, forms: Object.keys(KFORMS).length }),
     give: (cid, n, st) => { for(let i = 0; i < (n || 1); i++){ const x = addInst(S.col, cid, "test"); if(st) x.st = st; } save(); refreshAll(); },
