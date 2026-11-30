@@ -1,0 +1,269 @@
+/* コツンズ ワールド表示（ホームとバトルだけ。表紙・アカウント画面は変えない） */
+html.world{
+  --w-navy:#121d45; --w-navy2:#1b2a5e; --w-ink:#0b1230;
+  --w-gold:#e8c46c; --w-gold2:#b8862f; --w-goldl:#fff0bd;
+  --w-ivory:#fbf3df; --w-ivory2:#efe0bb; --w-wine:#6e1b2b; --w-wine2:#4a0f1c;
+  --w-goldg:linear-gradient(180deg,#fff3c4 0%,#f0cd73 30%,#c08a2e 62%,#f3d27a 82%,#9c6b1f 100%);
+  --w-panel:linear-gradient(180deg,rgba(30,45,98,.96),rgba(14,22,56,.96));
+}
+/* パソコンで見たときの外がわ（ホームとバトルだけ） */
+html.world[data-scr="home"]{background:#1a1f45 url(../assets/world/art/home-day-blur.webp) center/cover no-repeat fixed}
+html.world.w-dusk[data-scr="home"]{background-image:url(../assets/world/art/home-dusk-blur.webp)}
+html.world[data-scr="game"]{background:#2a2540 url(../assets/world/art/arena-day-blur.webp) center/cover no-repeat fixed}
+
+/* ===================== ホーム ===================== */
+html.world[data-scr="home"] main{padding:0;min-height:100dvh}
+html.world #s-home{position:relative;min-height:100dvh;height:100dvh;overflow:hidden;padding:0;gap:0;background:#7d8fc9;isolation:isolate}
+html.world #s-home > .cap, html.world #s-home > .actions, html.world #s-home > .tiles, html.world #s-home > #b-selfie, html.world #s-home > .homefoot{display:none!important}
+.wmap{position:absolute;inset:0;overflow:hidden;z-index:0}
+.wcanvas{position:absolute;left:50%;top:50%;width:max(100%,calc(100dvh * .5628));aspect-ratio:941/1672;transform:translate(-50%,-50%)}
+.wbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+/* 上と下を少しだけ暗くして文字を読みやすく */
+.wmap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,14,40,.55) 0,rgba(8,14,40,0) 17%,rgba(8,14,40,0) 82%,rgba(8,14,40,.55) 100%)}
+
+/* 桜の花びらと噴水のきらめき */
+.wpetals{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.wpetals i{position:absolute;top:-4%;width:9px;height:7px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ffe3ef,#ff9cc4);opacity:.9;animation:wpetal linear infinite}
+@keyframes wpetal{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(540deg)}}
+.wglint{position:absolute;left:44%;top:39%;width:12%;height:8%;pointer-events:none;z-index:2}
+.wglint i{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));animation:wglint 3.5s ease-in-out infinite;opacity:0}
+.wglint i:nth-child(1){left:10%;top:60%}.wglint i:nth-child(2){left:45%;top:10%}.wglint i:nth-child(3){left:80%;top:55%}.wglint i:nth-child(4){left:30%;top:85%}.wglint i:nth-child(5){left:65%;top:80%}
+@keyframes wglint{0%,100%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.6)}}
+
+/* 施設ボタン（建物ぜんたいが押せる。文字は建物の前の札） */
+.wfac{position:absolute;appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;border-radius:14px}
+.wfac:focus-visible{outline:3px solid var(--w-goldl);outline-offset:2px}
+.wplq{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;white-space:nowrap}
+.wplq .wico{width:clamp(30px,9.5vw,38px);height:clamp(30px,9.5vw,38px);border-radius:50%;display:grid;place-items:center;margin-bottom:-8px;position:relative;z-index:2;
+  background:radial-gradient(circle at 50% 35%,#8d2338,#4a0f1c);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #e8c46c,0 0 0 3px #5a3a10,0 4px 8px rgba(0,0,0,.45)}
+.wplq .wico svg{width:62%;height:62%}
+.wplq b{display:block;font-family:var(--round,inherit);font-size:clamp(14px,4.4vw,18px);font-weight:900;letter-spacing:.08em;color:#fff7e0;line-height:1;padding:.55em 1em .42em;border-radius:9px;
+  background:linear-gradient(180deg,#8e2438,#5c1324 60%,#4a0f1c);border:2px solid transparent;
+  box-shadow:0 0 0 2px #e8c46c,0 0 0 3px #5a3a10,inset 0 1px 0 rgba(255,220,220,.35),0 6px 12px rgba(0,0,0,.45);text-shadow:0 2px 0 #3a0a14}
+.wplq .wsub{display:block;margin-top:6px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(11,18,48,.78);border-radius:999px;padding:2px 8px;line-height:15px;box-shadow:0 0 0 1px rgba(232,196,108,.7)}
+.wplq .wsub:empty{display:none}
+.wplq .wbadge{position:absolute;right:-12px;top:14px;background:linear-gradient(180deg,#ff6b8f,#e2245a);color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 7px;line-height:16px;box-shadow:0 0 0 2px #fff,0 3px 6px rgba(0,0,0,.35);animation:wbob 1.4s ease-in-out infinite}
+.wfac:active .wplq, .wfac:hover .wplq{filter:brightness(1.15) drop-shadow(0 0 10px rgba(255,230,150,.8))}
+.wfac:active .wplq{transform:translate(-50%,-50%) scale(.96)}
+@keyframes wbob{50%{transform:translateY(-3px)}}
+
+/* 歩くキャラ */
+.wwalkers{position:absolute;inset:0;z-index:4;pointer-events:none}
+.wwk{--ws:clamp(40px,12vw,56px);position:absolute;width:var(--ws);height:calc(var(--ws) + 18px);margin:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;
+  translate:-50% calc(-1 * var(--ws));scale:var(--d,1);transform-origin:50% 70%;-webkit-tap-highlight-color:transparent}
+.wwk.partner{--ws:clamp(48px,14vw,64px)}
+.wwk .wsh{position:absolute;left:18%;right:18%;top:calc(var(--ws) - 7px);height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,20,40,.45),rgba(30,20,40,0))}
+.wwk .wpic{position:absolute;left:0;top:0;width:var(--ws);height:var(--ws);animation:wstep .5s ease-in-out infinite alternate}
+.wwk.idle .wpic{animation:wbreath 1.6s ease-in-out infinite alternate}
+.wwk .wpic svg, .wwk .wpic img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.wwk .wnm{position:absolute;left:50%;top:calc(var(--ws) - 1px);transform:translateX(-50%);font-size:10.5px;font-weight:900;line-height:15px;color:#fff;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(14,22,56,.85);border-radius:999px;padding:0 7px;box-shadow:0 0 0 1px rgba(232,196,108,.85),0 2px 4px rgba(0,0,0,.35)}
+.wwk.partner .wnm{background:linear-gradient(180deg,#f6d57e,#c8912f);color:#3a2408;box-shadow:0 0 0 1px #5a3a10,0 2px 4px rgba(0,0,0,.35)}
+.wwk.partner .wnm::before{content:"★ "}
+.wwk:focus-visible{outline:3px solid var(--w-goldl);outline-offset:2px;border-radius:12px}
+@keyframes wstep{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes wbreath{from{transform:scale(1,1)}to{transform:scale(1.03,.97) translateY(1px)}}
+
+/* 上の帯：ロゴ・コイン・アカウント */
+html.world #s-home .hbar{position:absolute;left:0;right:0;top:0;z-index:10;margin:0;padding:calc(8px + var(--st,0px)) 10px 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;box-shadow:none}
+html.world #s-home .hlogo img{height:38px;width:auto;filter:drop-shadow(0 2px 0 #3a2408) drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+html.world #s-home .hright{display:flex;gap:6px;align-items:center}
+html.world #s-home .coinbtn, html.world #s-home .achip{background:var(--w-panel)!important;color:#fff!important;border:0!important;border-radius:999px!important;min-height:36px;
+  box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 3px 8px rgba(0,0,0,.4)!important}
+html.world #s-home .achip .nm{color:#fff;max-width:6.5em}
+html.world #s-home .achip .av{background:var(--w-ivory);border-radius:50%}
+html.world #s-home .coinbtn .coin{color:#fff}
+
+/* 相棒（いっしょに戦うキャラ）をコンパクトに */
+html.world #home-me{position:absolute;left:10px;top:calc(58px + var(--st,0px));z-index:9;max-width:min(60%,250px);margin:0;padding:5px 12px 5px 5px;display:flex;gap:8px;align-items:center;
+  background:var(--w-panel);color:#fff;border:0;border-radius:14px;box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 6px 14px rgba(0,0,0,.4);cursor:pointer}
+html.world #home-me .pic{width:42px;height:42px;flex:none;background:radial-gradient(circle at 50% 40%,#fff9e8,#e9d6a8);border-radius:12px;box-shadow:inset 0 0 0 1.5px #c99a3c;margin:0}
+html.world #home-me .pic svg, html.world #home-me .pic img{width:100%;height:100%}
+html.world #home-me .tx{min-width:0}
+html.world #home-me .cap{display:none!important}
+html.world #home-me .tx::before{content:"相棒";display:block;color:var(--w-gold);font-size:9.5px;font-weight:800;letter-spacing:.1em;line-height:12px}
+html.world #home-me .xp{margin:3px 0 0;font-size:10px}
+html.world #home-me .xpt{display:flex;gap:6px;font-size:10px;line-height:12px;color:#fff;margin:0}
+html.world #home-me .xpt b{color:var(--w-gold);font-size:11px}
+html.world #home-me .xpt span{display:none}
+html.world #home-me .xp > :not(.xpt){height:4px!important;margin-top:2px;border-radius:2px;background:rgba(255,255,255,.2)}
+html.world #home-me .pn b{font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html.world #home-me .pl2{font-size:10px;color:#dfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 0}
+html.world #home-me .badges, html.world #home-me .statbars, html.world #home-me .stats, html.world #home-me .sbars{display:none!important}
+html.world #home-me.empty .egg{width:40px;height:40px}
+.wrec{position:absolute;right:10px;top:calc(62px + var(--st,0px));z-index:9;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 7px;border-radius:12px;color:#fff;font-size:11.5px;font-weight:800;
+  background:var(--w-panel);box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 6px 14px rgba(0,0,0,.4)}
+.wrec:has(.wrec-t:empty){display:none}
+.wrec-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--w-goldg)}
+.wrec-ico svg{width:14px;height:14px;fill:#5a3a10}
+html.world #home-join{position:absolute;left:10px;right:10px;top:calc(124px + var(--st,0px));z-index:9;background:var(--w-panel)!important;color:#fff;border-radius:14px;box-shadow:0 0 0 1.5px var(--w-gold),0 6px 14px rgba(0,0,0,.4)}
+html.world #home-status{position:absolute;left:12px;right:12px;bottom:calc(84px + var(--sb,0px));z-index:9;text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+html.world #home-status:empty{display:none}
+
+/* 下のナビ */
+.wnav{position:absolute;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + var(--sb,0px));
+  background:linear-gradient(180deg,#22336f,#0e1738);box-shadow:0 -2px 0 #c99a3c,0 -3px 0 #3d2a0c,0 -8px 20px rgba(0,0,0,.35)}
+.wnb{appearance:none;border:0;background:none;color:#e9e3cf;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wni svg{width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+.wnl{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap;letter-spacing:-.02em}
+.wnb.on{color:#fff3c4;background:linear-gradient(180deg,rgba(255,220,130,.25),rgba(255,220,130,.05));box-shadow:inset 0 0 0 1.5px var(--w-gold),0 0 12px rgba(255,210,110,.35)}
+.wnb.on .wni svg{fill:#f3d27a}
+.wnb:active{transform:scale(.95)}
+.wnb:focus-visible{outline:2px solid var(--w-goldl);outline-offset:-2px}
+
+/* バトルをえらぶ窓 */
+.wmodal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,30,.55);padding:0 0 calc(12px + var(--sb,0px))}
+.wmodal[hidden]{display:none}
+.wmbox{width:min(460px,calc(100% - 20px));background:var(--w-panel);color:#fff;border-radius:20px;padding:12px 12px 14px;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c,0 20px 40px rgba(0,0,0,.5);animation:wup .22s ease-out}
+@keyframes wup{from{transform:translateY(30px);opacity:0}}
+.wmh{display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
+.wmh .wico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#8d2338,#4a0f1c);box-shadow:0 0 0 2px #e8c46c}
+.wmh .wico svg{width:20px;height:20px}
+.wmh b{flex:1;font-size:20px;font-weight:900;color:var(--w-goldl);letter-spacing:.1em}
+.wx{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.wmlist{display:grid;gap:9px}
+.wmb{appearance:none;border:0;font:inherit;text-align:left;display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 12px;border-radius:14px;cursor:pointer;color:#2a1a06;
+  background:linear-gradient(180deg,#fffaf0,#f3e4bf);box-shadow:inset 0 0 0 2px #d9b260,inset 0 -3px 0 #d6bd84,0 3px 0 #7a5a20}
+.wmb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #d9b260,0 1px 0 #7a5a20}
+.wmb:focus-visible{outline:3px solid var(--w-goldl);outline-offset:2px}
+.wmi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#24357a,#121d45);box-shadow:0 0 0 1.5px #c99a3c}
+.wmi svg{width:26px;height:26px;fill:#f3d27a}
+.wmb-online .wmi{background:linear-gradient(180deg,#2a6bd1,#173c86)}
+.wmb-demo .wmi{background:linear-gradient(180deg,#4a5578,#2a3150)}
+.wmt{flex:1;min-width:0}
+.wmt b{display:block;font-size:16px;font-weight:900}
+.wmt small{display:block;font-size:11.5px;color:#5b4a2a;margin-top:2px}
+.wmar{font-size:26px;color:#a77a2a;font-weight:900}
+
+/* ===================== バトル ===================== */
+html.world[data-scr="game"] main{padding:0}
+html.world #s-game{--stageH:380px;--off:0px;--floor:#71666c;position:relative;min-height:100dvh;gap:6px;
+  padding:var(--stageH) 12px calc(112px + var(--sb,0px));
+  background:var(--arena,none) center var(--off) / 100% auto no-repeat, linear-gradient(180deg,transparent 60%,rgba(10,14,36,.35)), var(--floor);isolation:isolate}
+/* 背景の下のほうを少し暗くして、問題と選択肢を読みやすく */
+html.world #s-game::before{content:"";position:absolute;left:0;right:0;top:calc(var(--stageH) - 40px);bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(10,14,36,0),rgba(10,14,36,.45) 60px,rgba(10,14,36,.6))}
+html.world #g-roster{position:absolute;left:0;top:0;width:100%;height:var(--stageH);display:block;overflow:visible;padding:0;gap:0}
+html.world .gtop{position:absolute;left:10px;right:10px;top:calc(8px + var(--st,0px));z-index:70;gap:6px;color:#fff}
+html.world .gtop > span{background:var(--w-panel);border-radius:10px;padding:6px 12px;font-size:15px;box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 4px 10px rgba(0,0,0,.35)}
+html.world .gtop > span:empty{display:none}
+html.world .gtop .genre{background:linear-gradient(180deg,#8e2438,#4a0f1c)!important;color:#fff7e0;font-size:13px}
+html.world .gtop .alivec b{color:var(--w-gold);font-size:17px;margin:0 2px}
+
+/* 円の上のキャラ。位置は world.js が left/top で決める。動かすのは見た目だけ */
+html.world .rs{--sz:60px;position:absolute;display:flex;flex-direction:column;align-items:center;gap:0;width:calc(var(--sz) + 22px);translate:-50% calc(-1 * var(--sz) + 6px);margin:0;flex:none;text-align:center;font-size:10px;animation:none!important;transition:left .35s ease,top .35s ease}
+html.world .rs .pic{order:1;flex:none;position:relative;z-index:var(--z,10);width:var(--sz);height:var(--sz);margin:0 auto;border-radius:0!important;box-shadow:none!important;transform:none!important;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+html.world .rs .pic::after{content:"";position:absolute;left:12%;right:12%;bottom:-3px;height:22%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(20,12,30,.55),rgba(20,12,30,0))}
+html.world .rs .pic svg, html.world .rs .pic img{width:100%;height:100%;display:block}
+html.world .rs .n{order:2;position:relative;display:block;margin:3px 0 0;max-width:calc(var(--sz) + 22px);width:max-content;font-size:11px;font-weight:900;line-height:16px;color:#fff;background:rgba(14,22,56,.88);border-radius:999px;padding:0 7px;
+  box-shadow:0 0 0 1px rgba(232,196,108,.9);text-decoration:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.world .rs.me .n{background:linear-gradient(180deg,#f6d57e,#c8912f);color:#3a2408;box-shadow:0 0 0 1px #5a3a10}
+html.world .rs.me .pic::before{content:"";position:absolute;left:-8%;right:-8%;bottom:-8px;height:30%;z-index:-2;border-radius:50%;border:2px solid #ffd76a;box-shadow:0 0 12px #ffc93c,inset 0 0 10px rgba(255,201,60,.6)}
+html.world .rs .hpb{order:3;position:relative;flex:none;width:calc(var(--sz) * .9);min-width:40px;height:7px;margin:3px 0 0;background:rgba(14,22,56,.85);border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.75)}
+html.world .rs .hpn{order:4;position:relative;margin:1px 0 0;font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;line-height:13px}
+html.world .rs.out{opacity:1}
+html.world .rs.out .pic{filter:grayscale(1) brightness(.7) drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+html.world .rs.out .hpn{color:#ff8a8a}
+html.world .rs.leader:not(.ok) .pic{box-shadow:none!important;filter:drop-shadow(0 0 6px #ffcf4a) drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+html.world .rs .bolt{right:-2px;top:0;background:linear-gradient(180deg,#ffe48a,#f0b531);color:#3a2408;font-weight:900;font-size:10px;box-shadow:0 0 0 1.5px #fff,0 2px 4px rgba(0,0,0,.4);z-index:6}
+html.world .rs .mark{left:-2px;top:0;font-size:11px;line-height:18px;z-index:6;box-shadow:0 0 0 1.5px #fff}
+html.world .rs.ok .pic, html.world .rs.guard .pic{box-shadow:none!important}
+html.world .rs.ok .pic{filter:drop-shadow(0 0 5px #3ce2a0) drop-shadow(0 0 2px #3ce2a0)}
+html.world .rs.guard .pic{filter:drop-shadow(0 0 6px #5c9dff) drop-shadow(0 0 2px #5c9dff)}
+html.world .rs .dmg{top:calc(var(--sz) * .2);font-size:18px;text-shadow:0 0 3px #fff,0 2px 0 #fff;z-index:7}
+html.world .rs .pinch{top:calc(var(--sz) - 10px)}
+html.world .rs .chain{top:0;width:var(--sz);height:var(--sz);margin-left:calc(var(--sz) / -2)}
+/* 当たっても位置は動かさない（光と色で見せる） */
+html.world .rs.fx-hit .pic{animation:wfxhit .7s ease-out!important}
+html.world .rs.fx-atk .pic{animation:wfxatk .7s ease-out!important}
+html.world .rs.fx-heal .pic{animation:wfxheal 1s ease-out!important}
+html.world .rs.fx-guard .pic{animation:wfxguard 1s ease-out!important}
+html.world .rs.koed .pic{animation:wfxko .9s ease-out forwards!important}
+html.world .rs.rev .pic{animation:wfxrev 1.6s ease-out!important}
+@keyframes wfxhit{0%,100%{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}15%,45%{filter:brightness(2) sepia(1) hue-rotate(-40deg) saturate(4) drop-shadow(0 0 8px #ff3b3b)}30%{filter:brightness(1.1) drop-shadow(0 0 4px #ff3b3b)}}
+@keyframes wfxatk{0%,100%{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}30%{filter:brightness(1.5) drop-shadow(0 0 12px #ffd24a)}}
+@keyframes wfxheal{0%,100%{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}40%{filter:brightness(1.3) drop-shadow(0 0 12px #3ce2a0)}}
+@keyframes wfxguard{0%,100%{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}40%{filter:brightness(1.2) drop-shadow(0 0 14px #5c9dff)}}
+@keyframes wfxko{to{filter:grayscale(1) brightness(.6) drop-shadow(0 3px 3px rgba(0,0,0,.35))}}
+@keyframes wfxrev{0%,100%{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}30%,60%{filter:brightness(1.4) drop-shadow(0 0 14px #ffb21c)}}
+
+/* 問題のカード（濃い紺に金のふち） */
+html.world .qcard{min-height:112px;padding:12px 14px;border-radius:16px;color:#fff;background:var(--w-panel);border:0;
+  box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c,inset 0 0 0 1px rgba(255,240,190,.25),0 8px 18px rgba(0,0,0,.4)}
+html.world .qcard *{color:inherit}
+html.world .qcard .genre-big{color:var(--w-gold)!important}
+html.world .qcard .count3{color:#fff}
+html.world .qcard img{border-radius:10px;box-shadow:0 0 0 2px rgba(232,196,108,.7)}
+html.world .qcard .note.good{color:#7ff0bf!important}
+html.world .qcard .note.weak{color:#ffb4b4!important}
+html.world .qcard.aff-favorite{box-shadow:0 0 0 2px #7ff0bf,0 0 0 3.5px #0c3d2a,0 8px 18px rgba(0,0,0,.4)}
+
+/* 残り時間 */
+html.world .timer{height:10px;border-radius:6px;background:rgba(10,14,36,.75);box-shadow:0 0 0 1.5px var(--w-gold)}
+html.world .timer i{background:linear-gradient(90deg,#ffe48a,#f0b531)}
+html.world .timer i.hurry{background:linear-gradient(90deg,#ff8a8a,#e2245a)}
+
+/* 選択肢（アイボリーに金のふち）。正解・まちがいは文字でも出す */
+html.world .choices{gap:8px}
+html.world .choices button{min-height:58px;font-size:16px;color:#2a1a06;border:0;border-radius:12px;position:relative;
+  background:linear-gradient(180deg,#fffaf0,#f1e2bd);box-shadow:inset 0 0 0 2px #d9b260,inset 0 -3px 0 #d6bd84,0 3px 0 #6b4c18,0 5px 10px rgba(0,0,0,.3)}
+html.world .choices button:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #d9b260,0 1px 0 #6b4c18}
+html.world .choices button:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}
+html.world .choices button.mine{background:linear-gradient(180deg,#2c418f,#16235a);color:#fff;box-shadow:inset 0 0 0 2px #f0cd73,0 3px 0 #0b1230,0 0 12px rgba(255,210,110,.5)}
+html.world .choices button.mine::before{content:"えらんだ";position:absolute;left:8px;top:-8px;font-size:9.5px;line-height:15px;padding:0 6px;border-radius:999px;background:#f0cd73;color:#3a2408;font-weight:900}
+html.world .choices button.correct{background:linear-gradient(180deg,#7ff0bf,#2fbf86);color:#06301f;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #0c5a3c,0 0 14px rgba(60,226,160,.6)}
+html.world .choices button.correct::after{content:"✓ 正解";position:absolute;right:8px;top:-8px;font-size:10px;line-height:15px;padding:0 6px;border-radius:999px;background:#0c5a3c;color:#fff;font-weight:900}
+html.world .choices button.wrong{opacity:.55}
+html.world .choices button.wrong::after{content:"✕";position:absolute;right:8px;top:4px;font-size:14px;color:#a3122f;font-weight:900}
+html.world .choices button:disabled{cursor:default}
+
+html.world .gstat{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+html.world .skev{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+html.world .res{background:var(--w-panel);color:#fff;border-radius:14px;box-shadow:0 0 0 1.5px var(--w-gold),0 6px 14px rgba(0,0,0,.35)}
+html.world .res *{color:inherit}
+
+/* 自分のHP（下の帯） */
+html.world .myhud{background:var(--w-panel);border-radius:16px;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c,0 10px 24px rgba(0,0,0,.45)}
+html.world .myhud .pic{background:radial-gradient(circle at 50% 40%,#fff9e8,#e9d6a8);box-shadow:inset 0 0 0 1.5px #c99a3c}
+html.world .myhud .hpbar{background:#0b1230;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+html.world .myhud .hpbar i{background:linear-gradient(90deg,#5fe08f,#2fbf6e)}
+html.world .myhud.low .hpbar i{background:linear-gradient(90deg,#ff8a8a,#e2245a)}
+html.world .myhud.low{box-shadow:0 0 0 2px #ff6b6b,0 0 0 3.5px #3d0a0a,0 10px 24px rgba(0,0,0,.45)}
+html.world .myhud .gmnote{color:var(--w-gold)}
+
+/* 必殺技パネル（色だけ合わせる。中身と時間は今までどおり） */
+html.world .sppanel{border-radius:16px!important;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c,0 8px 18px rgba(0,0,0,.4)!important}
+
+/* KOされたあとの観戦パネル */
+html.world #g-ghost{border-radius:14px;box-shadow:0 0 0 1.5px var(--w-gold),0 6px 14px rgba(0,0,0,.35)}
+
+@media (max-height:760px){
+  html.world .myhud{padding:7px 10px}
+  html.world .myhud .pic{width:44px;height:44px}
+}
+@media (max-height:700px){
+  html.world .qcard{min-height:80px;padding:8px 12px}
+  html.world .choices button{min-height:50px;font-size:15px}
+  html.world .gtop > span{padding:4px 10px;font-size:13px}
+}
+@media (prefers-reduced-motion: reduce){
+  .wwk .wpic, .wplq .wbadge, .wpetals, .wglint{animation:none!important}
+  html.world .rs{transition:none}
+}
+
+/* 円の上の重なり順：.rs 自体は重なりの箱を作らず、絵は奥から手前、名前・HP・マークはその上 */
+html.world .rs{z-index:auto!important}
+html.world .rs > :not(.pic){z-index:calc(var(--z,10) + 200)!important}
+html.world .rs.me > :not(.pic){z-index:calc(var(--z,10) + 300)!important}
+html.world #g-roster.w-crowd .rs .n{font-size:9.5px;line-height:14px;padding:0 5px}
+html.world #g-roster.w-crowd .rs .hpn{font-size:9.5px}
+/* 背景の絵の下の終わりを床の色へなめらかに */
+html.world #s-game::after{content:"";position:absolute;left:0;right:0;top:calc(var(--imgB,2000px) - 120px);height:121px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,var(--floor))}
+html.world .qcard .qprompt{font-size:clamp(16px,4.6vw,20px);line-height:1.4}
+@media (max-height:620px){
+  html.world .qcard .qprompt{font-size:15px}
+  html.world .choices button{min-height:44px;font-size:14px;padding:8px}
+  html.world #s-game{gap:5px}
+  html.world .myhud{bottom:calc(6px + var(--sb,0px))}
+  html.world .myhud .gmnote{display:none}
+}

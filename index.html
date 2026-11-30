@@ -1338,7 +1338,13 @@
   .eguess .miss{color:var(--sub)}
   .rk .hitb{font-size:11px;font-weight:900;color:#16916A;margin-left:4px}
   .setnote{font-size:11px;color:var(--sub);font-weight:700;margin:6px 2px 0;line-height:1.5}
+  /* パソコンなど横長の画面では、表紙を縦長のまま画面の高さに収める（まわりはぼかした表紙） */
+  @media (min-aspect-ratio: 3/4){
+    .t-art{background:#24135e url(assets/ui/title-blur.webp) center/cover no-repeat}
+    .t-canvas{width:min(100vw,calc(100dvh * .5628));box-shadow:0 0 60px rgba(0,0,0,.55)}
+  }
 </style>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W1">');}}catch(e){}</script>
 </head>
 <body>
 <!-- スタート画面 -->
@@ -7372,6 +7378,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   document.addEventListener("touchstart", () => audio(), { once: true, passive: true });
 
   initTitle();
+  // ワールド表示（world.js）が見た目だけに使う読み取り用の窓口
+  window.KZ_API = { draw: drawCreature, name: nameOf, partner: myFighter, fid: () => S.fid, insts: () => (S.col ? S.col.inst.slice() : []), fighter: i => kFighter(i), detail: c => openDetail(c), game: () => (VS && VS.game) || null };
   // 全員リセットのお知らせ（前の記録があった人にだけ、1回）
   (function resetNotice(){
     let f = null; try{ f = localStorage.getItem("kotsunz-reset-notice"); }catch(e){}
@@ -7397,5 +7405,6 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W1";document.body.appendChild(ws);}</script>
 </body>
 </html>
