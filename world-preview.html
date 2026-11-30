@@ -1340,6 +1340,7 @@
   .setnote{font-size:11px;color:var(--sub);font-weight:700;margin:6px 2px 0;line-height:1.5}
 </style>
 <link rel="stylesheet" href="styles/world-ui.css?v=1">
+<link rel="stylesheet" href="styles/world-preview-v2.css?v=2">
 </head>
 <body>
 <div style="position:fixed;top:0;left:0;z-index:100;pointer-events:none;background:#9b6526;color:#fff;padding:2px 7px;font:700 10px system-ui">WORLD PREVIEW</div>
@@ -1405,22 +1406,23 @@
       <button type="button" class="world-place wp-dex" data-world-go="b-dex"><span>▤</span>図鑑</button>
       <button type="button" class="world-place wp-gacha" data-world-go="b-gacha"><span>◆</span>ガチャ</button>
     </div>
-    <div class="cap world-battle-label" id="world-battle-menu" style="margin-top:2px">闘技場・対戦モード</div>
+    <dialog id="world-battle-dialog" aria-labelledby="world-battle-menu"><div class="world-dialog-head"><h2 id="world-battle-menu">闘技場</h2><button type="button" data-world-go="close-battle" aria-label="閉じる">×</button></div>
     <div class="actions">
       <button class="act primary" id="b-friend"><span class="ai"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm8 0a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zM1 20c0-3.9 3.1-7 7-7s7 3.1 7 7v1H1zm15.5-6.9c3.6.3 6.5 2.9 6.5 6.4V21h-6v-1c0-2.6-1-5-2.6-6.6.7-.2 1.4-.3 2.1-.3z"/></svg></span><span class="at"><b>友達と対戦</b><small>部屋を作る・コードで入る（最大10人）</small></span></button>
       <button class="act blue" id="b-online"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.9 1.2 1.6 2.6 2 4h-4c.4-1.4 1.1-2.8 2-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9C8.9 5.3 8.4 6.6 8.1 8zM12 20c-.9-1.2-1.6-2.6-2-4h4c-.4 1.4-1.1 2.8-2 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg></span><span class="at"><b>ランク戦（オンライン）</b><small>ジャンルをえらんで、全国のだれかと対戦</small></span></button>
       <button class="act ghost" id="b-demo"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 1 3.7V7h4a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h4V5.7A2 2 0 0 1 12 2zM9 11.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span><span class="at"><b>コンピューター対戦</b><small>CPU 3人と練習（コインはなし）</small></span></button>
     </div>
-    <div class="tiles four">
+    </dialog>
+    <div class="tiles four world-legacy" hidden>
       <button class="tile gacha" id="b-gacha"><span class="tic">🎁</span><b>ガチャ</b><small id="t-gacha"></small><span class="badge" id="t-ticket" hidden>無料</span></button>
       <button class="tile chars" id="b-chars"><span class="tic">🧸</span><b>キャラ</b><small id="t-chars"></small><span class="badge" id="t-evo" hidden></span></button>
       <button class="tile dex" id="b-dex"><span class="tic">📖</span><b>図鑑</b><small id="t-dex"></small></button>
       <button class="tile prof" id="b-prof"><span class="tic">🏅</span><b>称号</b><small id="t-prof"></small></button>
     </div>
-    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261119b"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
+    <a class="act photo" id="b-selfie" hidden href="./world-camera-preview.html"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
     <div class="status" id="home-status"></div>
-    <div class="homefoot"><span id="home-rec"></span><button class="linkbtn" id="b-about">このアプリについて</button></div>
-    <nav class="world-nav" aria-label="学園メニュー"><button type="button" data-world-go="top">⌂<small>ホーム</small></button><button type="button" data-world-go="battle">⚔<small>バトル</small></button><button type="button" data-world-go="b-chars">♟<small>仲間</small></button><button type="button" data-world-go="b-prof">♜<small>ランク・称号</small></button><button type="button" data-world-go="b-acct">⚙<small>アカウント</small></button></nav>
+    <div class="homefoot world-legacy" hidden><span id="home-rec"></span><button class="linkbtn" id="b-about">このアプリについて</button></div>
+    <nav class="world-nav" aria-label="学園メニュー"><button type="button" data-world-go="top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><small>ホーム</small></button><button type="button" data-world-go="b-friend"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 4 5v2"/></svg><small>フレンド</small></button><button type="button" data-world-go="b-prof"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v7a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v5m-5 1h10"/></svg><small>ランク</small></button><button type="button" data-world-go="b-selfie"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5l2-3h4l2 3h5v14H3Z"/><circle cx="12" cy="14" r="4"/></svg><small>コツンズカメラ</small></button><button type="button" data-world-go="b-acct"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 2 4 0 1 3 3 1 3-1 2 4-2 2v3l2 2-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-2v-3L1 9l2-4 3 1 3-1Z" transform="translate(1 1) scale(.91)"/><circle cx="12" cy="12" r="3"/></svg><small>設定</small></button></nav>
   </section>
 
   <!-- ガチャ -->
@@ -1613,6 +1615,7 @@
   <div class="shhead"><h2 id="sa-name"></h2><button class="xbtn" data-close>閉じる</button></div>
   <div class="menu">
     <button id="b-sa-prof">プロフィール・称号</button>
+    <button type="button" data-world-go="about">このアプリについて</button>
     <button id="b-sa-rename">ニックネームを変える</button>
     <button id="b-sa-pin">あいことばを変える</button>
     <button id="b-sa-xfer">別のスマホへ引き継ぐ</button>
@@ -7423,7 +7426,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
 </script>
 <script>
 /* World UI navigation delegates to the existing buttons; no data or game changes. */
-document.addEventListener("click",function(e){const b=e.target.closest("[data-world-go]");if(!b)return;const target=b.dataset.worldGo;if(target==="top"){window.scrollTo({top:0,behavior:"smooth"});return;}if(target==="battle"){const x=document.getElementById("world-battle-menu");if(x)x.scrollIntoView({block:"start",behavior:"smooth"});return;}const x=document.getElementById(target);if(x)x.click();});
+document.addEventListener("click",function(e){const d=document.getElementById("world-battle-dialog");if(d&&d.open&&e.target.closest("#world-battle-dialog .actions button"))d.close();},true);
+document.addEventListener("click",function(e){const b=e.target.closest("[data-world-go]");if(!b)return;const target=b.dataset.worldGo;if(target==="top"){window.scrollTo({top:0,behavior:"smooth"});return;}if(target==="battle"){const d=document.getElementById("world-battle-dialog");if(d&&!d.open)d.showModal();return;}if(target==="close-battle"){document.getElementById("world-battle-dialog").close();return;}if(target==="about"){const close=document.querySelector("#sh-acct [data-close]");if(close)close.click();document.getElementById("b-about").click();return;}const x=document.getElementById(target);if(x)x.click();});
 </script>
 </body>
 </html>

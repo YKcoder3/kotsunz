@@ -1,0 +1,27 @@
+/* Preview v2: no redundant legacy menu on home, original handlers retained. */
+#s-home .world-legacy,#s-home #b-selfie[hidden]{display:none!important}
+#s-home{gap:8px}
+#s-home .world-map{flex:1;min-height:350px;aspect-ratio:auto;background-size:cover}
+body[data-scr=home] main{min-height:100dvh;padding:calc(7px + var(--st)) 8px calc(4px + var(--sb))}
+#s-home .partner{padding:7px 9px;min-height:0}
+#s-home .partner .pic{width:54px;height:54px;flex:none}
+#s-home .partner .tx{min-width:0}
+#s-home .partner .pn{font-size:14px}
+#s-home .partner .pl2{font-size:10px;line-height:1.3}
+#s-home .partner .stats{display:none}
+#s-home #home-status:empty{display:none}
+#s-home .world-nav{position:sticky;bottom:0;flex:none;min-height:58px;padding:5px 2px;background:linear-gradient(180deg,#233e56,#101f30);border:2px solid #c7a16a;border-radius:5px;box-shadow:inset 0 0 0 1px #101e2a,0 -4px 12px #08152266}
+#s-home .world-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;min-width:0;min-height:45px;border-right:1px solid #9f845c55}
+#s-home .world-nav svg{width:23px;height:23px;filter:drop-shadow(0 1px 1px #000);color:#f4d398}
+#s-home .world-nav small{font-size:clamp(8px,2.3vw,10px);margin:0;letter-spacing:-.03em;white-space:nowrap}
+#s-home .world-nav button:first-child{background:linear-gradient(160deg,#9e7438,#503a20)}
+#world-battle-dialog{width:min(440px,calc(100% - 26px));max-height:85dvh;margin:auto;padding:14px;border:2px solid #dfbe7b;border-radius:9px;background:linear-gradient(150deg,#223e54,#132839);color:#fff0d6;box-shadow:0 15px 60px #0008,inset 0 0 0 3px #101f2f}
+#world-battle-dialog::backdrop{background:#07111cbd}
+.world-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.world-dialog-head h2{color:#f3d89b}
+.world-dialog-head button{min-width:42px;min-height:42px;background:#263e50;color:#ffe8b3;border:1px solid #b29a6a;border-radius:5px;font-size:24px}
+#world-battle-dialog .actions{gap:12px}
+#world-battle-dialog .act{display:flex;flex-direction:row;text-align:left;align-items:center;min-height:68px}
+#world-battle-dialog .act.ghost{background:#233e54}
+#world-battle-dialog .act .at{min-width:0}
+@media(max-height:680px){#s-home .world-map{min-height:310px}#s-home .partner .pic{width:44px;height:44px}}
