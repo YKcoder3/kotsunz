@@ -89,9 +89,12 @@ button:disabled{opacity:.4}
 .dots{display:flex;gap:8px;margin-top:8px;align-items:center}
 .dot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e3dafa}
 .dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--pink2)}
-.bar-edit{display:grid;grid-template-columns:auto auto 1fr;gap:8px;padding:10px 0 max(14px,calc(env(safe-area-inset-bottom) + 6px));align-items:center}
+.bar-edit{display:grid;grid-template-columns:auto auto auto 1fr;gap:8px;padding:10px 0 max(14px,calc(env(safe-area-inset-bottom) + 6px));align-items:center}
 .bar-edit .round{width:60px;height:52px;border-radius:18px;background:#f2ecff;color:var(--ink);font-size:10px;white-space:nowrap}
 .bar-edit .round .i{font-size:19px}
+.fplist{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:8px 0}
+.fplist button{height:48px;border-radius:14px;background:#f2ecff;color:var(--ink);font-weight:900;font-size:15px}
+.fplist .none{font-size:13px;color:#666;text-align:center;padding:12px}
 .save{height:52px;border-radius:18px;background:linear-gradient(180deg,#ff8cc2,#ff4f97);color:#fff;font-size:16px;font-weight:950;box-shadow:0 5px 0 #c23a79;letter-spacing:.5px}
 .save:active{transform:translateY(3px);box-shadow:0 2px 0 #c23a79}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2a1d55ee;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:20;white-space:nowrap}
@@ -240,6 +243,7 @@ html.land .saved-btns{grid-template-columns:1fr}
     <div class="bar-edit">
       <button class="round" id="homeEdit" aria-label="ホームにもどる"><span class="i">🏠</span>ホーム</button>
       <button class="round" id="retake" aria-label="撮りなおす"><span class="i">📷</span>撮り直す</button>
+      <button class="round sendf" id="sendBtn" aria-label="フレンドに送る"><span class="i">💬</span>送る</button>
       <button class="save" id="saveBtn">保存する</button>
     </div>
   </div>
@@ -250,6 +254,13 @@ html.land .saved-btns{grid-template-columns:1fr}
     <img id="savedImg" alt="できあがった写真">
     <div class="saved-side"><p class="saved-tip" id="savedTip"></p>
     <div class="saved-btns"><button id="savedClose">とじる</button><button class="p" id="savedShare">共有・保存</button></div></div>
+  </div>
+</div>
+<div class="saved hidden" id="fpick" role="dialog" aria-modal="true" aria-label="送るフレンドをえらぶ">
+  <div class="saved-box fpick-box">
+    <p class="saved-tip"><b>フレンドに送る</b><br><small>試作：写真はこのスマホの中のチャットに入ります（まだ相手には届きません）</small></p>
+    <div class="fplist" id="fplist"></div>
+    <div class="saved-btns"><button id="fpClose">とじる</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -688,6 +699,43 @@ $("file").addEventListener("change", e => { fromFiles(e.target.files || []); e.t
 const setShots = n => { S.shots = n; $("m2").setAttribute("aria-pressed", String(n === 2)); $("m1").setAttribute("aria-pressed", String(n === 1)); toast(n === 2 ? "内カメ→外カメの順に2枚とるよ" : "1枚だけとるよ"); };
 $("m2").addEventListener("click", () => setShots(2)); $("m1").addEventListener("click", () => setShots(1));
 window.addEventListener("pagehide", stopCam);
+// ----- フレンドに送る（試作：このスマホの中のコツンズチャットに入れる。外には送らない） -----
+const TO = (new URLSearchParams(location.search).get("to") || "").slice(0, 10);
+if(TO){ $("sendBtn").innerHTML = '<span class="i">💬</span>' + (TO.length > 4 ? TO.slice(0, 4) + "…" : TO) + "へ"; }
+function kzUid(){ try{ const a = JSON.parse(localStorage.getItem("kotsunz-accts-v1") || "{}"); return a && a.cur ? String(a.cur) : ""; }catch(e){ return ""; } }
+function kzFriends(uid){
+  const out = new Set();
+  try{ const d = JSON.parse(localStorage.getItem("kotsunz-hb-u-" + uid) || "{}"); if(d && d.rec && d.rec.friend) Object.keys(d.rec.friend).forEach(k => out.add(k)); }catch(e){}
+  try{ const c = JSON.parse(localStorage.getItem("kz-chat:" + uid) || "{}"); if(c && c.t) Object.keys(c.t).forEach(k => out.add(k)); }catch(e){}
+  return [...out].slice(0, 50);
+}
+function smallJpeg(){
+  const W = cv.width, H = cv.height, k = Math.min(1, 720 / Math.max(W, H));
+  const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+  const big = document.createElement("canvas"); big.width = W; big.height = H; drawAll(big.getContext("2d"), true);
+  c.getContext("2d").drawImage(big, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .8);
+}
+function sendTo(name){
+  const uid = kzUid(); if(!uid){ toast("先にコツンズでログインしてね"); return; }
+  const key = "kz-chat:" + uid; let c; try{ c = JSON.parse(localStorage.getItem(key) || "{}"); }catch(e){ c = {}; } if(!c || !c.t) c = { t: {} };
+  (c.t[name] = c.t[name] || []).push({ me: true, img: smallJpeg(), at: Date.now() });
+  // 写真は全部で12枚まで（古いものから文字だけにする）
+  const imgs = []; for(const [n, ms] of Object.entries(c.t)) ms.forEach(m => { if(m.img) imgs.push(m); });
+  imgs.sort((a, b) => a.at - b.at); while(imgs.length > 12){ const m = imgs.shift(); delete m.img; m.x = "（古い写真は消えました）"; }
+  for(let i = 0; i < 6; i++){ try{ localStorage.setItem(key, JSON.stringify(c)); break; }catch(e){ const m = imgs.shift(); if(!m) { toast("いっぱいで送れませんでした"); return; } delete m.img; m.x = "（古い写真は消えました）"; } }
+  $("fpick").classList.add("hidden");
+  toast(name + "のチャットに入れました");
+  setTimeout(() => { if(confirm(name + "とのチャットを開きますか？")){ stopCam(); location.href = "./index.html?notitle=1&ui=world#chat=" + encodeURIComponent(name); } }, 400);
+}
+$("sendBtn").addEventListener("click", () => {
+  if(TO){ sendTo(TO); return; }
+  const list = $("fplist"); list.textContent = ""; const fs = kzFriends(kzUid());
+  if(!fs.length){ const d = document.createElement("div"); d.className = "none"; d.textContent = "まだフレンドがいません。友達と対戦すると、ここに出ます。"; list.append(d); }
+  for(const n of fs){ const b = document.createElement("button"); b.textContent = n; b.addEventListener("click", () => sendTo(n)); list.append(b); }
+  $("fpick").classList.remove("hidden");
+});
+$("fpClose").addEventListener("click", () => $("fpick").classList.add("hidden"));
+
 document.addEventListener("visibilitychange", () => { if(document.hidden) stopCam(); else if(!$("scrCam").classList.contains("hidden")) startCam(S.facing); });
 function setLand(){ const l = innerWidth > innerHeight && innerHeight <= 620; document.documentElement.classList.toggle("land", l); }
 setLand();

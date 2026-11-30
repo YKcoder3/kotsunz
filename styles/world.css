@@ -91,11 +91,22 @@ html.world #home-me .pn b{font-size:15px;color:#fff;white-space:nowrap;overflow:
 html.world #home-me .pl2{font-size:10px;color:#dfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 0}
 html.world #home-me .badges, html.world #home-me .statbars, html.world #home-me .stats, html.world #home-me .sbars{display:none!important}
 html.world #home-me.empty .egg{width:40px;height:40px}
-.wrec{position:absolute;right:10px;top:calc(62px + var(--st,0px));z-index:9;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 7px;border-radius:12px;color:#fff;font-size:11.5px;font-weight:800;
+.wrec{position:absolute;right:10px;top:calc(58px + var(--st,0px));z-index:9;display:flex;align-items:center;gap:7px;max-width:40%;padding:6px 10px 6px 7px;border:0;border-radius:14px;color:#fff;font:inherit;text-align:left;cursor:pointer;
   background:var(--w-panel);box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 6px 14px rgba(0,0,0,.4)}
-.wrec:has(.wrec-t:empty){display:none}
-.wrec-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--w-goldg)}
-.wrec-ico svg{width:14px;height:14px;fill:#5a3a10}
+.wrec:active{transform:scale(.97)}
+.wrec:focus-visible{outline:3px solid var(--w-goldl);outline-offset:2px}
+.wrec-ico{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--w-goldg)}
+.wrec-ico svg{width:16px;height:16px;fill:#5a3a10}
+.wrec-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.wrec-t{font-size:12px;font-weight:900;color:var(--w-goldl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrec-d{align-self:flex-start;font-size:10.5px;font-weight:900;line-height:15px;padding:0 7px;border-radius:999px;color:#fff;background:var(--dc,#888);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);white-space:nowrap}
+/* マップ と コ＋ */
+.wmapbtn{appearance:none;border:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:44px;height:40px;border-radius:12px;cursor:pointer;color:#fff3c4;
+  background:var(--w-panel);box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 3px 8px rgba(0,0,0,.4)}
+.wmapbtn svg{width:18px;height:18px;fill:currentColor}
+.wmapbtn span{font-size:9px;font-weight:900;line-height:1}
+html.world #s-home .coinbtn.wplus{position:relative;padding-right:22px!important}
+html.world #s-home .coinbtn.wplus::after{content:"+";position:absolute;right:4px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1;color:#3a2408;background:var(--w-goldg);box-shadow:0 0 0 1px #5a3a10}
 html.world #home-join{position:absolute;left:10px;right:10px;top:calc(124px + var(--st,0px));z-index:9;background:var(--w-panel)!important;color:#fff;border-radius:14px;box-shadow:0 0 0 1.5px var(--w-gold),0 6px 14px rgba(0,0,0,.4)}
 html.world #home-status{position:absolute;left:12px;right:12px;bottom:calc(84px + var(--sb,0px));z-index:9;text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 html.world #home-status:empty{display:none}
@@ -138,7 +149,7 @@ html.world #home-status:empty{display:none}
 /* ===================== バトル ===================== */
 html.world[data-scr="game"] main{padding:0}
 html.world #s-game{--stageH:380px;--off:0px;--floor:#71666c;position:relative;min-height:100dvh;gap:6px;
-  padding:var(--stageH) 12px calc(112px + var(--sb,0px));
+  padding:var(--stageH) 12px var(--padB,calc(112px + var(--sb,0px)));
   background:var(--arena,none) center var(--off) / 100% auto no-repeat, linear-gradient(180deg,transparent 60%,rgba(10,14,36,.35)), var(--floor);isolation:isolate}
 /* 背景の下のほうを少し暗くして、問題と選択肢を読みやすく */
 html.world #s-game::before{content:"";position:absolute;left:0;right:0;top:calc(var(--stageH) - 40px);bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(10,14,36,0),rgba(10,14,36,.45) 60px,rgba(10,14,36,.6))}
@@ -267,3 +278,146 @@ html.world .qcard .qprompt{font-size:clamp(16px,4.6vw,20px);line-height:1.4}
   html.world .myhud{bottom:calc(6px + var(--sb,0px))}
   html.world .myhud .gmnote{display:none}
 }
+
+/* ===== 図鑑の「広場に出す」 ===== */
+.wdexwalk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:10px;border-radius:12px;background:#F6F3FC;font-size:12px;font-weight:700}
+.wdexwalk small{color:var(--sub,#666)}
+html:not(.world) .wdexwalk{display:none}
+
+/* ===== 大きなパネル ===== */
+.wpanel{position:fixed;inset:0;z-index:85;display:flex;align-items:stretch;justify-content:center;background:rgba(6,10,30,.6)}
+.wpbox{width:min(480px,100%);display:flex;flex-direction:column;background:linear-gradient(180deg,#1b2a5e,#0e1738);color:#fff;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c;animation:wup .2s ease-out}
+.wph{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--st,0px)) 12px 10px;border-bottom:1.5px solid rgba(232,196,108,.6)}
+.wph .wico{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#8d2338,#4a0f1c);box-shadow:0 0 0 2px #e8c46c}
+.wph .wico svg{width:60%;height:60%;fill:#f3d27a}
+.wph b{flex:1;font-size:19px;font-weight:900;color:var(--w-goldl);letter-spacing:.06em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpback{appearance:none;border:0;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.wpbody{flex:1;overflow:auto;padding:12px 12px calc(16px + var(--sb,0px));display:flex;flex-direction:column;gap:10px}
+.wnote{font-size:11.5px;line-height:1.6;color:#cfd6f5;margin:2px 2px 0}
+.wsec{display:grid;gap:8px}
+.wsech{font-size:12px;font-weight:900;color:var(--w-gold);letter-spacing:.1em;margin:4px 2px 0}
+.wlink{appearance:none;border:0;font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;cursor:pointer;color:#2a1a06;background:linear-gradient(180deg,#fffaf0,#f1e2bd);box-shadow:inset 0 0 0 2px #d9b260,0 3px 0 #6b4c18}
+.wlink .wlt{font-size:17px;font-weight:900}
+.wlink small{font-size:11.5px;color:#5b4a2a}
+.wl-instagram{box-shadow:inset 6px 0 0 #d6336c,inset 0 0 0 2px #d9b260,0 3px 0 #6b4c18}
+.wl-tiktok{box-shadow:inset 6px 0 0 #222,inset 0 0 0 2px #d9b260,0 3px 0 #6b4c18}
+.wl-youtube{box-shadow:inset 6px 0 0 #e02424,inset 0 0 0 2px #d9b260,0 3px 0 #6b4c18}
+/* ストア */
+.wbal{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.6)}
+.wbal b{font-size:24px;color:var(--w-goldl)}
+.wstore{display:grid;gap:8px}
+.wsitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#fffaf0,#f1e2bd);color:#2a1a06;box-shadow:inset 0 0 0 2px #d9b260}
+.wsico{width:36px;height:36px;border-radius:50%;flex:none;background:var(--w-goldg);box-shadow:0 0 0 1.5px #5a3a10}
+.wst{flex:1;min-width:0}.wst b{display:block;font-size:15px}.wst small{font-size:11px;color:#5b4a2a}
+.wsbuy{appearance:none;border:0;font:inherit;font-weight:900;font-size:12px;padding:8px 12px;border-radius:10px;background:#cfc6b3;color:#5b4a2a}
+/* マップ */
+.wmapv{position:relative;height:min(52vh,440px);border-radius:16px;overflow:hidden;background:#cfe3c4;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c}
+.wtiles{position:absolute;inset:0;filter:sepia(.35) saturate(1.5) hue-rotate(-12deg) brightness(1.05) contrast(.95)}
+.wtiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
+.wmapfx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,240,200,0) 40%,rgba(80,50,120,.35)),linear-gradient(180deg,rgba(255,220,240,.18),rgba(160,200,255,.12))}
+.wmapv.notile .wtiles{background:url(../assets/world/art/home-day-blur.webp) center/cover}
+.wpins{position:absolute;inset:0}
+.wme{position:absolute;width:54px;height:54px;transform:translate(-50%,-90%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.wme svg,.wme img{width:100%;height:100%}
+.wme span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#3a2408;background:var(--w-goldg);padding:0 6px;border-radius:999px;white-space:nowrap}
+.wspot{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.wspot i{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#ff8fb8,#9b5cff);box-shadow:0 0 0 2px #fff,0 3px 6px rgba(0,0,0,.35)}
+.wspot span{margin-top:4px;font-size:10px;font-weight:900;color:#fff;background:rgba(14,22,56,.8);padding:0 6px;border-radius:999px;white-space:nowrap}
+.wmapask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(14,22,56,.55),rgba(14,22,56,.85)),url(../assets/world/art/home-day-blur.webp) center/cover}
+.wmapask b{font-size:17px;color:var(--w-goldl)}.wmapask p{font-size:12px;line-height:1.6;margin:0 0 6px}
+.wattr{position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;border-radius:4px}
+.wattr a{color:#225}
+.wmapcards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wmc{position:relative;padding:10px 8px;border-radius:12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.5);display:flex;flex-direction:column;gap:3px;min-height:86px}
+.wmc b{font-size:12.5px;color:var(--w-goldl)}.wmc small{font-size:10.5px;line-height:1.4;color:#dfe6ff}
+.wmc .soon{align-self:flex-start;margin-top:auto;font-size:9.5px;font-weight:900;padding:0 6px;border-radius:999px;background:#4a5578;color:#fff}
+/* フレンド */
+.wcall{display:grid;gap:8px}
+.wcallb{appearance:none;border:0;font:inherit;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2fbf86,#1b7f9e);box-shadow:0 0 0 2px var(--w-gold),0 4px 0 #0b3d3a}
+.wcallb b{display:block;font-size:17px}.wcallb small{font-size:11.5px;opacity:.9}
+.wci{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2)}.wci svg{width:24px;height:24px;fill:#fff}
+.wlive{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12px}
+.wlive b{color:var(--w-gold);font-size:12px}
+.wflist{display:grid;gap:6px}
+.wempty{padding:16px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12.5px;line-height:1.6;color:#dfe6ff;text-align:center}
+.wfrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(232,196,108,.4)}
+.wfav{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;color:#3a2408;background:var(--w-goldg)}
+.wftx{flex:1;min-width:0}.wftx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wftx small{font-size:11px;color:#cfd6f5}
+.wfb{appearance:none;border:0;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer;background:linear-gradient(180deg,#2c418f,#16235a);box-shadow:0 0 0 1.5px var(--w-gold)}
+.wfb svg{width:22px;height:22px;fill:#f3d27a}
+.wfb.wave{background:linear-gradient(180deg,#ffd76a,#e8a92c)}.wfb.wave svg{fill:#3a2408}
+.wroombtn{align-self:center}
+.wparty{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wtile{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.5)}
+.wtile.me{background:radial-gradient(circle at 50% 40%,#3b4f9c,#16235a);box-shadow:0 0 0 2px var(--w-gold)}
+.wtile .wtpic{width:60%;aspect-ratio:1}.wtile .wtpic svg,.wtile .wtpic img{width:100%;height:100%}
+.wtile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.wtile span{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:900;background:rgba(0,0,0,.45);padding:1px 8px;border-radius:999px}
+.wtile.empty span{position:static;background:none;color:#8f9ac4}
+.wmode button{font-size:12px}
+.wpacts{display:flex;gap:8px}.wpacts .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.wpacts svg{width:18px;height:18px;fill:currentColor}
+.wchat{flex:1;min-height:240px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:14px;background:rgba(0,0,0,.18)}
+.wmsg{max-width:80%;align-self:flex-start;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px 14px 14px 4px;background:#fff;color:#222;font-size:14px}
+.wmsg.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:linear-gradient(180deg,#fff3c4,#f0cd73);color:#2a1a06}
+.wmsg img{max-width:220px;border-radius:10px}
+.wmsg small{font-size:9.5px;opacity:.65}
+.wcform{display:flex;gap:6px}.wcform input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px var(--w-gold)}
+.wcam{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}.wcam svg{width:18px;height:18px;fill:currentColor}
+
+/* ===== パソコンの左右の広告（サンプル） ===== */
+.wad{display:none}
+@media (min-width:1000px){
+  html.world .wad{position:fixed;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:10px;width:160px}
+  html.world .wad-l{left:calc((100vw - 480px) / 4 - 80px)}
+  html.world .wad-r{right:calc((100vw - 480px) / 4 - 80px)}
+}
+.wadtag{font-size:10px;color:#fff;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wadbox{height:420px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:#fff;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 12px,rgba(255,255,255,.12) 12px 24px),linear-gradient(180deg,rgba(27,42,94,.85),rgba(14,23,56,.85));box-shadow:0 0 0 1.5px rgba(232,196,108,.7)}
+.wadbox.sm{height:150px}
+.wadbox b{font-size:14px}.wadbox small{font-size:11px;opacity:.8}
+.wadcta{margin-top:8px;font-size:11px;font-weight:900;padding:6px 12px;border-radius:999px;background:var(--w-goldg);color:#3a2408}
+
+/* ===== 試合が始まるときの「闘技場へ」 ===== */
+.wenter{position:fixed;left:50%;top:0;bottom:0;width:min(480px,100vw);transform:translateX(-50%);z-index:90;pointer-events:none;background:#0b1230 center/cover no-repeat;animation:wzoom 1.3s cubic-bezier(.2,.7,.2,1) both;display:flex;align-items:center;justify-content:center}
+.wenter::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 30%,rgba(8,12,34,.75))}
+.wenter.out{animation:wfade .5s ease-in forwards}
+.wentx{position:relative;text-align:center;color:#fff;animation:wtx 1.2s ease-out both}
+.wentx small{display:inline-block;font-size:13px;font-weight:900;padding:2px 12px;border-radius:999px;background:rgba(14,22,56,.8);box-shadow:0 0 0 1.5px var(--w-gold)}
+.wentx b{display:block;margin-top:8px;font-size:30px;font-weight:900;letter-spacing:.08em;color:#fff3c4;text-shadow:0 3px 0 #5a3a10,0 0 18px rgba(255,210,110,.8)}
+@keyframes wzoom{from{transform:translateX(-50%) scale(1.35);filter:brightness(.5) blur(2px)}to{transform:translateX(-50%) scale(1);filter:none}}
+@keyframes wfade{to{opacity:0}}
+@keyframes wtx{0%{opacity:0;transform:scale(.8)}30%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+html.world #g-roster.wdrop .rs .pic{animation:wdrop .6s cubic-bezier(.3,1.5,.5,1) both!important;animation-delay:calc(1s + var(--i,0) * 70ms)!important}
+@keyframes wdrop{from{opacity:0;transform:translateY(-24px) scale(.6)}to{opacity:1;transform:none}}
+
+/* ===== 「ホーム」ボタン（ロビーと結果）。カメラの画面と同じ形 ===== */
+html.world .btn.whome{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:13px!important;font-weight:900;color:#fff3c4!important;
+  background:linear-gradient(180deg,#2c418f,#16235a)!important;border:0!important;border-radius:16px!important;box-shadow:0 0 0 1.5px var(--w-gold),0 3px 0 #0b1230!important}
+html.world .btn.whome .whi svg{width:24px;height:24px;fill:#f3d27a;display:block}
+html.world #b-leave2.whome{align-self:center;width:auto;min-width:120px;padding:8px 22px}
+@media (prefers-reduced-motion: reduce){ .wenter,.wentx{animation:none!important} html.world #g-roster.wdrop .rs .pic{animation:none!important} }
+/* 答え合わせのカードは小さめに（選択肢と自分のHPを画面に残す） */
+html.world .qcard .qsmall{color:#dfe6ff;font-size:12.5px;line-height:1.45}
+html.world .qcard .ansbox{margin-top:4px;gap:3px}
+html.world .qcard .ansbox .at{font-size:clamp(17px,5vw,22px);color:#fff3c4}
+html.world .qcard .rank{margin-top:6px;padding-top:6px}
+html.world .choices.one{gap:6px}
+html.world .choices.one button{min-height:46px;padding:8px 10px}
+@media (max-height:620px){
+  html.world .choices.one button{min-height:40px;font-size:14px}
+  html.world .qcard .rank{display:none}
+}
+/* 写真・画像の問題は、選択肢が画面に入る高さまで */
+html.world .qmedia.photo{width:auto;height:clamp(96px,23vh,230px);max-width:100%;aspect-ratio:4/3;margin:6px auto 0;background:#0b1230}
+html.world .qmedia svg{width:auto;height:clamp(80px,17vh,150px);max-width:62vw;margin:6px auto 0}
+@media (max-height:620px){ html.world .qmedia.photo{height:clamp(80px,18vh,140px)} html.world .qmedia svg{height:clamp(64px,14vh,110px)} }
+/* 噴水の「レッスン/エンタメ」は小さめの札 */
+.wfac-fun .wplq{flex-direction:row;gap:0}
+.wfac-fun .wplq .wico{width:28px;height:28px;margin:0 -6px 0 0}
+.wfac-fun .wplq b{font-size:clamp(11px,3.3vw,13px);padding:.5em .8em .45em 1em;letter-spacing:.02em}
+.wfac-fun .wplq .wsub{display:none}
+.wcform .btn{width:auto;flex:none;padding:0 16px}
+.wcam.btn{background:linear-gradient(180deg,#2c418f,#16235a)!important;color:#fff3c4!important;border:0!important;box-shadow:0 0 0 1.5px var(--w-gold),0 3px 0 #0b1230!important;flex-direction:row}
+.wcam svg{fill:#f3d27a}

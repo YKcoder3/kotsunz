@@ -1338,13 +1338,28 @@
   .eguess .miss{color:var(--sub)}
   .rk .hitb{font-size:11px;font-weight:900;color:#16916A;margin-left:4px}
   .setnote{font-size:11px;color:var(--sub);font-weight:700;margin:6px 2px 0;line-height:1.5}
+  .pftcard{background:linear-gradient(135deg,#2E2169,#5B3FD0);color:#fff;border-radius:18px;padding:14px 16px;margin:10px 0 6px;box-shadow:0 8px 18px rgba(46,33,105,.25)}
+  .pftcard .cap{font-size:11px;font-weight:800;opacity:.8;letter-spacing:.1em}
+  .pftcard b{display:block;font-size:22px;font-weight:900;margin:2px 0 4px;color:#FFE27A}
+  .pftcard small{font-size:11px;opacity:.85}
+  .pftdet{margin:0 0 6px}
+  .pftdet > summary{cursor:pointer;font-weight:800;font-size:13px;padding:8px 2px;color:var(--ink)}
+  .pfrec{background:#fff;border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+  .pfrec .pfstats{margin:0 0 8px}
+  .pfrtab{margin:0 0 6px}
+  .pfrtab button{font-size:11px;padding:6px 2px}
+  .pfrlist{display:grid;gap:4px;max-height:260px;overflow:auto}
+  .pfrrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#F6F3FC;font-size:13px}
+  .pfrrow .nm{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pfrrow .gw{font-size:11.5px;color:var(--sub);white-space:nowrap}
+  .pfrrow .rt{font-size:15px;min-width:3.2em;text-align:right}
   /* パソコンなど横長の画面では、表紙を縦長のまま画面の高さに収める（まわりはぼかした表紙） */
   @media (min-aspect-ratio: 3/4){
     .t-art{background:#24135e url(assets/ui/title-blur.webp) center/cover no-repeat}
     .t-canvas{width:min(100vw,calc(100dvh * .5628));box-shadow:0 0 60px rgba(0,0,0,.55)}
   }
 </style>
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W1">');}}catch(e){}</script>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W3">');}}catch(e){}</script>
 </head>
 <body>
 <!-- スタート画面 -->
@@ -1414,7 +1429,7 @@
       <button class="tile dex" id="b-dex"><span class="tic">📖</span><b>図鑑</b><small id="t-dex"></small></button>
       <button class="tile prof" id="b-prof"><span class="tic">🏅</span><b>称号</b><small id="t-prof"></small></button>
     </div>
-    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261119b"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
+    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261201"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
     <div class="status" id="home-status"></div>
     <div class="homefoot"><span id="home-rec"></span><button class="linkbtn" id="b-about">このアプリについて</button></div>
   </section>
@@ -1594,7 +1609,8 @@
 <div class="sheet tall" id="sh-genre">
   <div class="shhead"><h2>ジャンル・問題数・ルール</h2><button class="xbtn" data-close>決定</button></div>
   <p class="lbl">問題数</p>
-  <div class="seg" id="l-count-seg"><button data-n="5">5問</button><button data-n="10">10問</button><button data-n="15">15問</button></div>
+  <div class="seg" id="l-count-seg"><button data-n="5">5問</button><button data-n="10">10問</button><button data-n="15">15問</button><button data-n="0">KOまで</button></div>
+  <p class="muted small" id="l-br-note" style="margin:4px 2px 0">「KOまで」はほかの全員がKOされるまで続くサバイバル（最大40問）</p>
   <div id="l-cpu-box" hidden><p class="lbl">CPUの強さ</p>
   <div class="seg" id="l-cpu-seg"><button data-lv="easy">よわい</button><button data-lv="normal">ふつう</button><button data-lv="hard">つよい</button></div></div>
   <div id="l-jam-box"><p class="lbl" style="margin-top:12px">KOされた人の「おじゃま」</p>
@@ -4805,6 +4821,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
 
   // ---------- 早押しの進行（ホストだけ） ----------
   const live = () => H.order.map(id => H.players.get(id)).filter(p => p && p.alive);
+  const BR_CAP = 40;   // 「KOまで」の上限（だれも正解しないと終わらないので）
   function startGame(){
     if(!H || canStart()) return;
     H.phase = "game";
@@ -4814,7 +4831,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       p.meter = SPC.meter.initial; p.fstreak = 0; p.sealNext = false; p.sealedR = -1; p.immuneTo = -1; p.hintNext = false; p.focusNext = 0; p.focusRes = 0; p.spSeq = -1; p.skills = 0;
       p.jamUsed = false; p.guess = null;     // KOされたあとの「おじゃま」（1回）と優勝予想
     }
-    H.game = { id: rid(6), r: -1, total: H.count, genres: [...H.genres], used: seenSet(), q: null, ans: new Map(), timer: null, limit: {}, intent: new Map(), nonces: new Map() };
+    H.game = { id: rid(6), r: -1, total: H.count || BR_CAP, br: !H.count, genres: [...H.genres], used: seenSet(), q: null, ans: new Map(), timer: null, limit: {}, intent: new Map(), nonces: new Map() };
     bcast(startView());
     H.game.timer = setTimeout(nextQ, 1500);
   }
@@ -4837,7 +4854,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     return { t:"hb", ph: H.phase, lv: H.lv || 0, eid: H.lastEnd ? H.lastEnd.id : null,
       g: G ? { id: G.id, r: G.r, open: !!G.q, res: G.lastRes ? G.lastRes.r : -1, hp: Object.fromEntries([...H.players.values()].map(p => [p.id, p.hp])) } : null };
   }
-  function startView(){ return { t:"start", id: H.game && H.game.id, total: H.count, players: H.order.map(id => { const p = H.players.get(id); return { id, name: p.name, fighter: p.fighter, hp: p.hp, max: p.max }; }) }; }
+  function startView(){ return { t:"start", id: H.game && H.game.id, total: H.count || BR_CAP, br: !H.count, players: H.order.map(id => { const p = H.players.get(id); return { id, name: p.name, fighter: p.fighter, hp: p.hp, max: p.max, cpu: !!p.cpu }; }) }; }
   function nextQ(){
     const G = H.game; if(!G) return;
     G.r++;
@@ -4860,7 +4877,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const at = performance.now() + COUNTDOWN;
     G.qAt = at; G.declareUntil = at - SP_CLOSE; G.intent = new Map(); G.nonces = new Map();
     // 正解の番号は送らない（答え合わせで送る）。技の宣言とゲージは本人にだけ別に送る
-    G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, genre, gname: GENRES[genre] || "", prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: 1,
+    G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, br: !!G.br, genre, gname: GENRES[genre] || "", prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: 1,
                 sealed: alive.filter(p => p.sealedR === G.r).map(p => p.id) };
     bcast(G.lastQ);
     for(const p of alive) if(!p.cpu) sendTo(p.id, spView(p));
@@ -5288,7 +5305,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     }
     const isHost = role === "host";
     $("b-start").hidden = !isHost;
-    $("l-genre-text").textContent = L.genres.length + "ジャンル・" + L.count + "問" + (L.demo ? "・CPU" + ({ easy: "よわい", normal: "ふつう", hard: "つよい" })[L.cpuLv || "normal"] : "") + (L.online ? "" : "・おじゃま" + (L.jam ? "あり" : "なし")) + (L.genres.length <= 4 ? "（" + L.genres.map(g => GENRES[g]).join("・") + "）" : "");
+    $("l-genre-text").textContent = L.genres.length + "ジャンル・" + (L.count ? L.count + "問" : "KOまで") + (L.demo ? "・CPU" + ({ easy: "よわい", normal: "ふつう", hard: "つよい" })[L.cpuLv || "normal"] : "") + (L.online ? "" : "・おじゃま" + (L.jam ? "あり" : "なし")) + (L.genres.length <= 4 ? "（" + L.genres.map(g => GENRES[g]).join("・") + "）" : "");
     $("l-set").disabled = !isHost || !!L.online; $("l-set-chev").hidden = !isHost || !!L.online;
     if(isHost){
       const gbox = $("l-genres");
@@ -5404,10 +5421,10 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       renderRoster(null, VS.game.lastMarks); renderMe(); return;
     }
     $("birth").hidden = true; closeSheets(); $("rename").hidden = true;
-    VS.game = { id: m.id, total: m.total, r: -1, players: new Map(), order: [], myCorrect: 0, counted: new Set(),
+    VS.game = { id: m.id, total: m.total, br: !!m.br, r: -1, players: new Map(), order: [], myCorrect: 0, counted: new Set(),
                 sp: { m: SPC.meter.initial, r: -1, sealed: false, sk: null, sel: null, seq: 0, used: 0 },
                 ghost: { used: false, guess: null, jamWait: null, guessWait: null }, jamOn: !!(VS.lobby && VS.lobby.jam), jamSet: new Set(), jamSeen: new Set() };
-    for(const p of m.players){ const c = sanitize(p.fighter); VS.game.players.set(p.id, { id: p.id, name: String(p.name).slice(0, 10), fighter: c, hp: p.hp, max: p.max, alive: p.hp > 0 }); VS.game.order.push(p.id); }
+    for(const p of m.players){ const c = sanitize(p.fighter); VS.game.players.set(p.id, { id: p.id, name: String(p.name).slice(0, 10), fighter: c, hp: p.hp, max: p.max, alive: p.hp > 0, cpu: !!p.cpu }); VS.game.order.push(p.id); }
     show("game"); renderRoster(); renderMe();
     $("g-card").textContent = ""; $("g-card").append(el("div", "count3", "BATTLE"), el("div", "muted", VS.game.order.length + "人で早押しバトル！"));
     $("g-choices").textContent = ""; $("g-res").hidden = true; $("g-stat").textContent = ""; $("g-round").textContent = ""; $("g-genre").textContent = "";
@@ -5473,7 +5490,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     G.sealedSet = new Set(m.sealed || []);
     $("g-me").classList.toggle("sealed", G.sealedSet.has(myId));
     const me = G.players.get(myId), alive = me && me.alive;
-    $("g-round").textContent = "第" + (m.r + 1) + "問 / " + m.total;
+    $("g-round").textContent = "第" + (m.r + 1) + "問" + (m.br ? "（KOまで）" : " / " + m.total);
     $("g-genre").textContent = GENRES[m.genre] || m.gname || "";
     $("g-res").hidden = true; $("g-stat").textContent = ""; $("g-stat").className = "gstat"; $("g-timer").style.width = "100%";
     renderRoster([]);
@@ -5586,6 +5603,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     G.lastMarks = marks;
     if(m.guard && m.guard[myId] && !G.counted.has("g" + m.r)){ G.counted.add("g" + m.r); G.shields = (G.shields || 0) + 1; }
     { const me = G.players.get(myId); if(me && me.max) G.minHp = Math.min(G.minHp == null ? 1 : G.minHp, me.hp / me.max); }
+    if(!G.counted.has("q" + m.r) && m.genre){ G.counted.add("q" + m.r); if(m.answers && (myId in m.answers)) recGenre(m.genre, !!myRank); }
     if(myRank && !G.counted.has(m.r)){
       G.counted.add(m.r); G.myCorrect++;
       if(m.ranking[myRank - 1].ms < 500) G.fast = (G.fast || 0) + 1;
@@ -5957,6 +5975,26 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const fx = $("g-spfx"); fx.className = "spfx"; void fx.offsetWidth; fx.className = "spfx on " + tier + (mine ? " mine" : "");
     later(() => { fx.className = "spfx"; }, tier === "large" ? 1200 : tier === "medium" ? 800 : 500);
   }
+  // ----- 戦績のくわしい記録（フレンド別・ランク戦シーズン別・CPUの強さ別・ジャンル別） -----
+  function REC(){ const r = S.rec && typeof S.rec === "object" ? S.rec : (S.rec = {}); for(const k of ["friend", "ranked", "cpu", "genre", "br"]) if(!r[k] || typeof r[k] !== "object") r[k] = {}; return r; }
+  function recAdd(box, key, win){ const x = box[key] || (box[key] = { g: 0, w: 0 }); x.g = num(x.g, 0, 1e7) + 1; if(win) x.w = num(x.w, 0, 1e7) + 1; return x; }
+  function recGenre(g, ok){ if(!GENRES[g]) return; const r = REC(); const x = r.genre[g] || (r.genre[g] = { q: 0, c: 0 }); x.q = num(x.q, 0, 1e7) + 1; if(ok) x.c = num(x.c, 0, 1e7) + 1; save(); }
+  function recGame(mode, mine, m){
+    try{
+      const r = REC(), win = mine.place === 1, G = VS.game;
+      if(mode === "cpu") recAdd(r.cpu, (VS.lobby && VS.lobby.cpuLv) || "normal", win);
+      else if(mode === "ranked") recAdd(r.ranked, P().rk.season || seasonId(), win);
+      else{
+        for(const x of m.ranking){
+          if(x.id === myId) continue; const gp = G && G.players.get(x.id); if(gp && gp.cpu) continue;
+          const k = String(x.name || "").slice(0, 10); if(!k) continue;
+          const f = recAdd(r.friend, k, mine.place < x.place); f.last = Date.now();
+        }
+      }
+      if(G && G.br) recAdd(r.br, "all", win);
+      save();
+    }catch(e){}
+  }
   function onEnd(m){
     if(m.id && VS.endedId === m.id){ if(screen !== "end") show("end"); return; }   // 送り直しでEXPを二重にもらわない
     VS.endedId = m.id || null;
@@ -5982,6 +6020,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
         if(mine.place === 1 && rounds >= 5 && G.myCorrect >= rounds) pp.perfect++;
         if(mine.place === 1 && G.minHp != null && G.minHp <= .15) pp.comeback++;
       }
+      recGame(mode, mine, m);
       if(mode === "ranked") rank = rankUpdate(mine.place, N, VS.lobby.queue || "all");
       const rw = giveRewards(mine.place, N, mode);
       if(rw){
@@ -6531,6 +6570,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     bName.addEventListener("click", () => openRename(kFighter(i)));
     row2.append(bFav, bLock, bName);
     box.append(top, line, row, row2, evo, info, el("p", "note", "所有ID " + i.iid + "・入手 " + new Date(i.at).toLocaleDateString("ja-JP") + "・このキャラで正解 " + i.kc + "問"));
+    if(window.KZ_HOOK && KZ_HOOK.dex) try{ KZ_HOOK.dex(box, i.cid, 1); }catch(e){}
     openSheetEl("sh-kdetail");
   }
   function refreshAll(){ if(screen === "home") renderHome(); else if(screen === "gacha") renderGacha(); else if(screen === "chars") renderChars(); else if(screen === "dex") renderDex(); else if(screen === "lobby") renderLobby(); }
@@ -6675,6 +6715,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     box.append(el("p", "note", "No." + cid.slice(1) + "・絵はSVGの仮画像です（正式なイラストは制作中）"));
     const mine = S.col.inst.filter(i => i.cid === cid);
     if(mine.length){ const b = el("button", "btn ghost small", "持っているこのキャラ（" + mine.length + "体）を見る"); b.addEventListener("click", () => openKDetail(mine.sort((a, b2) => b2.st - a.st || b2.lv - a.lv)[0].iid)); box.append(b); }
+    if(window.KZ_HOOK && KZ_HOOK.dex) try{ KZ_HOOK.dex(box, cid, mine.length); }catch(e){}
     openSheetEl("sh-kdetail");
   }
 
@@ -6893,6 +6934,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
 
   // ----- プロフィール -----
   let profTab = "got";
+  let profOpen = false, profRec = "friend";
   function openProfile(){
     checkSeason();
     const p = P(), a = curAcct(); if(!a) return;
@@ -6900,7 +6942,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const head = el("div", "pfhead");
     const av = el("div", "pic"); const f = myFighter(); if(f) av.innerHTML = drawCreature(f, "win");
     const tx = el("div", "tx"); tx.append(el("b", null, a.name));
-    const tt = el("div", "pftitle", eqTitle() || "称号なし"); tx.append(tt, divBadge(p.rk.rp));
+    tx.append(divBadge(p.rk.rp));
     head.append(av, tx);
     // 全体のランク
     const d = divOf(p.rk.rp);
@@ -6938,7 +6980,36 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       try{ if(navigator.share){ await navigator.share({ title: "コツンズ", text }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
       try{ await navigator.clipboard.writeText(text); toast("コピーしました"); }catch(e){}
     });
-    box.append(head, rk, el("p", "lbl", "ジャンル別のdivision"), qs, st, share, th, tl);
+    // 上から 称号 → division → 戦績 の順
+    const tcard = el("div", "pftcard"); tcard.append(el("div", "cap", "称号"), el("b", null, eqTitle() || "称号なし"), el("small", null, "とった称号 " + nGot + " / " + TITLES.length + "（下の一覧から、つける称号をえらべます）"));
+    const tdet = el("details", "pftdet"); if(profOpen) tdet.open = true; tdet.addEventListener("toggle", () => { profOpen = tdet.open; });
+    tdet.append(el("summary", null, "称号の一覧"), th, tl);
+    const dcap = el("p", "lbl", "Division");
+    // 戦績（全体と、フレンド別・ランク戦シーズン別・CPUの強さ別・ジャンル別・KOまで）
+    const R = REC(), rate = (w, g) => g ? Math.round(w / g * 100) + "%" : "—";
+    const rec = el("div", "pfrec");
+    const top = el("div", "pfstats");
+    for(const [n, l] of [[(S.games || 0) + "戦 " + (S.wins || 0) + "勝", "対戦（CPUのぞく）"], [rate(S.wins || 0, S.games || 0), "勝率"], [p.best, "最高連勝"]]){ const x = el("div"); x.append(el("b", null, String(n)), el("span", null, l)); top.append(x); }
+    const tabs = el("div", "seg small pfrtab"); const rlist = el("div", "pfrlist");
+    const CPUL = { easy: "CPU よわい", normal: "CPU ふつう", hard: "CPU つよい" };
+    const views = {
+      friend: () => Object.entries(R.friend).sort((x, y) => (y[1].last || 0) - (x[1].last || 0)).map(([k, v]) => [k, v.g, v.w]),
+      ranked: () => Object.entries(R.ranked).sort((x, y) => y[0] < x[0] ? -1 : 1).map(([k, v]) => [k.replace("-", "年") + "月シーズン", v.g, v.w]),
+      cpu: () => ["easy", "normal", "hard"].filter(k => R.cpu[k]).map(k => [CPUL[k], R.cpu[k].g, R.cpu[k].w]),
+      genre: () => Object.entries(R.genre).filter(([g]) => GENRES[g]).sort((x, y) => y[1].q - x[1].q).map(([g, v]) => [GENRES[g], v.q, v.c, true]),
+      br: () => R.br.all ? [["KOまで（サバイバル）", R.br.all.g, R.br.all.w]] : []
+    };
+    const LBL = { friend: "フレンド別", ranked: "ランク戦", cpu: "CPU", genre: "ジャンル別", br: "KOまで" };
+    const drawRec = k => {
+      rlist.textContent = ""; for(const b of tabs.children) b.setAttribute("aria-pressed", b.dataset.k === k ? "true" : "false");
+      const rows = views[k]();
+      if(!rows.length){ rlist.append(el("div", "acempty", k === "friend" ? "まだフレンドとの対戦がありません。" : "まだ記録がありません。")); return; }
+      for(const [name, g, w, isQ] of rows){ const r = el("div", "pfrrow"); r.append(el("span", "nm", name), el("span", "gw", isQ ? w + " / " + g + "問正解" : g + "戦 " + w + "勝"), el("b", "rt", rate(w, g))); rlist.append(r); }
+    };
+    for(const k of Object.keys(views)){ const b = el("button", null, LBL[k]); b.dataset.k = k; b.addEventListener("click", () => { profRec = k; drawRec(k); }); tabs.append(b); }
+    drawRec(profRec);
+    rec.append(top, tabs, rlist);
+    box.append(head, tcard, tdet, dcap, rk, el("p", "lbl", "ジャンル別のdivision"), qs, el("p", "lbl", "戦績"), rec, st, share);
     openSheetEl("sh-prof");
   }
 
@@ -7379,7 +7450,9 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
 
   initTitle();
   // ワールド表示（world.js）が見た目だけに使う読み取り用の窓口
-  window.KZ_API = { draw: drawCreature, name: nameOf, partner: myFighter, fid: () => S.fid, insts: () => (S.col ? S.col.inst.slice() : []), fighter: i => kFighter(i), detail: c => openDetail(c), game: () => (VS && VS.game) || null };
+  window.KZ_API = { draw: drawCreature, name: nameOf, partner: myFighter, fid: () => S.fid, insts: () => (S.col ? S.col.inst.slice() : []), fighter: i => kFighter(i), detail: c => openDetail(c), game: () => (VS && VS.game) || null,
+    uid: () => AC.cur || "", title: () => eqTitle(), div: () => { const p = P(); return divOf(p.rk.rp).name; }, divColor: () => { const p = P(); return DIV_COLOR[divOf(p.rk.rp).name] || "#999"; },
+    profile: () => openProfile(), coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null };
   // 全員リセットのお知らせ（前の記録があった人にだけ、1回）
   (function resetNotice(){
     let f = null; try{ f = localStorage.getItem("kotsunz-reset-notice"); }catch(e){}
@@ -7405,6 +7478,6 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W1";document.body.appendChild(ws);}</script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W3";document.body.appendChild(ws);}</script>
 </body>
 </html>
