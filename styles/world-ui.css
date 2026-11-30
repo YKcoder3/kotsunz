@@ -1,0 +1,71 @@
+/* KOTSUNZ WORLD — existing gameplay preserved. Art in this branch is vector concept artwork, replaceable with approved rendered backgrounds. */
+:root{--world-navy:#172e43;--world-dark:#0d2032;--world-gold:#c8a46b;--world-light:#f8ecd4;--world-muted:#d1c6ad}
+body:is([data-scr=home],[data-scr=game],[data-scr=end],[data-scr=dex],[data-scr=chars],[data-scr=gacha],[data-scr=lobby],[data-scr=match]){background:#102537;color:var(--world-light)}
+body:is([data-scr=home],[data-scr=game],[data-scr=end],[data-scr=dex],[data-scr=chars],[data-scr=gacha],[data-scr=lobby],[data-scr=match]) main{background:linear-gradient(160deg,#1d384c,#102438 60%,#142b3c);box-shadow:0 0 70px #07152190}
+:is(#s-home,#s-game,#s-end,#s-dex,#s-chars,#s-gacha,#s-lobby,#s-match){--ink:#f8ecd4;--sub:#d1c6ad;--line:#5f6b72;--card:#233c50;--hot:#ecc16c;--shadow:0 4px 12px #07152170;color:var(--world-light)}
+#s-home .hbar{padding:4px 0;gap:8px}
+#s-home .hlogo img{max-width:112px}
+#s-home .partner{background:linear-gradient(130deg,#253d50,#132739);border:1px solid #c8a46b;border-radius:8px;color:#ffeed4;box-shadow:inset 0 0 0 2px #0b1e30,0 4px 12px #07152175}
+#s-home .partner .pic{background:#d8c49f;border:1px solid #bd9d68;border-radius:7px}
+#s-home .partner .cap,#s-home .partner .pl2{color:#e1d3b8}
+#s-home .coinbtn,#s-home .achip{border:1px solid #c8a46b;background:#1c3146;color:#f9e5bf}
+.world-map{position:relative;isolation:isolate;aspect-ratio:1/1.19;min-height:330px;overflow:hidden;border:2px solid #c8a46b;border-radius:8px;background:#7a9e7e url('../assets/world/town.svg') center/cover no-repeat;box-shadow:0 5px 15px #06152290,inset 0 0 0 2px #4c4432}
+.world-map-title{position:absolute;top:2.5%;left:50%;transform:translateX(-50%);text-align:center;padding:6px 18px;background:#12283ae8;border:1px solid #d8bd88;box-shadow:0 3px 5px #142a3690;white-space:nowrap;border-radius:4px}
+.world-map-title span{display:block;font:600 8px Georgia,serif;letter-spacing:.2em;color:#dcca9f}.world-map-title strong{font-size:17px;color:#fff0c8}
+.world-place{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;min-height:40px;padding:6px 10px;background:linear-gradient(180deg,#604f36,#372d22);border:2px solid #d8b77a;box-shadow:0 3px 0 #231c17,0 6px 10px #10171a65,inset 0 0 0 1px #211b18;border-radius:4px;color:#fff1d4;font:800 clamp(11px,3.2vw,15px) system-ui,sans-serif;white-space:nowrap}
+.world-place span{font-size:17px;color:#ffe29a}.world-place:active{filter:brightness(1.2)}.wp-battle{left:24%;top:42%}.wp-lab{left:76%;top:42%}.wp-dex{left:24%;top:77%}.wp-gacha{left:76%;top:77%}
+#s-home .act,#s-home .tile{background:linear-gradient(160deg,#263f52,#172c3e);color:#fff1d8;border:1px solid #b9a073;border-radius:7px;box-shadow:0 3px 0 #0b1c29}
+#s-home .act small,#s-home .tile small,#s-home .homefoot{color:#e0d1b5}#s-home .act.primary{background:linear-gradient(145deg,#b88a43,#78582e)}#s-home .act.blue{background:linear-gradient(145deg,#385d7b,#1b344e)}
+#s-home .tile.gacha{background:linear-gradient(145deg,#75603e,#47351e)}.world-battle-label{scroll-margin-top:12px;color:#f4d8a0!important}
+.world-nav{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#12283af5;padding:7px 3px calc(6px + env(safe-area-inset-bottom,0px));border:1px solid #c8a46b;box-shadow:0 -3px 15px #0a1929a0;border-radius:5px}
+.world-nav button{background:transparent;border:0;color:#e9cd96;font-size:20px;font-weight:900;min-height:44px;padding:4px 0;line-height:1.2}.world-nav small{display:block;font-size:9px;white-space:nowrap;margin-top:4px;color:#fff0d2}.world-nav button:first-child{background:#654d2c;border:1px solid #d8b77a;border-radius:4px}
+#s-game{gap:7px;padding-bottom:125px}
+#s-game .gtop{order:-2;color:#fff1d4;background:#172d43;border:1px solid #c8a46b;border-radius:5px;min-height:34px;padding:5px 8px;font-size:13px}
+#s-game .gtop .genre{background:#34506a;color:#fff1d4}#s-game .gtop .alivec,#s-game .gtop .alivec b{color:#fff1d4}
+#s-game .roster{display:block;position:relative;isolation:isolate;order:-1;width:100%;height:clamp(244px,38dvh,365px);overflow:visible;border:2px solid #c8a46b;border-radius:8px;padding:0;background:#b9aa83 url('../assets/world/arena.svg') center/100% 100% no-repeat;box-shadow:0 4px 12px #06152299}
+#s-game .rs{position:absolute;left:var(--rx,50%);top:var(--ry,50%);z-index:var(--rz,1);width:clamp(49px,17%,68px);transform:translate(-50%,-50%);font-size:10px;color:#fff3dc;display:flex;flex-direction:column;align-items:center;text-shadow:0 1px 2px #08111b}
+#s-game .rs .pic{width:clamp(38px,12vw,56px);height:clamp(38px,12vw,56px);background:transparent;border:0;border-radius:0;box-shadow:none;position:relative;isolation:isolate;filter:drop-shadow(1px 3px 2px #372e2280)}
+#s-game .rs .pic:before{content:"";position:absolute;width:75%;height:20%;bottom:1px;left:12%;background:#322a2266;filter:blur(2px);border-radius:50%;z-index:-1}
+#s-game .rs .pic img,#s-game .rs .pic svg{width:100%;height:100%;object-fit:contain}
+#s-game .rs.me .pic{filter:drop-shadow(0 0 4px #fff1a0) drop-shadow(1px 3px 2px #372e22a0)}
+#s-game .rs .n{order:2;max-width:100%;background:#172a39f2;border:1px solid #bba375;border-radius:3px;padding:1px 3px;color:#fff6e0;font-size:10px;line-height:1.2}
+#s-game .rs.me .n{background:#6c4c24;border-color:#ffdf88;color:#fff5c7;text-decoration:none}
+#s-game .rs .hpb{order:3;width:85%;margin:1px 0;height:5px;border:1px solid #c5b592;background:#152636;border-radius:2px}
+#s-game .rs .hpb i{background:#70c45f}#s-game .rs .hpb i.mid{background:#e9bc54}#s-game .rs .hpb i.low{background:#d9554c}
+#s-game .rs .hpn{order:4;font-size:9px;color:#fff7e7;line-height:1;text-shadow:0 1px 3px #000,0 1px 3px #000}
+#s-game .rs.out{opacity:.5}#s-game .rs .dmg{color:#ffedaf;text-shadow:0 2px 2px #421b15,0 0 4px #421b15;z-index:8}
+#s-game .qcard{min-height:90px;background:linear-gradient(150deg,#253e54,#172c42);color:#fff5df;border:2px solid #d0af74;border-radius:6px;box-shadow:inset 0 0 0 2px #112337;padding:10px 12px}
+#s-game .qprompt{font-size:clamp(15px,4.6vw,19px);line-height:1.45}#s-game .count3{font-size:42px;color:#ffdf93}
+#s-game .qcard .note{color:#e8cf9e}#s-game .timer{height:5px;background:#0d1c29;border:1px solid #6a614e}#s-game .timer i{background:#e5bc62}
+#s-game .choices button{background:linear-gradient(#fff5dc,#e8d3aa);color:#202b31;border:2px solid #c4a574;border-radius:5px;min-height:54px;padding:8px 5px;box-shadow:inset 0 0 0 2px #fff1d0,0 3px 0 #725936;font-family:inherit;font-size:clamp(13px,4.1vw,17px)}
+#s-game .choices button.mine{background:#335a76;color:#fff;border-color:#98c1d7;box-shadow:none}
+#s-game .choices button.correct{background:#b4da8e;color:#162e23;border-color:#6fa45e;box-shadow:none}
+#s-game .choices button.wrong{opacity:.55}#s-game .choices button:active:not(:disabled){filter:brightness(.9)}
+#s-game .myhud{background:linear-gradient(135deg,#1a3247,#101e30);border:1px solid #c8a46b;border-radius:7px;box-shadow:0 5px 20px #0009}
+#s-game .myhud .pic{background:#d9c6a1;border:1px solid #b99c69;border-radius:5px}
+#s-game .res,#s-game .sppanel{border:1px solid #c8a46b;border-radius:6px;background:#20384c;color:#fff3d6}
+#s-end .tag{background:#283d51;color:#f6d89c;border-color:#c8a46b;border-radius:4px}
+#s-end .winner{min-height:220px;background:linear-gradient(180deg,#122b3b10,#122b3b00 55%,#132a3be8),url('../assets/world/arena.svg') center/cover;border:2px solid #d8b77a;border-radius:8px;padding:14px 10px;color:#fff6d9;text-shadow:0 2px 3px #1b2733}
+#s-end .winner .pic{background:transparent;filter:drop-shadow(0 8px 5px #25251b66)}
+#s-end .winner .w{color:#ffdb8b;font-size:clamp(20px,6vw,29px)}
+#s-end :is(.rk,.lvup,.eguess),#s-end .rewards>*{background:#233b4e;color:#fff3d5;border:1px solid #99845e;border-radius:6px}
+#s-end .rk .no{color:#f5d28a}#s-end .rk .st{color:#ded3bf}#s-end .rk.me{outline:2px solid #ebc573;background:#5c4b35}
+#s-end .rk:nth-child(1){border-color:#e9c16e}#s-end .rk:nth-child(2){border-color:#b8c5cc}#s-end .rk:nth-child(3){border-color:#bb8862}
+#s-end .btn.hot{background:linear-gradient(#f0d28b,#b3833e);color:#2e2417;border:1px solid #efcf89;border-radius:6px}
+:is(#s-dex,#s-chars) h2{color:#ffe4a5;font-size:25px;border-bottom:1px solid #a98e64;padding:8px 0}
+:is(#s-dex,#s-chars) :is(.dxprog,.dxc,.kc){background:linear-gradient(145deg,#f3e5c9,#d9c59b);border-radius:6px;color:#25313a;box-shadow:inset 0 0 0 1px #a99164,0 3px 0 #0c1e2a}
+:is(#s-dex,#s-chars) :is(.dxc,.kc) .pic{background:radial-gradient(ellipse,#fff7e4,#d9c59b);border-radius:3px}
+:is(#s-dex,#s-chars) :is(.dxc,.kc) small,#s-dex .dxc .no{color:#4e4d47}
+#s-dex .dxc.unk{background:#344a58;border-color:#67757a}#s-dex .dxc.unk .pic{background:#283b48}#s-dex .dxc.unk small,#s-dex .dxc.unk .no{color:#d1d4d2}
+#s-dex .dxprog{padding:10px;color:#293943}#s-dex .chip,#s-chars .seg button{border-color:#ba9e6c;color:#f5e8d0;background:#203a4f}
+#s-dex .chip[aria-pressed=true],#s-chars .seg button.on{background:#e6c586;color:#273440}
+#s-gacha .gbanner{border:2px solid #c8a46b;border-radius:8px;background:radial-gradient(ellipse at 50% 45%,#8b704a,#283d52 50%,#132539 90%)}
+#s-gacha .gbtn,#s-gacha .gbtn.ticket{border-radius:6px;border:1px solid #d0b174}
+#s-lobby .bump{border:1px solid #c8a46b;border-radius:8px}#s-lobby :is(.pc,.mine,.setrow){border:1px solid #b9a074;border-radius:7px}
+#s-match .mm-ring{border:2px solid #d9ba7e}
+#sh-prof .pfhead{background:linear-gradient(135deg,#1b354d,#345873);border:1px solid #c8a46b;border-radius:8px}
+#sh-prof .pfrank{background:#f0e2c4;color:#253447;border-radius:7px}
+body:is([data-scr=home],[data-scr=game],[data-scr=end],[data-scr=dex],[data-scr=chars],[data-scr=gacha],[data-scr=lobby],[data-scr=match]) button:focus-visible{outline:3px solid #ffe3a3;outline-offset:3px}
+@media(max-width:360px){.world-map{min-height:290px}#s-game .roster{height:240px}#s-game .rs .pic{width:37px;height:37px}#s-game .rs .n{font-size:9px}.world-nav small{font-size:8px}}
+@media(max-height:700px){#s-game .roster{height:240px}#s-game .qcard{min-height:77px}}
+@media(prefers-reduced-motion:reduce){.world-place,.world-nav button{transition:none}}
