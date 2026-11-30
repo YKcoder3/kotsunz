@@ -522,3 +522,48 @@ html.world .qmedia svg{width:auto;height:clamp(80px,17vh,150px);max-width:62vw;m
 .wpbody .seg{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.5)!important}
 .wpbody .seg button{color:#dfe6ff!important;background:transparent!important}
 .wpbody .seg button[aria-pressed="true"]{background:var(--w-goldg)!important;color:#3a2408!important}
+
+/* 円の上のキャラ：名前の下に HP のバーと数字を1行で（たてに短く） */
+html.world .rs{display:grid!important;grid-template-columns:1fr auto;column-gap:3px;row-gap:0;align-items:center;justify-items:center;width:calc(var(--sz) + 28px);translate:-50% calc(-1 * var(--sz) + 4px)}
+html.world .rs .pic{grid-column:1 / -1;grid-row:1}
+html.world .rs .n{grid-column:1 / -1;grid-row:2;margin:2px 0 0}
+html.world .rs .hpb{grid-column:1;grid-row:3;justify-self:stretch;width:auto;min-width:0;height:6px;margin:2px 0 0}
+html.world .rs .hpn{grid-column:2;grid-row:3;margin:2px 0 0;font-size:10px;line-height:11px}
+/* 足もとの光（自分は金、トップはオレンジ） */
+html.world .rs .pic::after{left:4%;right:4%;bottom:-4px;height:26%;background:radial-gradient(closest-side,rgba(20,12,30,.5),rgba(20,12,30,0))}
+html.world .rs.leader:not(.me) .pic::before{content:"";position:absolute;left:0;right:0;bottom:-6px;height:28%;z-index:-2;border-radius:50%;border:2px solid rgba(255,190,70,.85);box-shadow:0 0 10px rgba(255,170,40,.6)}
+html.world .rs.out .n{opacity:.7}
+html.world .rs.ans .n{box-shadow:0 0 0 1.5px #ffe48a,0 0 8px rgba(255,220,120,.7)}
+/* コツンコール・オンライン */
+.wchar{display:inline-grid;place-items:center;width:40px;height:40px;flex:none}
+.wchar img,.wchar svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.wchar.big{width:58%;height:auto;aspect-ratio:1;margin-bottom:14px}
+.wchar .wfav{width:100%;height:100%}
+.wavw{position:relative;display:inline-grid;flex:none}
+.wondot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#2fdc8a;box-shadow:0 0 0 2px #16235a}
+.wnmrow{display:flex;align-items:center;gap:6px;min-width:0}.wnmrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wontag{display:inline-block;flex:none;font-size:10px;font-weight:900;line-height:16px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#aab4dd}
+.wontag.on{background:#1f7a52;color:#d8ffe9}
+.wontag.call{background:#2fbf86;color:#fff}
+.wftx .wontag{margin-top:2px}
+.wthon{display:inline-block;margin-left:8px;vertical-align:middle}
+.wonline{display:block;margin-top:4px;font-size:11.5px;font-weight:900}
+.wroom .wravs{display:flex;flex:none}.wroom .wravs .wchar{width:34px;height:34px;margin-right:-10px}
+.wparty.many{grid-template-columns:repeat(3,1fr)}
+.wparty.many .wtile{aspect-ratio:3/4}
+.wparty .wtile .wtname{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:900;background:rgba(0,0,0,.5);padding:1px 8px;border-radius:999px}
+.wparty .wtile .wtwait{position:absolute;left:6px;top:6px;font-size:10px;font-weight:800;background:rgba(0,0,0,.45);padding:0 6px;border-radius:999px}
+.wparty .wtile .wthost{position:absolute;right:6px;top:6px;font-size:10px;font-weight:900;background:var(--w-goldg);color:#3a2408;padding:0 6px;border-radius:999px}
+.wtile video.nomirror{transform:none}
+.wpickb .wchar{width:32px;height:32px}
+.wph2 .wchar{width:34px;height:34px}
+.wchar{overflow:hidden}
+.wchar > *{width:100%!important;height:100%!important;max-width:100%;max-height:100%}
+.wchar .kevw{display:block;position:relative}
+.wchar .kevw img,.wchar img.kimg{width:100%!important;height:100%!important;object-fit:contain}
+.wchar{contain:size;min-height:0}
+.wchar.big{width:min(58%,130px);height:auto;aspect-ratio:1}
+.wparty .wtile .wthost{left:auto!important;bottom:auto!important}
+.wparty .wtile .wtwait{right:auto!important;bottom:auto!important}
+.wparty .wtile .wtname{top:auto!important;right:auto!important}
+.wparty.many .wtile{aspect-ratio:1}

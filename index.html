@@ -840,6 +840,7 @@
   @keyframes kwin{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
   #s-game{padding-bottom:128px}
   /* 必殺技ゲージ（HPの下） */
+  .spmeter[hidden]{display:none!important}
   .spmeter{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11px;font-weight:800}
   .spmeter .spbar{position:relative;flex:1;height:8px;background:#3a3658;border-radius:4px;overflow:visible}
   .spmeter .spbar i{display:block;height:100%;width:10%;background:#8f8aa8;border-radius:4px;transition:width .5s ease-out,background .3s}
@@ -1359,7 +1360,7 @@
     .t-canvas{width:min(100vw,calc(100dvh * .5628));box-shadow:0 0 60px rgba(0,0,0,.55)}
   }
 </style>
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W5">');}}catch(e){}</script>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W8">');}}catch(e){}</script>
 </head>
 <body>
 <!-- スタート画面 -->
@@ -1657,7 +1658,7 @@
   <div class="shhead"><h2>このアプリについて</h2><button class="xbtn" data-close>閉じる</button></div>
   <div class="about">
     <p><b>遊びかた</b>　ホストが部屋を作り、招待リンクかコードでみんなが入ります（最大10人）。ゲームを始めるには、全員が近くの人とスマホをコツンしてキャラを生む必要があります（試作では2人で同時に「コツンした！」を押しても成立）。速く正解した人ほど、たくさんの相手に大きなダメージを与えます。</p>
-    <p><b>必殺技</b>　ジャンルが出てから問題が出るまでに、自分のキャラの必殺技を、小（25）・中（55）・大（90）からえらびます。攻撃の技は1位で正解したとき、回復の技は正解したときに発動してゲージを使います（不発ならゲージは使いません）。防御の技は、まちがえても・時間切れでも発動して、受けるダメージを減らします。だれが何を使ったかは、答え合わせのあとに全員に出ます。</p>
+    <p><b>バトル</b>　いちばん早く正解した人が、ほかの全員に攻撃します（速いほど大きなダメージ）。正解したけど2位以下だった人は、受けるダメージが軽くなります。HPが0になるとKO。必殺技はありません。</p>
     <p><b>KOのあと</b>　KOされても観戦しながら、だれが優勝するか1回だけ予想できます（結果画面で発表）。ホストが「おじゃま あり」にしていれば、1試合に1回だけ、生きている人をえらんで「おじゃま」できます。えらばれた人は、次の問題の選択肢が2秒見えなくなります（2秒より速くは押せません）。</p>
     <p><b>コラボ</b>　他社の作品（Disney・アニメ・ドラマなど）とのコラボは、権利者の許可がないので入れていません。<button class="linkbtn" id="b-collab" type="button">コラボ枠の管理画面（すべてロック中）</button></p>
     <p><b>記録とアカウント</b>　アカウント（ニックネームとあいことば）とキャラ・戦績は、このスマホのブラウザの中だけに保存し、サーバーには送りません。あいことばはそのままではなく、変換した値（ハッシュ）だけを保存します。引き継ぎのときだけ、暗号化したデータを公開の中継サーバーに一時的に置きます。</p>
@@ -1790,6 +1791,8 @@
   const MAX_PLAYERS = 10;
   const BASE_LIMIT = 10000;                          // 1問の制限時間
   const COUNTDOWN = 5000, RESULT_MS = 4300;           // ジャンル発表から問題まで5秒（このあいだに技をえらぶ）
+  // 必殺技は使わない（ゲージ・技えらび・CPUの技もなし）。もどすときは true に
+  const SKILLS_ON = false;
   const SP_CLOSE = 400;                               // 問題が出る400ミリ秒前で、技の宣言をしめきる
   const JAM_MS = 2000;                                // KOされた人の「おじゃま」：選択肢が2秒見えなくなる
   const ONE_HIT = 14;                                 // 1位の攻撃（8×1.8＝14.4以上）1発でKOになるHP
@@ -4879,7 +4882,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const at = performance.now() + COUNTDOWN;
     G.qAt = at; G.declareUntil = at - SP_CLOSE; G.intent = new Map(); G.nonces = new Map();
     // 正解の番号は送らない（答え合わせで送る）。技の宣言とゲージは本人にだけ別に送る
-    G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, br: !!G.br, genre, gname: GENRES[genre] || "", prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: 1,
+    G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, br: !!G.br, genre, gname: GENRES[genre] || "", prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: SKILLS_ON ? 1 : 0,
                 sealed: alive.filter(p => p.sealedR === G.r).map(p => p.id) };
     bcast(G.lastQ);
     for(const p of alive) if(!p.cpu) sendTo(p.id, spView(p));
@@ -4924,6 +4927,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
              sk: m ? { n: m.skill.name, f: m.skill.fam, c: SK_CAT[m.skill.fam] } : null, av: spOwn(p.fighter), it: (G.intent.get(p.id) || null) && { k: G.intent.get(p.id).k, tier: G.intent.get(p.id).tier, n: G.intent.get(p.id).n } };
   }
   function onSkillIntent(id, m){
+    if(!SKILLS_ON) return;
     const G = H.game, p = H.players.get(id);
     const n = String(m.n || "").replace(/[^a-z0-9]/gi, "").slice(0, 16), seq = Number.isInteger(m.s) ? m.s : -1;
     const ack = (ok, why) => sendTo(id, { t:"skack", g: G && G.id, r: m.r, n, ok, k: ok ? (m.k || null) : null, tier: ok && m.k ? m.tier : null, why: why || "" });
@@ -4997,6 +5001,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   };
   // CPUも同じルール（宣言は出題前。攻撃・回復は正解で、防御はまちがえても発動）
   function cpuDeclare(p){
+    if(!SKILLS_ON) return;
     const G = H.game; if(!G || !p.alive || p.sealedR === G.r) return;
     const can = SP_TIERS.filter(t => p.meter >= spCost(t)); if(!can.length || Math.random() < (CPU_LV[H.cpuLv] || CPU_LV.normal).skip) return;
     const tier = can.length > 1 && Math.random() < .35 ? can[can.length - 2] : can[can.length - 1];
@@ -5283,7 +5288,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     if(f){
       const pic = el("div", "pic"); pic.innerHTML = drawCreature(f);
       const tx = el("div", "tx"); const nm = el("b", null, nameOf(f) + " "); nm.append(gradeBadge(f));
-      tx.append(nm, el("div", null, "Lv" + lvl(f) + "・必殺技「" + (isK(f) ? KMASTER[f.cid].skill.name : "") + "」"), el("div", null, "タップでくわしく"));
+      tx.append(nm, el("div", null, "Lv" + lvl(f) + (SKILLS_ON ? "・必殺技「" + (isK(f) ? KMASTER[f.cid].skill.name : "") + "」" : isK(f) ? "・" + kAttrOf(f) : "")), el("div", null, "タップでくわしく"));
       const bc = el("button", "pillbtn", "変える"); bc.addEventListener("click", e => { e.stopPropagation(); openSheet(); });
       box.onclick = () => openDetail(f);
       box.append(pic, tx, bc);
@@ -5453,6 +5458,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   // 必殺技ゲージ（0〜100。25・55・90に目盛り。使える段階だけ光る）
   function renderMeter(){
     const G = VS.game; if(!G || !G.sp) return;
+    if(!SKILLS_ON){ $("gm-sp").hidden = true; return; }
     const v = Math.max(0, Math.min(SPC.meter.max, G.sp.m | 0)), T = SPC.meter.tiers;
     $("gm-spbar").style.width = (v / SPC.meter.max * 100) + "%";
     $("gm-spn").textContent = v + "/" + SPC.meter.max;
@@ -5854,6 +5860,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     renderSkillPanel();
   }
   function spSend(k, tier){
+    if(!SKILLS_ON) return;
     const G = VS.game; if(!G || G.spLocked) return;
     const n = rid(8), s2 = ++G.sp.seq;
     G.sp.sel = k ? { k, tier, n, st: "wait" } : { k: null, tier: null, n, st: "wait" };
@@ -5873,6 +5880,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   const SP_LABEL = { attack: "ATTACK", guard: "DEFEND", recover: "RECOVER" };
   function renderSkillPanel(){
     const G = VS.game, box = $("g-sp"); if(!G) return;
+    if(!SKILLS_ON){ box.hidden = true; $("g-card").classList.remove("sp-on"); return; }
     const me = G.players.get(myId), q = G.q;
     const T = SPC.meter.tiers, v = G.sp.m;
     if(!q || !q.sp || !me || !me.alive || G.sp.r !== q.r || G.res && G.resR === q.r){ box.hidden = true; $("g-card").classList.remove("sp-on"); return; }
@@ -6501,10 +6509,10 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     const beats = K_BEATS[m.attr], loses = K_ATTRS.filter(a => (K_BEATS[a] || []).includes(m.attr));
     const g = SPC.meter.gain, l = SPC.meter.loss;
     info.append(
-      item(SK_FAM_ICON[m.skill.fam] || "★", "必殺技", kSkillRows(m, st), "skill"),
-      item("✨", "得意ジャンル（正解でSP+" + g.favoriteCorrect + "、1位でさらに+" + g.favoriteFirst + "／まちがえると" + l.favoriteWrong + "）", favTxt, "good"),
-      item("🌙", "苦手ジャンル（正解でSP+" + g.weakCorrect + "、1位でさらに+" + g.weakFirst + "／まちがえても受けるダメージ" + SPC.abilities.weakGenreWrongFlatProtection + "軽減）", weakTxt, "weak"),
-      item("🔁", "属性 " + m.attr, beats.join("・") + "に有利（相手にいて正解するとSP+" + g.attributeAdvantageCorrect + "）／" + loses.join("・") + "が苦手。ダメージの倍率はありません"));
+      ...(SKILLS_ON ? [item(SK_FAM_ICON[m.skill.fam] || "★", "必殺技", kSkillRows(m, st), "skill")] : []),
+      item("✨", SKILLS_ON ? "得意ジャンル（正解でSP+" + g.favoriteCorrect + "、1位でさらに+" + g.favoriteFirst + "／まちがえると" + l.favoriteWrong + "）" : "得意ジャンル", favTxt, "good"),
+      item("🌙", SKILLS_ON ? "苦手ジャンル（正解でSP+" + g.weakCorrect + "、1位でさらに+" + g.weakFirst + "／まちがえても受けるダメージ" + SPC.abilities.weakGenreWrongFlatProtection + "軽減）" : "苦手ジャンル（まちがえても受けるダメージ" + SPC.abilities.weakGenreWrongFlatProtection + "軽減）", weakTxt, "weak"),
+      item("🔁", "属性 " + m.attr, beats.join("・") + "に有利" + (SKILLS_ON ? "（相手にいて正解するとSP+" + g.attributeAdvantageCorrect + "）" : "") + "／" + loses.join("・") + "が苦手。ダメージの倍率はありません"));
     const story = el("div", "tt");
     const loreItem = item("📖", "物語", story, "lore");
     story.append(el("span", null, m.personality + (m.catchphrase ? "　口ぐせ「" + m.catchphrase + "」" : "")));
@@ -7343,7 +7351,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
       const badges = el("div", "badges");
       if(isK(f)){ badges.append(rarityBadge(KMASTER[f.cid].rarity), attrBadge(kAttrOf(f)), el("span", "sbadge", STAGE_LABEL[f.st])); }
       else badges.append(gradeBadge(f), el("span", "sbadge", "コツン生まれ"));
-      tx.append(el("div", "cap", "いっしょに戦うキャラ"), nm, badges, el("div", "pl2", isK(f) ? "必殺技「" + KMASTER[f.cid].skill.name + "」" : f.type + "タイプ"), statBars(f));
+      tx.append(el("div", "cap", "いっしょに戦うキャラ"), nm, badges, el("div", "pl2", isK(f) ? (SKILLS_ON ? "必殺技「" + KMASTER[f.cid].skill.name + "」" : kAttrOf(f) + "・" + STAGE_LABEL[f.st]) : f.type + "タイプ"), statBars(f));
       box.append(pic, tx);
       box.onclick = () => openDetail(f);
     }else{
@@ -7481,6 +7489,6 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W5";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W5";document.body.appendChild(ss);}</script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W8";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W8";document.body.appendChild(ss);}</script>
 </body>
 </html>

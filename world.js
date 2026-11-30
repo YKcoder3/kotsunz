@@ -378,27 +378,33 @@
     const spH = sp && !sp.hidden ? sp.offsetHeight : 0;
     return sum + Math.max(chH, spH) + (cnt + 1) * 6;
   }
+  // 円（画像の外がわの石の輪）の上に立たせる。問題・選択肢・自分のHPがスクロールなしで入る大きさに合わせる
   function stage(n){
     const W = game.clientWidth || 390, H = window.innerHeight || 800;
     const hud = $("g-me"); const hb = hud && hud.offsetHeight ? Math.max(0, H - hud.getBoundingClientRect().top) : 0;
     const gt = game.querySelector(".gtop"); const gtB = gt ? gt.offsetTop + gt.offsetHeight : 48;
-    const ryN = (n <= 3 ? 1.3 : n >= 5 ? 1.12 : 1) * .165 * W;
-    const natural = Math.round(.808 * W - Math.max(0, .553 * W - clamp(64 + (H - 680) * .55, 64, 180)) + ryN + 58);
     const avail = H - hb - 8 - lowerNeed();
-    const minS = H < 620 ? 136 : 170;
-    const stageH = Math.round(clamp(avail, minS, Math.max(minS, natural)));
-    const base = n <= 2 ? 80 : n <= 4 ? 70 : n <= 6 ? 58 : n <= 8 ? 50 : 45;
-    const sc0 = clamp(Math.min(W / 390, H / 720), .74, 1.2);
-    const T = gtB + base * sc0 * .8 + 4, B = stageH - 50;
-    let ry = Math.min(ryN, Math.max(.09 * W, (B - T) / 2));
-    let cy = B - ry; if(cy > .808 * W) cy = .808 * W;
+    const minS = H < 620 ? 140 : 176;
+    const base = n <= 2 ? 86 : n <= 4 ? 74 : n <= 6 ? 64 : n <= 8 ? 54 : 47;
+    let sc0 = clamp(Math.min(W / 390, H / 740), .74, 1.15);
+    const ryMax = .228 * W, ryMin = .1 * W, LB = 40;          // LB = 名前とHPの高さ
+    // 下があいているときは、キャラを少し大きくして円も広く使う
+    const room = avail - (gtB + base * sc0 * .9 + 6 + 2 * ryMax + LB);
+    if(room > 0) sc0 = Math.min(sc0 * (1 + Math.min(.22, room / 400)), 1.3);
+    const T = gtB + base * sc0 * .9 + 6;                       // 奥の列の足もと
+    const maxS = T + 2 * ryMax + LB;
+    const stageH = Math.round(clamp(avail, minS, Math.max(minS, maxS)));
+    const B = stageH - LB;
+    const ry = clamp((B - T) / 2, ryMin, ryMax);
+    let cy = B - ry; if(cy > .808 * W) cy = .808 * W;          // 絵は下にずらせないので、円の中心はここまで
     const off = Math.max(0, .808 * W - cy);
-    const shrink = clamp(ry / ryN * 1.15, .62, 1);
+    const shrink = clamp(ry / ryMax * 1.3, .62, 1);
     game.style.setProperty("--off", (-off).toFixed(1) + "px");
     game.style.setProperty("--stageH", stageH + "px");
     game.style.setProperty("--padB", Math.round(hb + 6) + "px");
     game.style.setProperty("--imgB", (W * 1672 / 941 - off).toFixed(0) + "px");
-    return { W, cx: W / 2, cy, rx: .395 * W, ry, sc: sc0 * shrink, base };
+    const half = base * sc0 * shrink / 2 + 18;
+    return { W, cx: W / 2, cy, rx: Math.min((n >= 8 ? .43 : .41) * W, W / 2 - half), ry, sc: sc0 * shrink, base };
   }
   function layoutRoster(){
     const kids = [...roster.children].filter(c => c.classList && c.classList.contains("rs"));
@@ -408,10 +414,11 @@
     let me = kids.findIndex(k => k.classList.contains("me")); if(me < 0) me = 0;
     for(let j = 0; j < n; j++){
       const k = kids[(me + j) % n];
-      const a = Math.PI / 2 + 2 * Math.PI * j / n;
+      // 人数が多いときは、左右のはし（たてに重なりやすい）をあけて、上と下に広げる
+      const a0 = Math.PI / 2 + 2 * Math.PI * j / n, a = a0 + (n >= 7 ? .2 : n >= 5 ? .1 : 0) * Math.sin(2 * a0);
       const x = g.cx + g.rx * Math.cos(a), y = g.cy + g.ry * Math.sin(a);
       const depth = (Math.sin(a) + 1) / 2;
-      const s = (j === 0 ? 1.1 : .8 + .2 * depth) * g.sc;
+      const s = (j === 0 ? 1.12 : .86 + .14 * depth) * g.sc;
       k.style.left = x.toFixed(1) + "px"; k.style.top = y.toFixed(1) + "px";
       k.style.setProperty("--sz", Math.round(g.base * s) + "px");
       k.style.setProperty("--i", String(j));

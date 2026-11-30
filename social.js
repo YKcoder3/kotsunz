@@ -1,5 +1,5 @@
 /* コツン ソーシャル（ワールド表示のとき）
-   ・コツンコール：House Party のような通話の部屋。フレンドに「コツン依頼」を送って呼ぶ
+   ・コツンコール：みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ
    ・コツンコンタクト：フレンドとのDM（文字・写真・結果）と、電話
    ・コツンSNS：フレンドの写真・バトル結果・学び。「みんな」には結果と称号だけ（本人が公開をえらんだときだけ）
    しくみ
@@ -36,6 +36,13 @@
     if(!ST || typeof ST !== "object") ST = {};
     for(const k of ["friends", "reqIn", "reqOut", "msgs", "blocked", "seen", "likes"]) if(!ST[k] || typeof ST[k] !== "object" || Array.isArray(ST[k])) ST[k] = {};
     if(!Array.isArray(ST.feed)) ST.feed = [];
+    // フレンドコードを10文字から8文字にしたので、前の8文字にそろえる
+    if(ST.me && ST.me.id && ST.me.id.length > 8){
+      ST.me.id = ST.me.id.slice(0, 8);
+      for(const k of ["friends", "reqIn", "reqOut", "msgs", "blocked", "seen", "hide"]){ if(!ST[k]) continue; const o = {}; for(const [id, v] of Object.entries(ST[k])) o[id.slice(0, 8)] = v; ST[k] = o; }
+      for(const f of Object.values(ST.friends)) delete f.sentAc;
+      save();
+    }
   }
   function save(){
     for(let i = 0; i < 8; i++){
@@ -63,7 +70,7 @@
       const pub = b64(await crypto.subtle.exportKey("raw", kp.publicKey));
       const priv = await crypto.subtle.exportKey("jwk", kp.privateKey);
       const h = new Uint8Array(await crypto.subtle.digest("SHA-256", ub64(pub)));
-      ST.me = { id: [...h.slice(0, 10)].map(x => A32[x % 32]).join(""), pub, priv };
+      ST.me = { id: [...h.slice(0, 8)].map(x => A32[x % 32]).join(""), pub, priv };
       ST.fk = b64(crypto.getRandomValues(new Uint8Array(32)));
       save(); myPriv = kp.privateKey;
     }
@@ -71,7 +78,7 @@
     window.KZ_SID = ST.me.id;
   }
   // 相手の公開かぎが、名のった番号と合っているか（なりすまし防止）
-  async function idOf(pub){ const h = new Uint8Array(await crypto.subtle.digest("SHA-256", ub64(pub))); return [...h.slice(0, 10)].map(x => A32[x % 32]).join(""); }
+  async function idOf(pub){ const h = new Uint8Array(await crypto.subtle.digest("SHA-256", ub64(pub))); return [...h.slice(0, 8)].map(x => A32[x % 32]).join(""); }
   async function pairKey(fid, pub){
     if(pairCache.has(fid)) return pairCache.get(fid);
     const p = pub || (ST.friends[fid] && ST.friends[fid].pub); if(!p) return null;
@@ -88,13 +95,13 @@
   async function unseal(key, box){ if(!key || !box || !box.iv || !box.c) return null; try{ return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(box.iv) }, key, ub64(box.c)))); }catch(e){ return null; } }
 
   // ---------------------------------------------------------------- 通信
-  let mq = null, ready = false;
+  let mq = null, ready = false, booted = 0;
   function pub(topic, obj, retain){ if(!mq) return; try{ mq.publish(topic, obj === "" ? "" : JSON.stringify(obj), { qos: 1, retain: !!retain }); }catch(e){} }
   function sub(t){ if(mq) try{ mq.subscribe(t, { qos: 1 }); }catch(e){} }
-  function openMq(url){
+  function openMq(url, will){
     return new Promise(res => {
       let done = false, c;
-      try{ c = mqtt.connect(url, { clientId: "kzs_" + rid(10), clean: true, keepalive: 30, reconnectPeriod: 3000, connectTimeout: 6000, protocolVersion: 4 }); }catch(e){ return res(null); }
+      try{ c = mqtt.connect(url, { clientId: "kzs_" + rid(10), clean: true, keepalive: 30, reconnectPeriod: 3000, connectTimeout: 6000, protocolVersion: 4, will }); }catch(e){ return res(null); }
       const t = setTimeout(() => { if(done) return; done = true; try{ c.end(true); }catch(e){} res(null); }, 7000);
       c.once("connect", () => { if(done) return; done = true; clearTimeout(t); res(c); });
       c.on("error", () => {});
@@ -102,7 +109,8 @@
   }
   async function connect(){
     const A = API(); if(!A || typeof mqtt === "undefined") return;
-    for(const url of A.brokers()){ const c = await openMq(url); if(c){ mq = c; break; } }
+    const will = { topic: TP + "on/" + ST.me.id, payload: JSON.stringify(await seal(myFk, { on: 0, at: now() })), qos: 1, retain: true };
+    for(const url of A.brokers()){ const c = await openMq(url, will); if(c){ mq = c; break; } }
     if(!mq){ setTimeout(connect, 15000); return; }
     mq.on("message", (t, b) => { onMsg(t, b).catch(() => {}); });
     mq.on("connect", subscribeAll);
@@ -111,11 +119,11 @@
   function subscribeAll(){
     const me = ST.me.id;
     for(const t of ["in/" + me, "rq/" + me + "/+", "ac/" + me + "/+", "mb/" + me + "/+"]) sub(TP + t);
-    for(const fid of Object.keys(ST.friends)) sub(TP + "feed/" + fid);
+    for(const fid of Object.keys(ST.friends)){ sub(TP + "feed/" + fid); sub(TP + "on/" + fid); }
     if(pubOn) sub(TP + "pub/+");
     ready = true;
     for(const id of Object.keys(ST.reqOut)) sendReq(id);
-    publishFeed(); for(const fid of Object.keys(ST.friends)){ if(!ST.friends[fid].sentAc) sendAc(fid); publishMailbox(fid); }
+    publishOnline(document.visibilityState !== "hidden"); publishFeed(); for(const fid of Object.keys(ST.friends)){ if(!ST.friends[fid].sentAc) sendAc(fid); publishMailbox(fid); }
     flushOutbox();
   }
 
@@ -136,7 +144,7 @@
     const old = ST.friends[id];
     ST.friends[id] = Object.assign(old || { since: now() }, { name: nm(name), pub: pubk });
     delete ST.reqIn[id]; delete ST.reqOut[id]; pairCache.delete(id);
-    save(); sub(TP + "feed/" + id);
+    save(); sub(TP + "feed/" + id); sub(TP + "on/" + id);
     pub(TP + "rq/" + ST.me.id + "/" + id, "", true);    // 自分あての申請の取り消し
     return true;
   }
@@ -188,10 +196,22 @@
     if(rest[0] === "feed"){
       const f = clean(rest[1]); if(!ST.friends[f]) return;
       const inner = await unseal(await friendFk(f), m); if(!inner) return;
-      cacheFeed[f] = { name: nm(inner.name), at: Number(inner.at) || 0, party: inner.party && inner.party.id ? { id: clean(inner.party.id), at: Number(inner.party.at) || 0, n: Number(inner.party.n) || 1, mode: inner.party.mode === "video" ? "video" : "voice" } : null,
+      const prevP = cacheFeed[f] && cacheFeed[f].party;
+      cacheFeed[f] = { name: nm(inner.name), at: Number(inner.at) || 0, ch: okCh(inner.ch), party: inner.party && inner.party.id ? { id: clean(inner.party.id), host: clean(inner.party.host) || f, at: Number(inner.party.at) || 0, n: Math.min(MAXP, Number(inner.party.n) || 1) } : null,
         posts: (Array.isArray(inner.posts) ? inner.posts : []).slice(0, 20).map(p => cleanPost(p, f)).filter(Boolean) };
       if(ST.friends[f]) ST.friends[f].name = cacheFeed[f].name;
+      // フレンドがコツンコールに入ったらお知らせ
+      const np = cacheFeed[f].party;
+      if(np && (!prevP || prevP.id !== np.id) && now() - np.at < 3 * 60e3 && !(party && party.id === np.id) && booted + 8000 < now())
+        banner("📞 " + fname(f) + "がコツンコールにいます（" + np.n + "人）", "入る", () => joinCall(f, np.id, np.host));
       refresh(); return;
+    }
+    if(rest[0] === "on"){
+      const f = clean(rest[1]); if(!ST.friends[f]) return;
+      const inner = await unseal(await friendFk(f), m); if(!inner) return;
+      const was = isOn(f); online[f] = { on: !!inner.on, at: Number(inner.at) || 0 };
+      if(was !== isOn(f)){ refresh(); }
+      return;
     }
     if(rest[0] === "pub"){
       const f = clean(rest[1]); if(!f || ST.blocked[f] || (ST.hide && ST.hide[f])) return;
@@ -199,8 +219,8 @@
       refresh(); return;
     }
     if(rest[0] === "in" && rest[1] === me){
-      const f = clean(m.f); if(!ST.friends[f] && !(party && party.names[f])) return;
-      const k = ST.friends[f] ? await pairKey(f) : null; if(!k) return;
+      const f = clean(m.f); if(!ST.friends[f]) return;
+      const k = await pairKey(f); if(!k) return;
       const inner = await unseal(k, m.e); if(!inner) return;
       onLive(f, inner);
     }
@@ -231,8 +251,8 @@
   function onLive(f, m){
     if(m.t === "msg" && m.m){ if(mergeMsg(f, m.m)){ save(); refresh(); badge(); if(!(view && view.kind === "thread" && view.fid === f)) toast("💬 " + fname(f) + "：" + (m.m.x || (m.m.img ? "写真" : m.m.card ? "結果" : "")).slice(0, 20)); } return; }
     if(m.t === "like" && m.post){ const id = clean(m.post); ST.likes[id] = (ST.likes[id] || 0) + 1; save(); refresh(); return; }
-    if(m.t === "wave" && m.party){ showWave(f, clean(m.party), m.mode === "video" ? "video" : "voice"); return; }
-    if(m.t === "game" && m.code && party && party.host === f){ showGame(f, String(m.code).replace(/[^0-9a-z]/gi, "").slice(0, 8)); return; }
+    if(m.t === "wave" && m.party){ showWave(f, clean(m.party), clean(m.host)); return; }
+    if(m.t === "game" && m.code && party && party.id === clean(m.party) && (m.relay ? clean(m.from) : f) === party.host){ showGame(party.host, String(m.code).replace(/[^0-9a-z]/gi, "").slice(0, 8)); return; }
     callMsg(f, m);
   }
 
@@ -258,7 +278,7 @@
     let posts = ST.feed.slice(-15).reverse().map(p => ({ id: p.id, at: p.at, x: p.x || "", img: p.img || null, card: p.card || null }));
     let size = JSON.stringify(posts).length;
     for(let i = posts.length - 1; i >= 0 && size > 200000; i--) if(posts[i].img){ size -= posts[i].img.length; posts[i].img = null; }
-    pub(TP + "feed/" + ST.me.id, await seal(myFk, { name: myName(), at: now(), posts, party: party && party.host === ST.me.id ? { id: party.id, at: party.at, n: party.members.length, mode: party.mode } : null }), true);
+    pub(TP + "feed/" + ST.me.id, await seal(myFk, { name: myName(), at: now(), posts, ch: myCh(), party: party && party.host && party.members.length >= 1 ? { id: party.id, host: party.host, at: now(), n: party.members.length } : null }), true);
     const pubs = ST.feed.filter(p => p.pub && p.card).slice(-8).reverse().map(p => ({ id: p.id, at: p.at, card: p.card }));
     pub(TP + "pub/" + ST.me.id, pubs.length ? { name: myName(), posts: pubs } : "", true);
   }
@@ -311,17 +331,18 @@
     const P = panel("フレンド", "wsoc"); view = { kind: "hub", P }; P.back.hidden = true;
     if(!ST.me){ P.body.append(el("div", "wempty", "じゅんび中です。少しまってね。")); return; }
     const opts = [
-      ["call", "コツンコール", "House Party のような通話の部屋。フレンドに「コツン依頼」を送って呼ぶ", () => openCall()],
+      ["call", "コツンコール", "みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ", () => openCall()],
       ["contact", "コツンコンタクト", "フレンドとDM・写真・電話", () => openContact()],
       ["sns", "コツンSNS", "フレンドやみんなのバトル結果・写真・学び", () => openSNS("friends")]
     ];
-    const live = Object.entries(cacheFeed).filter(([, c]) => c.party && now() - c.party.at < 3 * 3600e3);
+    const live = liveParties();
     for(const [k, t, d, go] of opts){
       const b = el("button", "wbig wbig-" + k); b.type = "button";
       const ic = el("span", "wbigi"); ic.innerHTML = ICON[k]; const tx = el("span", "wbigt"); tx.append(el("b", null, t), el("small", null, d));
       b.append(ic, tx);
       if(k === "contact"){ const n = unread(); if(n){ b.append(el("span", "wbigbad", String(n))); } }
-      if(k === "call" && (live.length || party)){ b.append(el("span", "wbigbad live", party ? "通話中" : live.length + "つ開催中")); }
+      if(k === "call" && (live.length || party)){ b.append(el("span", "wbigbad live", party ? "通話中" : live.length + "つの部屋にフレンド")); }
+      if(k === "contact"){ const on = Object.keys(ST.friends).filter(isOn).length; if(on) tx.append(el("small", "wonline", "🟢 オンライン " + on + "人")); }
       b.addEventListener("click", go); P.body.append(b);
     }
     P.body.append(note("フレンドは、たがいにフレンドコードを入れるか、バトルの結果画面の「フレンド申請」でなれます。メッセージと写真は暗号化して送り、フレンドにしか読めません。"));
@@ -331,12 +352,12 @@
   function openContact(){
     const P = panel("コツンコンタクト", "wsoc"); view = { kind: "contact", P };
     const top = el("div", "wcodebox");
-    const my = el("div", "wmycode"); my.append(el("small", null, "あなたのフレンドコード"), el("b", null, ST.me.id.replace(/(.{5})/, "$1-")));
+    const my = el("div", "wmycode"); my.append(el("small", null, "あなたのフレンドコード"), el("b", null, ST.me.id.replace(/(.{4})/, "$1-")));
     const cp = el("button", "btn ghost small", "コピー"); cp.type = "button"; cp.addEventListener("click", async () => { try{ await navigator.clipboard.writeText(ST.me.id); toast("コピーしました"); }catch(e){} });
     my.append(cp);
-    const form = el("form", "waddf"); const inp = el("input"); inp.placeholder = "フレンドコードを入れる"; inp.setAttribute("aria-label", "フレンドコード"); inp.autocapitalize = "off"; inp.maxLength = 12;
+    const form = el("form", "waddf"); const inp = el("input"); inp.placeholder = "フレンドコードを入れる"; inp.setAttribute("aria-label", "フレンドコード"); inp.autocapitalize = "off"; inp.maxLength = 9;
     const go = el("button", "btn primary small", "申請"); go.type = "submit"; form.append(inp, go);
-    form.addEventListener("submit", e => { e.preventDefault(); const v = clean(inp.value.toLowerCase().replace(/-/g, "")); if(v.length !== 10){ toast("10文字のコードを入れてね"); return; } if(v === ST.me.id){ toast("自分のコードです"); return; } sendReq(v); inp.value = ""; toast("フレンド申請を送りました"); refresh(); });
+    form.addEventListener("submit", e => { e.preventDefault(); const v = clean(inp.value.toLowerCase().replace(/-/g, "")); if(v.length !== 8){ toast("8文字のコードを入れてね"); return; } if(v === ST.me.id){ toast("自分のコードです"); return; } sendReq(v); inp.value = ""; toast("フレンド申請を送りました"); refresh(); });
     top.append(my, form); P.body.append(top);
     const reqs = Object.entries(ST.reqIn);
     if(reqs.length){
@@ -354,8 +375,9 @@
       const f = ST.friends[fid]; const list = ST.msgs[fid] || []; const last = list[list.length - 1];
       const un = list.filter(m => !m.me && m.at > (ST.seen[fid] || 0)).length;
       const row = el("button", "wfrow wdm" + (un ? " un" : "")); row.type = "button";
-      const tx = el("div", "wftx"); tx.append(el("b", null, f.name), el("small", null, last ? preview(last) : "メッセージを送ってみよう"));
-      row.append(avatar(f.name), tx, el("span", "wtime", last ? time(last.at) : ""));
+      const tx = el("div", "wftx"); const nmRow = el("div", "wnmrow"); nmRow.append(el("b", null, f.name), onTag(fid)); tx.append(nmRow, el("small", null, last ? preview(last) : "メッセージを送ってみよう"));
+      const av = el("span", "wavw"); av.append(charArt(cacheFeed[fid] && cacheFeed[fid].ch, f.name)); if(isOn(fid)) av.append(el("i", "wondot"));
+      row.append(av, tx, el("span", "wtime", last ? time(last.at) : ""));
       if(un) row.append(el("span", "wdot", String(un)));
       row.addEventListener("click", () => openThread(fid)); P.body.append(row);
     }
@@ -388,10 +410,10 @@
     const scrollBottom = !P || (P.log && P.log.scrollTop + P.log.clientHeight >= P.log.scrollHeight - 30);
     if(!P){ P = panel(f.name, "wsoc"); P.back.onclick = () => openContact();
       const acts = el("div", "wthacts");
-      const c1 = el("button", "wfb"); c1.type = "button"; c1.setAttribute("aria-label", "音声で電話"); c1.innerHTML = ICON.phone; c1.addEventListener("click", () => startCall("voice", [fid]));
-      const c2 = el("button", "wfb"); c2.type = "button"; c2.setAttribute("aria-label", "ビデオ通話"); c2.innerHTML = ICON.video; c2.addEventListener("click", () => startCall("video", [fid]));
+      const c1 = el("button", "wfb"); c1.type = "button"; c1.setAttribute("aria-label", "音声で電話"); c1.innerHTML = ICON.phone; c1.addEventListener("click", () => startCall(false, [fid]));
+      const c2 = el("button", "wfb"); c2.type = "button"; c2.setAttribute("aria-label", "ビデオ通話"); c2.innerHTML = ICON.video; c2.addEventListener("click", () => startCall(true, [fid]));
       const mo = el("button", "wfb more"); mo.type = "button"; mo.setAttribute("aria-label", "ブロック"); mo.textContent = "…"; mo.addEventListener("click", () => { if(confirm(f.name + "をブロックしますか？（フレンドから外れ、メッセージも消えます）")) block(fid); });
-      acts.append(c1, c2, mo); P.title.after(acts);
+      acts.append(c1, c2, mo); P.title.after(acts); P.onl = el("div", "wthon"); P.title.append(P.onl);
       P.log = el("div", "wchat");
       const form = el("form", "wcform"); const inp = el("input"); inp.type = "text"; inp.maxLength = 300; inp.placeholder = "メッセージ"; inp.setAttribute("aria-label", "メッセージ");
       const ph = el("button", "wfb"); ph.type = "button"; ph.setAttribute("aria-label", "写真を送る"); ph.innerHTML = ICON.camera; ph.addEventListener("click", () => pickPhoto(d => sendDM(fid, { img: d })));
@@ -405,6 +427,7 @@
       view = { kind: "thread", fid, P };
     }
     view = { kind: "thread", fid, P };
+    if(P.onl){ P.onl.textContent = ""; P.onl.append(onTag(fid)); }
     const list = ST.msgs[fid] || []; P.log.textContent = "";
     if(!list.length) P.log.append(el("div", "wempty", "まだメッセージはありません。"));
     for(const m of list){
@@ -456,7 +479,7 @@
     if(!items.length) list.append(el("div", "wempty", tab === "friends" ? "まだ投稿がありません。写真やバトル結果を投稿してみよう。" : "まだ公開された結果がありません。結果をシェアするとき「みんなにも公開」をえらぶと、ここに出ます。"));
     for(const p of items.slice(0, 60)){
       const c = el("article", "wpost");
-      const h = el("div", "wph2"); h.append(avatar(p.name), el("b", null, p.name + (p.me ? "（あなた）" : "")), el("small", null, time(p.at)));
+      const h = el("div", "wph2"); h.append(charArt(p.me ? myCh() : p.fid && cacheFeed[p.fid] ? cacheFeed[p.fid].ch : null, p.name), el("b", null, p.name + (p.me ? "（あなた）" : "")), el("small", null, time(p.at)));
       c.append(h);
       if(p.img){ const im = el("img", "wpimg"); im.src = p.img; im.alt = p.name + "の写真"; im.loading = "lazy"; c.append(im); } else if(p.gone) c.append(el("span", "wgone", "（古い写真は消えました）"));
       if(p.card) c.append(cardEl(p.card));
@@ -471,10 +494,22 @@
   }
 
   // ---------------------------------------------------------------- コツンコール（通話）
+  // ・部屋は10人まで。フレンドが1人でもいる部屋には入れる（知らない人がいてもOK。まったく知らない人だけの部屋には入れない）
+  // ・連絡は暗号化して送る。フレンドでない人どうしは、部屋の中のフレンドが中継する
+  // ・音声と映像はスマホどうしで直接（WebRTC）。ビデオはいつでもオン・オフできる（オフのときは相棒キャラが出る）
   const ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
-  let party = null;      // { id, host, members:[ids], names:{}, mode, at, pcs:Map, remote:Map(id→stream), local }
+  const MAXP = 10;
+  let party = null;
   const dock = el("div", "wcalldock"); dock.hidden = true; document.body.append(dock);
   const audios = el("div", "waudios"); audios.hidden = true; document.body.append(audios);
+  const myCh = () => { const A = API(); const f = A && A.partner(); return f && f.cid ? { cid: String(f.cid), st: f.st || 1 } : null; };
+  const okCh = c => c && /^K\d{3,4}$/.test(String(c.cid)) && [1, 2, 3].includes(Number(c.st)) ? { cid: String(c.cid), st: Number(c.st) } : null;
+  function charArt(ch, name, big){
+    const A = API(); const c = okCh(ch); const w = el("span", "wchar" + (big ? " big" : ""));
+    if(A && c){ try{ w.innerHTML = A.draw({ kind: "k", id: "w" + c.cid, cid: c.cid, st: c.st, lv: 1 }); }catch(e){} }
+    if(!w.firstChild) w.append(avatar(name, big));
+    return w;
+  }
   function dockShow(){
     dock.textContent = ""; dock.hidden = !party || (view && view.kind === "call");
     if(!party) return;
@@ -483,155 +518,249 @@
     const x = el("button", "wdockx", "切る"); x.type = "button"; x.addEventListener("click", leaveCall);
     dock.append(b, x);
   }
-  async function getMedia(mode){
-    try{ return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: mode === "video" ? { facingMode: "user", width: { ideal: 480 }, height: { ideal: 640 } } : false }); }
+  async function getMedia(video){
+    const big = !party || party.members.length <= 4;
+    const vc = video ? { facingMode: "user", width: { ideal: big ? 480 : 320 }, height: { ideal: big ? 640 : 240 }, frameRate: { ideal: big ? 24 : 15 } } : false;
+    try{ return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: vc }); }
     catch(e){ try{ return await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); }catch(e2){ return null; } }
   }
-  async function startCall(mode, invite){
+  function newParty(id, host, video){
+    return { id, host, members: [], names: {}, ch: {}, via: {}, video: !!video, vOn: {}, at: now(), pcs: new Map(), remote: new Map(), local: null, muted: false, early: new Map(), ice: new Map() };
+  }
+  async function startCall(video, invite){
     if(party){ if(invite && invite.length) wave(invite); openCall(); return; }
-    const local = await getMedia(mode);
-    if(!local){ toast("マイクが使えませんでした（設定で許可してね）"); }
-    party = { id: rid(8), host: ST.me.id, members: [ST.me.id], names: { [ST.me.id]: myName() }, mode, at: now(), pcs: new Map(), remote: new Map(), local, muted: false };
-    publishFeed();
-    if(invite && invite.length) wave(invite);
-    openCall();
+    party = newParty(rid(8), ST.me.id, video);
+    party.members = [ST.me.id]; party.names[ST.me.id] = myName(); party.ch[ST.me.id] = myCh();
+    party.local = await getMedia(video); if(!party.local) toast("マイクが使えませんでした（設定で許可してね）");
+    party.video = !!(party.local && party.local.getVideoTracks().length);
+    publishFeed(); if(invite && invite.length) wave(invite); openCall();
   }
   function wave(fids){
     if(!party) return;
-    for(const fid of fids){ if(!ST.friends[fid]) continue; liveTo(fid, { t: "wave", party: party.id, mode: party.mode }); const m = { id: rid(10), me: true, at: now(), k: "wave" }; (ST.msgs[fid] = ST.msgs[fid] || []).push(m); publishMailbox(fid); }
+    for(const fid of fids){ if(!ST.friends[fid]) continue; liveTo(fid, { t: "wave", party: party.id, host: party.host }); const m = { id: rid(10), me: true, at: now(), k: "wave" }; (ST.msgs[fid] = ST.msgs[fid] || []).push(m); publishMailbox(fid); }
     save(); toast("👋 コツン依頼を送りました");
   }
-  async function joinCall(host, pid, mode){
+  // sponsor：入るときに橋わたしをしてくれるフレンド（ホストがフレンドなら直接）
+  async function joinCall(sponsor, pid, host){
     if(party){ if(party.id === pid){ openCall(); return; } leaveCall(); }
-    if(!ST.friends[host]){ toast("フレンドの部屋にだけ入れます"); return; }
-    const local = await getMedia(mode); if(!local) toast("マイクが使えませんでした");
-    party = { id: pid, host, members: [host, ST.me.id], names: { [host]: fname(host), [ST.me.id]: myName() }, mode, at: now(), pcs: new Map(), remote: new Map(), local, muted: false };
-    liveTo(host, { t: "join", party: pid, n: myName() });
+    if(!ST.friends[sponsor]){ toast("フレンドがいる部屋にだけ入れます"); return; }
+    party = newParty(pid, host || sponsor, false);
+    party.members = [ST.me.id]; party.names[ST.me.id] = myName(); party.ch[ST.me.id] = myCh();
+    if(!ST.friends[party.host]) party.via[ST.me.id] = sponsor;
+    party.local = await getMedia(false); if(!party.local) toast("マイクが使えませんでした");
+    route(party.host, { t: "join", n: myName(), ch: myCh() });
     openCall();
+    setTimeout(() => { if(party && party.id === pid && party.members.length <= 1){ toast("部屋に入れませんでした（もう終わっているかも）"); leaveCall(); } }, 15000);
   }
   function leaveCall(){
-    if(!party) return; const p = party; party = null;
-    if(p.host === ST.me.id){ for(const id of p.members) if(id !== ST.me.id) sendSig(id, { t: "end", party: p.id }, p); }
-    else sendSig(p.host, { t: "leave", party: p.id }, p);
+    if(!party) return; const p = party;
+    if(p.host === ST.me.id){ for(const id of p.members) if(id !== ST.me.id) route(id, { t: "end" }, p); }
+    else route(p.host, { t: "leave" }, p);
+    party = null;
     for(const pc of p.pcs.values()) try{ pc.close(); }catch(e){}
     if(p.local) p.local.getTracks().forEach(t => t.stop());
-    audios.textContent = ""; publishFeed(); dockShow(); if(view && view.kind === "call") openHub();
+    audios.textContent = ""; publishFeed(); dockShow(); if(view && view.kind === "call") renderCall();
   }
-  // 部屋の中の連絡。フレンドどうしは直接、そうでなければホストが中継する
-  function sendSig(to, obj, p){
-    p = p || party; if(!p) return;
-    const msg = Object.assign({ party: p.id, from: ST.me.id, to }, obj);
-    if(ST.friends[to]) liveTo(to, msg);
-    else if(p.host !== ST.me.id && ST.friends[p.host]) liveTo(p.host, Object.assign({ relay: 1 }, msg));
+  // 部屋の中で送る。フレンドなら直接、そうでなければホスト（または入れてくれたフレンド）が中継
+  function uplink(p){ p = p || party; if(!p || p.host === ST.me.id) return null; return ST.friends[p.host] ? p.host : p.via[ST.me.id] || null; }
+  function route(to, obj, p, hop){
+    p = p || party; if(!p || !to || to === ST.me.id) return;
+    const msg = Object.assign({ party: p.id, host: p.host, from: ST.me.id, to }, obj, hop ? { hop } : {});
+    if(ST.friends[to]){ liveTo(to, msg); return; }
+    let next = null;
+    if(p.host === ST.me.id) next = p.via[to] || null; else next = uplink(p);
+    if(next && ST.friends[next]) liveTo(next, Object.assign({}, msg, { relay: 1 }));
   }
+  function members(){ return party ? party.members.map(id => ({ id, n: party.names[id] || "", ch: party.ch[id] || null, via: party.via[id] || null })) : []; }
+  function sendRoster(){ if(!party || party.host !== ST.me.id) return; const r = { t: "roster", list: members(), video: party.video }; for(const id of party.members) if(id !== ST.me.id) route(id, r); }
   async function callMsg(f, m){
-    if(!party || m.party !== party.id){
-      if(m.t === "join" && party == null) return;
-      return;
+    if(!m || !m.party) return;
+    const pid = clean(m.party), to = clean(m.to), from = m.relay || m.hop ? clean(m.from) : f;
+    // 中継
+    if(m.relay && to && to !== ST.me.id){
+      const hop = (Number(m.hop) || 0) + 1; if(hop > 4 || !party || party.id !== pid) return;
+      if(m.t === "join" && !m.via) m.via = ST.me.id;              // 入れてあげるフレンド
+      const fw = Object.assign({}, m); delete fw.relay; fw.from = from;
+      route(to, fw, party, hop); return;
     }
-    // ホストの中継
-    if(m.relay && party.host === ST.me.id && m.to !== ST.me.id){ if(party.members.includes(m.to) && party.members.includes(m.from)) liveTo(m.to, Object.assign({}, m, { relay: 0 })); return; }
-    const from = m.relay === 0 || m.relay ? clean(m.from) : f;
+    if(!party || party.id !== pid) return;
     if(m.t === "join" && party.host === ST.me.id){
-      if(party.members.length >= 4){ liveTo(f, { t: "full", party: party.id }); return; }
-      if(!party.members.includes(f)) party.members.push(f); party.names[f] = nm(m.n || fname(f));
-      const roster = { t: "roster", members: party.members, names: party.names, mode: party.mode };
-      for(const id of party.members) if(id !== ST.me.id) sendSig(id, roster);
-      publishFeed(); renderCall(); dockShow(); handleRoster(); return;
+      if(party.members.includes(from)){ sendRoster(); return; }
+      if(party.members.length >= MAXP){ route(from, { t: "full" }); return; }
+      const sponsor = ST.friends[from] ? null : clean(m.via) || f;
+      if(!ST.friends[from] && !(sponsor && party.members.includes(sponsor))) return;   // フレンドのいない人は入れない
+      party.members.push(from); party.names[from] = nm(m.n); party.ch[from] = okCh(m.ch); if(sponsor) party.via[from] = sponsor;
+      sendRoster(); publishFeed(); handleRoster(); renderCall(); dockShow(); return;
     }
-    if(m.t === "full"){ toast("部屋がいっぱいです（4人まで）"); leaveCall(); return; }
+    if(m.t === "full"){ toast("部屋がいっぱいです（" + MAXP + "人まで）"); party.members = [ST.me.id]; leaveCall(); return; }
     if(m.t === "roster" && from === party.host){
-      party.members = (m.members || []).map(clean).filter(Boolean).slice(0, 4);
-      party.names = {}; for(const [k, v] of Object.entries(m.names || {})) party.names[clean(k)] = nm(v);
-      handleRoster(); renderCall(); dockShow(); return;
+      const list = (Array.isArray(m.list) ? m.list : []).slice(0, MAXP);
+      const before = new Set(party.members);
+      party.members = []; for(const x of list){ const id = clean(x.id); if(!id) continue; party.members.push(id); party.names[id] = nm(x.n); party.ch[id] = okCh(x.ch); if(x.via) party.via[id] = clean(x.via); }
+      if(!party.members.includes(ST.me.id)){ toast("部屋から出ました"); party.members = [ST.me.id]; leaveCall(); return; }
+      for(const id of party.members) if(!before.has(id) && id !== ST.me.id && before.size > 1 && ST.friends[id]) toast(nm(party.names[id]) + "が入りました");
+      publishFeed(); handleRoster(); renderCall(); dockShow();
+      route(party.host, { t: "av", v: party.video }); return;
     }
-    if(m.t === "leave"){ dropPeer(from); if(party && party.host === ST.me.id){ party.members = party.members.filter(x => x !== from); for(const id of party.members) if(id !== ST.me.id) sendSig(id, { t: "roster", members: party.members, names: party.names, mode: party.mode }); publishFeed(); } renderCall(); dockShow(); return; }
-    if(m.t === "end" && from === party.host){ toast("通話が終わりました"); party.host = null; leaveCall(); return; }
-    if(m.t === "sdp" || m.t === "ice"){ await onSignal(from, m, m.relay === 0 || from === party.host); return; }
+    if(m.t === "leave"){ dropPeer(from); if(party.host === ST.me.id){ party.members = party.members.filter(x => x !== from); sendRoster(); publishFeed(); } renderCall(); dockShow(); return; }
+    if(m.t === "end" && from === party.host){ toast("通話が終わりました"); party.host = null; const p = party; party = null; for(const pc of p.pcs.values()) try{ pc.close(); }catch(e){} if(p.local) p.local.getTracks().forEach(t => t.stop()); audios.textContent = ""; publishFeed(); dockShow(); if(view && view.kind === "call") renderCall(); return; }
+    if(m.t === "av"){ party.vOn[from] = !!m.v; renderCall(); if(party.host === ST.me.id && m.to === ST.me.id){ /* ホストあて：ほかの人にも知らせる */ for(const id of party.members) if(id !== ST.me.id && id !== from) route(id, { t: "av2", who: from, v: !!m.v }); } return; }
+    if(m.t === "av2" && from === party.host){ party.vOn[clean(m.who)] = !!m.v; renderCall(); return; }
+    if(m.t === "sdp" || m.t === "ice"){
+      // 部屋の名簿より先にとどいた連絡は、とっておいて名簿がきてから使う
+      if(!party.members.includes(from)){ const q = party.early.get(from) || []; if(q.length < 80) q.push(m); party.early.set(from, q); return; }
+      await onSignal(from, m); return;
+    }
   }
   function handleRoster(){
     for(const id of party.members){ if(id === ST.me.id || party.pcs.has(id)) continue; if(ST.me.id < id) makePeer(id, true); }
     for(const id of [...party.pcs.keys()]) if(!party.members.includes(id)) dropPeer(id);
+    for(const [id, q] of [...party.early]) if(party.members.includes(id)){ party.early.delete(id); (async () => { for(const m of q) await onSignal(id, m).catch(() => {}); })(); }
   }
+  function localTrack(kind){ const s = party && party.local; if(!s) return null; const t = kind === "audio" ? s.getAudioTracks()[0] : s.getVideoTracks()[0]; return t && t.readyState === "live" ? t : null; }
   function makePeer(id, offer){
     const pc = new RTCPeerConnection({ iceServers: ICE }); party.pcs.set(id, pc);
-    if(party.local) party.local.getTracks().forEach(t => pc.addTrack(t, party.local));
-    else{ pc.addTransceiver("audio", { direction: "recvonly" }); }
-    if(party.mode === "video" && !(party.local && party.local.getVideoTracks().length)) pc.addTransceiver("video", { direction: "recvonly" });
-    pc.onicecandidate = e => { if(e.candidate) sendSig(id, { t: "ice", c: e.candidate.toJSON() }); };
-    pc.ontrack = e => { const s = e.streams[0] || new MediaStream([e.track]); party.remote.set(id, s); attachAudio(id, s); renderCall(); };
-    pc.onconnectionstatechange = () => { if(pc.connectionState === "failed"){ toast(fname(id) + "とつながりませんでした（ネットワークの制限かも）"); } renderCall(); };
-    if(offer) (async () => { const o = await pc.createOffer(); await pc.setLocalDescription(o); sendSig(id, { t: "sdp", d: { type: o.type, sdp: o.sdp } }); })().catch(() => {});
+    pc.onicecandidate = e => { if(e.candidate && pc.__sent) route(id, { t: "ice", c: e.candidate.toJSON() }); };
+    pc.ontrack = e => { let s = party && party.remote.get(id); if(!s){ s = new MediaStream(); party.remote.set(id, s); } if(!s.getTracks().includes(e.track)) s.addTrack(e.track); if(e.track.kind === "audio") attachAudio(id, s); renderCall(); };
+    pc.onconnectionstatechange = () => {
+      if(!party) return;
+      if(pc.connectionState === "connected"){ pc.__tries = 0; route(id, { t: "av", v: party.video }); }
+      if(pc.connectionState === "failed") retry(id, pc);
+      renderCall();
+    };
+    // 20秒たってもつながらないときは、つなぎ直す
+    setTimeout(function watch(){ if(!party || party.pcs.get(id) !== pc) return; if(pc.connectionState !== "connected"){ retry(id, pc); setTimeout(watch, 20000); } }, 20000);
+    if(offer){
+      // 音声と映像の通り道を最初から用意（ビデオはあとからオン・オフ。つなぎ直しはいらない）
+      const ta = pc.addTransceiver("audio", { direction: "sendrecv" }), tv = pc.addTransceiver("video", { direction: "sendrecv" });
+      ta.sender.replaceTrack(localTrack("audio")).catch(() => {}); tv.sender.replaceTrack(party.video ? localTrack("video") : null).catch(() => {});
+      (async () => { const o = await pc.createOffer(); await pc.setLocalDescription(o); await gathered(pc); const d = pc.localDescription; pc.__sent = true; route(id, { t: "sdp", d: { type: d.type, sdp: d.sdp } }); })().catch(() => {});
+    }
     return pc;
   }
-  async function onSignal(from, m, vouched){
-    if(!party.members.includes(from) && !vouched && party.host !== ST.me.id) return;
-    if(!party.members.includes(from) && party.members.length < 4) party.members.push(from);
+  async function onSignal(from, m){
     let pc = party.pcs.get(from);
     if(m.t === "sdp" && m.d && (m.d.type === "offer" || m.d.type === "answer") && typeof m.d.sdp === "string"){
-      if(!pc) pc = makePeer(from, false);
-      await pc.setRemoteDescription({ type: m.d.type, sdp: m.d.sdp });
-      if(m.d.type === "offer"){ const a = await pc.createAnswer(); await pc.setLocalDescription(a); sendSig(from, { t: "sdp", d: { type: a.type, sdp: a.sdp } }); }
-    }else if(m.t === "ice" && pc && m.c){ try{ await pc.addIceCandidate(m.c); }catch(e){} }
+      if(m.d.type === "offer"){
+        if(!pc) pc = makePeer(from, false);
+        await pc.setRemoteDescription({ type: "offer", sdp: m.d.sdp }); await flushIce(from, pc);
+        for(const t of pc.getTransceivers()){ const k = t.receiver && t.receiver.track && t.receiver.track.kind; if(!k) continue; t.direction = "sendrecv"; t.sender.replaceTrack(k === "video" ? (party.video ? localTrack("video") : null) : localTrack("audio")).catch(() => {}); }
+        const a = await pc.createAnswer(); await pc.setLocalDescription(a); await gathered(pc); const d = pc.localDescription; pc.__sent = true; route(from, { t: "sdp", d: { type: d.type, sdp: d.sdp } });
+      }else if(pc && pc.signalingState === "have-local-offer"){ await pc.setRemoteDescription({ type: "answer", sdp: m.d.sdp }); await flushIce(from, pc); }
+    }else if(m.t === "ice" && m.c){
+      // 相手の説明（SDP）より先にとどいた候補は、とっておく
+      if(!pc || !pc.remoteDescription){ const q = party.ice.get(from) || []; if(q.length < 60) q.push(m.c); party.ice.set(from, q); return; }
+      try{ await pc.addIceCandidate(m.c); }catch(e){}
+    }
   }
-  function dropPeer(id){ const pc = party && party.pcs.get(id); if(pc){ try{ pc.close(); }catch(e){} party.pcs.delete(id); } if(party) party.remote.delete(id); const a = audios.querySelector('[data-id="' + id + '"]'); if(a) a.remove(); }
-  function attachAudio(id, s){ let a = audios.querySelector('[data-id="' + id + '"]'); if(!a){ a = el("audio"); a.dataset.id = id; a.autoplay = true; audios.append(a); } a.srcObject = s; a.play && a.play().catch(() => {}); }
-
-  function openCall(){
-    const P = panel("コツンコール", "wsoc"); view = { kind: "call", P }; dockShow(); renderCall();
+  // つながらないとき：申しこむ側（番号が小さい方）が、経路をさがし直す（3回まで）
+  async function retry(id, pc){
+    if(!party || ST.me.id > id) return;
+    pc.__tries = (pc.__tries || 0) + 1;
+    if(pc.__tries > 3){ toast(nm(party.names[id]) + "とつながりませんでした（ネットワークの制限かも）"); return; }
+    try{ pc.__sent = false; const o = await pc.createOffer({ iceRestart: true }); await pc.setLocalDescription(o); await gathered(pc); const d = pc.localDescription; pc.__sent = true; route(id, { t: "sdp", d: { type: d.type, sdp: d.sdp } }); }catch(e){}
+  }
+  // 候補が集まるまで少しまつ（最大2.5秒）
+  function gathered(pc){ return new Promise(res => { if(pc.iceGatheringState === "complete") return res(); const t = setTimeout(res, 2500); pc.addEventListener("icegatheringstatechange", () => { if(pc.iceGatheringState === "complete"){ clearTimeout(t); res(); } }); }); }
+  async function flushIce(id, pc){ const q = party && party.ice.get(id); if(!q) return; party.ice.delete(id); for(const c of q){ try{ await pc.addIceCandidate(c); }catch(e){} } }
+  function dropPeer(id){ const pc = party && party.pcs.get(id); if(pc){ try{ pc.close(); }catch(e){} party.pcs.delete(id); } if(party){ party.remote.delete(id); delete party.vOn[id]; party.ice.delete(id); party.early.delete(id); } const a = audios.querySelector('[data-id="' + id + '"]'); if(a) a.remove(); }
+  function attachAudio(id, s){ let a = audios.querySelector('[data-id="' + id + '"]'); if(!a){ a = el("audio"); a.dataset.id = id; a.autoplay = true; audios.append(a); } if(a.srcObject !== s) a.srcObject = s; a.play && a.play().catch(() => {}); }
+  async function setVideo(on){
+    if(!party) return;
+    if(on && !localTrack("video")){
+      const vs = await getMedia(true); const vt = vs && vs.getVideoTracks()[0];
+      if(!vt){ toast("カメラが使えませんでした"); return; }
+      vs.getAudioTracks().forEach(t => t.stop());
+      if(!party.local) party.local = new MediaStream(); party.local.addTrack(vt);
+    }
+    party.video = !!on;
+    const vt = localTrack("video");
+    if(vt) vt.enabled = !!on;
+    for(const pc of party.pcs.values()) for(const t of pc.getTransceivers()) if(t.receiver && t.receiver.track && t.receiver.track.kind === "video") t.sender.replaceTrack(on ? vt : null).catch(() => {});
+    if(!on && vt){ vt.stop(); party.local.removeTrack(vt); }
+    for(const id of party.members) if(id !== ST.me.id) route(id, { t: "av", v: party.video });
+    renderCall();
+  }
+  function openCall(){ const P = panel("コツンコール", "wsoc"); view = { kind: "call", P }; dockShow(); renderCall(); }
+  // フレンドがいる部屋（フレンドのだれかが入っている部屋）
+  function liveParties(){
+    const out = new Map();
+    for(const [fid, c] of Object.entries(cacheFeed)){
+      const p = c.party; if(!p || !p.id || now() - p.at > 3 * 3600e3 || !isOn(fid)) continue;
+      const o = out.get(p.id) || { id: p.id, host: p.host, n: p.n, friends: [], mode: p.mode };
+      o.friends.push(fid); o.n = Math.max(o.n, p.n); out.set(p.id, o);
+    }
+    return [...out.values()];
   }
   function renderCall(){
     if(!view || view.kind !== "call") return; const P = view.P; P.body.textContent = "";
     if(!party){
       const start = el("div", "wcstart");
-      const v1 = el("button", "wcallb"); v1.type = "button"; v1.innerHTML = '<span class="wci">' + ICON.phone + '</span><span><b>音声で部屋をひらく</b><small>ひらいたら、フレンドにコツン依頼を送れます</small></span>'; v1.addEventListener("click", () => startCall("voice"));
-      const v2 = el("button", "wcallb video"); v2.type = "button"; v2.innerHTML = '<span class="wci">' + ICON.video + '</span><span><b>ビデオで部屋をひらく</b><small>FaceTime のように顔を見ながら</small></span>'; v2.addEventListener("click", () => startCall("video"));
+      const v1 = el("button", "wcallb"); v1.type = "button"; v1.innerHTML = '<span class="wci">' + ICON.phone + '</span><span><b>部屋をひらく</b><small>音声で始めて、ビデオはあとからオン・オフできます</small></span>'; v1.addEventListener("click", () => startCall(false));
+      const v2 = el("button", "wcallb video"); v2.type = "button"; v2.innerHTML = '<span class="wci">' + ICON.video + '</span><span><b>ビデオで部屋をひらく</b><small>顔を見ながら話せます</small></span>'; v2.addEventListener("click", () => startCall(true));
       start.append(v1, v2); P.body.append(start);
-      const live = Object.entries(cacheFeed).filter(([, c]) => c.party && now() - c.party.at < 3 * 3600e3);
-      P.body.append(el("div", "wsech", "フレンドがひらいている部屋"));
-      if(!live.length) P.body.append(el("div", "wempty", "いまはありません。フレンドが部屋をひらくと、ここから入れます。"));
-      for(const [fid, c] of live){ const r = el("div", "wfrow"); const tx = el("div", "wftx"); tx.append(el("b", null, c.name + "の部屋"), el("small", null, (c.party.mode === "video" ? "ビデオ" : "音声") + "・" + c.party.n + "人"));
-        const j = el("button", "btn primary small", "入る"); j.type = "button"; j.addEventListener("click", () => joinCall(fid, c.party.id, c.party.mode)); r.append(avatar(c.name), tx, j); P.body.append(r); }
-      P.body.append(note("音声と映像は、スマホどうしで直接つながります（サーバーには流れません）。学校や会社のWi-Fiなど、つながらない場所もあります。"));
+      const live = liveParties();
+      P.body.append(el("div", "wsech", "フレンドがいる部屋"));
+      if(!live.length) P.body.append(el("div", "wempty", "いまはありません。フレンドが部屋にいると、ここから入れます（知らない人がいてもOK）。"));
+      for(const p of live){
+        const r = el("div", "wfrow wroom"); const fs = p.friends.map(fname);
+        const av = el("div", "wravs"); for(const fid of p.friends.slice(0, 3)) av.append(charArt(cacheFeed[fid] && cacheFeed[fid].ch, fname(fid)));
+        const tx = el("div", "wftx"); tx.append(el("b", null, fs.slice(0, 2).join("・") + (fs.length > 2 ? " ほか" : "") + "がいる部屋"), el("small", null, p.n + "人" + (p.n > p.friends.length ? "（知らない人もいます）" : "")));
+        const j = el("button", "btn primary small", "入る"); j.type = "button"; j.disabled = p.n >= MAXP; if(p.n >= MAXP) j.textContent = "満員";
+        j.addEventListener("click", () => joinCall(p.friends.includes(p.host) ? p.host : p.friends[0], p.id, p.host));
+        r.append(av, tx, j); P.body.append(r);
+      }
+      P.body.append(el("div", "wsech", "フレンド"));
+      const fids = Object.keys(ST.friends).sort((a, b) => (isOn(b) - isOn(a)) || fname(a).localeCompare(fname(b), "ja"));
+      if(!fids.length) P.body.append(el("div", "wempty", "まだフレンドがいません。コツンコンタクトでフレンドになろう。"));
+      for(const fid of fids) P.body.append(friendRow(fid, true));
+      P.body.append(note("音声と映像は、スマホどうしで直接つながります（サーバーには流れません）。10人まで入れます。学校や会社のWi-Fiなど、つながらない場所もあります。"));
       return;
     }
-    const grid = el("div", "wparty n" + party.members.length);
+    const n = party.members.length;
+    const grid = el("div", "wparty n" + Math.min(n, 10) + (n > 4 ? " many" : ""));
     for(const id of party.members){
-      const t = el("div", "wtile" + (id === ST.me.id ? " me" : ""));
-      const s = id === ST.me.id ? party.local : party.remote.get(id);
-      if(s && s.getVideoTracks().length){ const v = el("video"); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = s; t.append(v); }
-      else{ t.append(avatar(party.names[id] || "?", true)); }
+      const me = id === ST.me.id; const t = el("div", "wtile" + (me ? " me" : ""));
+      const s = me ? party.local : party.remote.get(id);
+      const vOn = me ? party.video : !!party.vOn[id];
+      const vt = s && s.getVideoTracks().find(x => x.readyState === "live");
+      if(vOn && vt){ const v = el("video"); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = s; if(!me) v.classList.add("nomirror"); t.append(v); }
+      else t.append(charArt(party.ch[id], party.names[id], true));
       const pc = party.pcs.get(id);
-      const st = id === ST.me.id ? "あなた" : (party.names[id] || "フレンド") + (pc ? (pc.connectionState === "connected" ? "" : "・つないでいます…") : "・まっています…");
-      t.append(el("span", null, st)); grid.append(t);
+      const tag = el("span", "wtname", me ? "あなた" : (party.names[id] || "") + (ST.friends[id] ? "" : "（フレンドのフレンド）"));
+      t.append(tag);
+      if(!me && !(pc && pc.connectionState === "connected")) t.append(el("span", "wtwait", "つないでいます…"));
+      if(id === party.host) t.append(el("span", "wthost", "部屋の主"));
+      grid.append(t);
     }
-    for(let i = party.members.length; i < 4; i++){ const t = el("div", "wtile empty"); t.append(el("span", null, "あき")); grid.append(t); }
     const acts = el("div", "wpacts");
     const wv = el("button", "btn primary small"); wv.type = "button"; wv.innerHTML = ICON.wave + " コツン依頼"; wv.addEventListener("click", pickWave);
+    const vb = el("button", "btn ghost small", party.video ? "ビデオをオフ" : "ビデオをオン"); vb.type = "button"; vb.addEventListener("click", () => setVideo(!party.video));
     const mu = el("button", "btn ghost small", party.muted ? "ミュート中" : "ミュート"); mu.type = "button"; mu.addEventListener("click", () => { party.muted = !party.muted; if(party.local) party.local.getAudioTracks().forEach(t => { t.enabled = !party.muted; }); renderCall(); });
-    acts.append(wv, mu);
+    acts.append(wv, vb, mu);
     const acts2 = el("div", "wpacts");
     if(party.host === ST.me.id){ const gm = el("button", "btn hot small", "みんなでコツンズ対戦"); gm.type = "button"; gm.addEventListener("click", hostGame); acts2.append(gm); }
     const lv = el("button", "btn small wleave", "切る"); lv.type = "button"; lv.addEventListener("click", leaveCall); acts2.append(lv);
-    P.body.append(grid, acts, acts2, note(party.host === ST.me.id ? "あなたの部屋です（4人まで）。「コツン依頼」でフレンドを呼べます。" : party.names[party.host] + "の部屋に入っています。"));
+    P.body.append(grid, acts, acts2, note((party.host === ST.me.id ? "あなたの部屋です。" : nm(party.names[party.host]) + "の部屋です。") + n + " / " + MAXP + "人。フレンドのフレンドも入れます。ビデオがオフのときは相棒キャラが出ます。"));
   }
   function pickWave(){
     const fids = Object.keys(ST.friends).filter(f => !party.members.includes(f));
     if(!fids.length){ toast("呼べるフレンドがいません"); return; }
+    const old = view.P.body.querySelector(".wpick"); if(old) old.remove();
     const box = el("div", "wpick"); box.append(el("b", null, "コツン依頼を送るフレンド"));
     const sel = new Set();
-    for(const fid of fids){ const b = el("button", "wpickb"); b.type = "button"; b.append(avatar(fname(fid)), el("span", null, fname(fid))); b.addEventListener("click", () => { if(sel.has(fid)) sel.delete(fid); else sel.add(fid); b.classList.toggle("on", sel.has(fid)); }); box.append(b); }
+    for(const fid of fids.sort((a, b) => isOn(b) - isOn(a))){ const b = el("button", "wpickb"); b.type = "button"; b.append(charArt(cacheFeed[fid] && cacheFeed[fid].ch, fname(fid)), el("span", null, fname(fid)), onTag(fid)); b.addEventListener("click", () => { if(sel.has(fid)) sel.delete(fid); else sel.add(fid); b.classList.toggle("on", sel.has(fid)); }); box.append(b); }
     const go = el("button", "btn primary small", "送る"); go.type = "button"; go.addEventListener("click", () => { if(!sel.size) return; wave([...sel]); box.remove(); });
     const no = el("button", "btn ghost small", "やめる"); no.type = "button"; no.addEventListener("click", () => box.remove());
     const r = el("div", "wpacts"); r.append(no, go); box.append(r); view.P.body.prepend(box);
   }
   function hostGame(){
-    const A = API(); if(!A || !party) return;
+    if(!party) return;
     closePanel(); $("b-friend").click();
     setTimeout(() => { const c = $("b-create"); if(c) c.click(); let tries = 0;
-      const t = setInterval(() => { const code = ($("l-code") || {}).textContent || ""; if(code.trim() || ++tries > 40){ clearInterval(t); if(code.trim()) for(const id of party.members) if(id !== ST.me.id) sendSig(id, { t: "game", code: code.trim() }); } }, 250); }, 300);
+      const t = setInterval(() => { const code = ($("l-code") || {}).textContent || ""; if(code.trim() || ++tries > 40){ clearInterval(t); if(code.trim() && party) for(const id of party.members) if(id !== ST.me.id) route(id, { t: "game", code: code.trim() }); } }, 250); }, 300);
   }
-  // 呼ばれたとき・対戦にさそわれたときのお知らせ
+  // お知らせ
   function banner(text, okLabel, ok){
     const old = document.querySelector(".wbanner"); if(old) old.remove();
     const b = el("div", "wbanner"); b.setAttribute("role", "alert");
@@ -639,8 +768,34 @@
     const n = el("button", "btn ghost small", "あとで"); n.type = "button"; n.addEventListener("click", () => b.remove());
     b.append(el("span", null, text), y, n); document.body.append(b); setTimeout(() => b.remove(), 30000);
   }
-  function showWave(f, pid, mode){ const m = { id: rid(10), me: false, at: now(), k: "wave" }; (ST.msgs[f] = ST.msgs[f] || []).push(m); save(); badge(); banner("👋 " + fname(f) + "からコツン依頼！", "入る", () => joinCall(f, pid, mode)); }
+  function showWave(f, pid, host){ const m = { id: rid(10), me: false, at: now(), k: "wave" }; (ST.msgs[f] = ST.msgs[f] || []).push(m); save(); badge(); if(party && party.id === pid) return; banner("👋 " + fname(f) + "からコツン依頼！", "入る", () => joinCall(f, pid, host || f)); }
   function showGame(f, code){ banner("🎮 " + fname(f) + "が対戦の部屋をつくりました", "入る", () => { const A = API(); if(A) A.joinCode(code); }); }
+
+  // ---------------------------------------------------------------- オンライン（フレンドにだけ見える）
+  const online = {};
+  const isOn = fid => { const o = online[fid]; return !!(o && o.on && now() - o.at < 4 * 60e3); };
+  function onTag(fid){
+    const inCall = cacheFeed[fid] && cacheFeed[fid].party && isOn(fid);
+    const t = el("span", "wontag" + (isOn(fid) ? " on" : "") + (inCall ? " call" : ""), inCall ? "通話中" : isOn(fid) ? "オンライン" : lastSeen(fid));
+    return t;
+  }
+  const lastSeen = fid => { const o = online[fid]; if(!o || !o.at) return "オフライン"; const m = Math.round((now() - o.at) / 60e3); return m < 60 ? m + "分前" : m < 1440 ? Math.round(m / 60) + "時間前" : Math.round(m / 1440) + "日前"; };
+  function friendRow(fid, forCall){
+    const f = ST.friends[fid]; const r = el("div", "wfrow");
+    const av = el("span", "wavw"); av.append(charArt(cacheFeed[fid] && cacheFeed[fid].ch, f.name)); if(isOn(fid)) av.append(el("i", "wondot"));
+    const tx = el("div", "wftx"); tx.append(el("b", null, f.name)); tx.append(onTag(fid));
+    r.append(av, tx);
+    if(forCall){
+      const b = el("button", "btn primary small"); b.type = "button"; b.innerHTML = ICON.wave + " 呼ぶ";
+      b.addEventListener("click", async () => { if(!party) await startCall(false, [fid]); else wave([fid]); });
+      r.append(b);
+    }
+    return r;
+  }
+  async function publishOnline(on){
+    if(!mq || !ST.me) return;
+    pub(TP + "on/" + ST.me.id, await seal(myFk, { on: on ? 1 : 0, at: now() }), true);
+  }
 
   // ---------------------------------------------------------------- バトルの結果・学び・カメラ
   let lastCard = null; const learned = []; let titlesAtStart = null, titleGame = "";
@@ -725,7 +880,7 @@
     const A = API(); if(!A || !A.uid()){ setTimeout(boot, 800); return; }
     if(!(window.crypto && crypto.subtle)){ return; }
     if(uid === A.uid() && ST) return;
-    uid = A.uid(); load(); await ensureId(); badge();
+    uid = A.uid(); load(); await ensureId(); badge(); booted = now();
     connect();
     const m = /^#(soc|thread)=?(.*)$/.exec(location.hash || "");
     if(m){ history.replaceState(null, "", location.pathname + location.search); if(m[1] === "thread" && m[2]) setTimeout(() => openThread(clean(m[2])), 600); }
@@ -733,5 +888,7 @@
   boot();
   // アカウントを切りかえたとき
   setInterval(() => { const A = API(); if(A && A.uid() && A.uid() !== uid){ try{ if(mq) mq.end(true); }catch(e){} mq = null; ST = null; pairCache.clear(); fkCache.clear(); boot(); } }, 3000);
-  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && mq && !mq.connected){ try{ mq.reconnect(); }catch(e){} } });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && mq && !mq.connected){ try{ mq.reconnect(); }catch(e){} } publishOnline(document.visibilityState === "visible" || !!party); });
+  window.addEventListener("pagehide", () => { publishOnline(false); });
+  setInterval(() => { if(mq && mq.connected) publishOnline(document.visibilityState === "visible" || !!party); }, 60e3);
 })();
