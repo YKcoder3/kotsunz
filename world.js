@@ -80,19 +80,17 @@
   // 上の帯：マップ と コ＋（ストア）
   (function(){
     const hr = home.querySelector(".hright"); if(!hr) return;
-    const mb = el("button", "wmapbtn"); mb.type = "button"; mb.innerHTML = SVG.map + "<span>マップ</span>"; mb.addEventListener("click", () => openMap());
     const old = $("h-coin");
-    if(old){ const nb = old.cloneNode(true); nb.classList.add("wplus"); nb.setAttribute("aria-label", "コツcoinストア"); old.replaceWith(nb); nb.addEventListener("click", () => openStore()); hr.insertBefore(mb, nb); }
-    else hr.prepend(mb);
+    if(old){ const nb = old.cloneNode(true); nb.classList.add("wplus"); nb.setAttribute("aria-label", "コツcoinストア"); old.replaceWith(nb); nb.addEventListener("click", () => openStore()); }
   })();
 
   // 下のナビ（ホーム / フレンド / ランク / コツンズカメラ / 設定）
   const nav = el("nav", "wnav"); nav.setAttribute("aria-label", "メニュー");
   const NAV = [
     { k: "home", label: "ホーム", icon: SVG.home, go: () => { closeArena(); window.scrollTo(0, 0); } },
-    { k: "friend", label: "フレンド", icon: SVG.friends, go: () => openFriends() },
-    { k: "rank", label: "ランク", icon: SVG.trophy, go: () => $("b-prof").click() },
-    { k: "cam", label: "コツンズカメラ", icon: SVG.camera, go: () => { const a = $("b-selfie"); location.href = a ? a.href : "./selfie.html"; } },
+    { k: "friend", label: "フレンド", icon: SVG.friends, go: () => { if(window.KZ_SOC) window.KZ_SOC.open(); } },
+    { k: "map", label: "マップ", icon: SVG.map, go: () => openMap() },
+    { k: "cam", label: "カメラ", icon: SVG.camera, go: () => { const a = $("b-selfie"); location.href = a ? a.href : "./selfie.html"; } },
     { k: "set", label: "設定", icon: SVG.gear, go: () => $("b-acct").click() }
   ];
   for(const n of NAV){
@@ -330,85 +328,12 @@
     P.onClose = () => { if(geoWatch != null){ navigator.geolocation.clearWatch(geoWatch); geoWatch = null; } };
   }
 
-  // ---------- フレンド（コツンズ電話・コツンメッセージ） ----------
-  const chatKey = () => { const A = API(); return "kz-chat:" + (A ? A.uid() : ""); };
-  function chatLoad(){ try{ const v = JSON.parse(localStorage.getItem(chatKey()) || "{}"); return v && typeof v === "object" && v.t && typeof v.t === "object" ? v : { t: {} }; }catch(e){ return { t: {} }; } }
-  function chatSave(v){ try{ localStorage.setItem(chatKey(), JSON.stringify(v)); return true; }catch(e){ return false; } }
-  function friendList(){
-    const A = API(); const R = A ? A.rec() : null; const set = new Map();
-    if(R && R.friend) for(const [k, v] of Object.entries(R.friend)) set.set(k, { name: k, g: v.g || 0, w: v.w || 0, last: v.last || 0 });
-    const c = chatLoad(); for(const k of Object.keys(c.t)) if(!set.has(k)) set.set(k, { name: k, g: 0, w: 0, last: 0 });
-    return [...set.values()].sort((a, b) => b.last - a.last || a.name.localeCompare(b.name, "ja"));
-  }
-  function openFriends(thread){
-    const P = panel("フレンド", SVG.friends);
-    const showList = () => {
-      P.back.hidden = true; P.title.textContent = "フレンド"; P.body.textContent = ""; stopVideo();
-      const call = el("div", "wcall");
-      const cb = el("button", "wcallb"); cb.type = "button"; cb.innerHTML = '<span class="wci">' + SVG.phone + '</span><span><b>コツンズ電話をひらく</b><small>ウェーブで友達をよんで、通話や対戦</small></span>';
-      cb.addEventListener("click", showParty);
-      const live = el("div", "wlive"); live.append(el("b", null, "ひらいている電話"), el("span", null, "いまはありません（友達がひらくと、ここから入れます）"));
-      call.append(cb, live);
-      const list = el("div", "wflist"); const fs = friendList();
-      if(!fs.length) list.append(el("div", "wempty", "まだフレンドがいません。友達とスマホをコツンして対戦すると、ここに出ます。"));
-      for(const f of fs){
-        const r = el("div", "wfrow"); const av = el("span", "wfav", f.name.slice(0, 1));
-        const tx = el("div", "wftx"); tx.append(el("b", null, f.name), el("small", null, f.g ? f.g + "戦 " + f.w + "勝（あなたが上）" : "メッセージだけ"));
-        const m = el("button", "wfb"); m.type = "button"; m.setAttribute("aria-label", f.name + "にメッセージ"); m.innerHTML = SVG.msg; m.addEventListener("click", () => showThread(f.name));
-        const w = el("button", "wfb wave"); w.type = "button"; w.setAttribute("aria-label", f.name + "にウェーブ"); w.innerHTML = SVG.wave; w.addEventListener("click", () => wave([f.name]));
-        r.append(av, tx, m, w); list.append(r);
-      }
-      const room = el("button", "btn ghost small wroombtn", "対戦の部屋を作る・コードで入る"); room.type = "button"; room.addEventListener("click", () => { closePanel(); $("b-friend").click(); });
-      P.body.append(call, el("div", "wsech", "フレンド"), list, room, note("試作です。コツンズ電話とメッセージは、まだ相手には届きません（このスマホの中だけ）。本当に届けるには、ログインつきのサーバーが必要です。"));
-    };
-    const wave = names => { const A = API(); if(A) A.toast("👋 " + names.join("、") + " にウェーブ（試作：まだ届きません）"); };
-    let vstream = null;
-    function stopVideo(){ if(vstream){ vstream.getTracks().forEach(t => t.stop()); vstream = null; } }
-    const showParty = () => {
-      P.back.hidden = false; P.title.textContent = "コツンズ電話"; P.body.textContent = "";
-      const A = API(); const room = el("div", "wparty");
-      const me = el("div", "wtile me"); const f = A && A.partner(); const pic = el("div", "wtpic"); if(f) pic.innerHTML = A.draw(f); me.append(pic, el("span", null, "あなた"));
-      const vid = el("video"); vid.muted = true; vid.playsInline = true; vid.autoplay = true; vid.hidden = true; me.prepend(vid);
-      room.append(me); for(let i = 0; i < 3; i++){ const t = el("div", "wtile empty"); t.append(el("span", null, "あき")); room.append(t); }
-      const modes = el("div", "seg small wmode"); let mode = "voice";
-      for(const [k, l] of [["voice", "音声"], ["video", "ビデオ"]]){ const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", k === mode ? "true" : "false");
-        b.addEventListener("click", async () => { mode = k; for(const x of modes.children) x.setAttribute("aria-pressed", x === b ? "true" : "false");
-          if(k === "video"){ try{ vstream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); vid.srcObject = vstream; vid.hidden = false; pic.hidden = true; }catch(e){ if(A) A.toast("カメラが使えませんでした"); } }
-          else{ stopVideo(); vid.hidden = true; pic.hidden = false; } }); modes.append(b); }
-      const acts = el("div", "wpacts");
-      const wv = el("button", "btn primary small"); wv.type = "button"; wv.innerHTML = SVG.wave + " フレンドにウェーブ"; wv.addEventListener("click", () => { const fs = friendList().map(x => x.name); if(!fs.length){ if(A) A.toast("まだフレンドがいません"); return; } wave(fs.slice(0, 8)); });
-      const gm = el("button", "btn hot small", "みんなでコツンズ対戦"); gm.type = "button"; gm.addEventListener("click", () => { closePanel(); $("b-friend").click(); });
-      acts.append(wv, gm);
-      P.body.append(room, modes, acts, note("「ウェーブ」で友達に「入ってね」とお知らせする形です（House Party のような部屋）。友達がもうひらいていたら、上の一覧から入れるようにします。いまは試作なので、映像や音声は外に送っていません。"));
-    };
-    const showThread = name => {
-      stopVideo(); P.back.hidden = false; P.title.textContent = name; P.body.textContent = "";
-      const log = el("div", "wchat"); const c = chatLoad(); const msgs = c.t[name] || [];
-      const draw = () => { log.textContent = ""; const cc = chatLoad(); const ms = cc.t[name] || [];
-        if(!ms.length) log.append(el("div", "wempty", "まだメッセージはありません。"));
-        for(const m of ms){ const b = el("div", "wmsg" + (m.me ? " me" : "")); if(m.img){ const im = el("img"); im.src = m.img; im.alt = "送った写真"; b.append(im); } if(m.x) b.append(el("span", null, m.x)); b.append(el("small", null, new Date(m.at || 0).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + (m.me ? "・送信待ち（試作）" : ""))); log.append(b); }
-        log.scrollTop = log.scrollHeight; };
-      const form = el("form", "wcform"); const inp = el("input"); inp.type = "text"; inp.maxLength = 200; inp.placeholder = "メッセージ"; inp.setAttribute("aria-label", "メッセージ");
-      const send = el("button", "btn primary small", "送る"); send.type = "submit"; form.append(inp, send);
-      form.addEventListener("submit", e => { e.preventDefault(); const v = inp.value.trim(); if(!v) return; const cc = chatLoad(); (cc.t[name] = cc.t[name] || []).push({ me: true, x: v.slice(0, 200), at: Date.now() }); cc.t[name] = cc.t[name].slice(-200); chatSave(cc); inp.value = ""; draw(); });
-      const cam = el("a", "btn ghost small wcam"); cam.href = "./selfie.html?to=" + encodeURIComponent(name); cam.innerHTML = SVG.camera + " カメラでとって送る";
-      P.body.append(log, form, cam, note("試作です。メッセージと写真はこのスマホの中だけに保存され、まだ相手には届きません。"));
-      draw(); void msgs;
-    };
-    P.back.addEventListener("click", showList);
-    P.onClose = stopVideo;
-    if(thread) showThread(thread); else showList();
-  }
-  // カメラから「チャットを見る」で来たとき
-  (function(){ const m = /^#chat=(.+)$/.exec(location.hash || ""); if(!m) return; const nm = decodeURIComponent(m[1]).slice(0, 10); history.replaceState(null, "", location.pathname + location.search);
-    const t = setInterval(() => { if(root.dataset.scr === "home" && API()){ clearInterval(t); openFriends(nm); } }, 300); setTimeout(() => clearInterval(t), 15000); })();
-
   // ---------- パソコンの左右の広告（サンプル） ----------
   (function(){
     for(const side of ["l", "r"]){
       const ad = el("aside", "wad wad-" + side); ad.setAttribute("aria-label", "広告（サンプル）");
-      ad.innerHTML = '<span class="wadtag">広告（サンプル）</span><div class="wadbox"><b>ここに広告が入ります</b><small>160 × 600</small><span class="wadcta">くわしく見る</span></div>' +
-        '<div class="wadbox sm"><b>' + (side === "l" ? "コツンズ公式グッズ" : "クイズ大会のお知らせ") + '</b><small>（サンプル表示）</small></div>';
+      ad.innerHTML = '<span class="wadtag">広告（サンプル）</span><div class="wadbox"><b>ここに広告が入ります</b><small>300 × 600</small><span class="wadcta">くわしく見る</span></div>' +
+        '<span class="wadtag">広告（サンプル）</span><div class="wadbox sm"><b>ここに広告が入ります</b><small>300 × 250</small><span class="wadcta">くわしく見る</span></div>';
       document.body.append(ad);
     }
   })();

@@ -1359,7 +1359,7 @@
     .t-canvas{width:min(100vw,calc(100dvh * .5628));box-shadow:0 0 60px rgba(0,0,0,.55)}
   }
 </style>
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W3">');}}catch(e){}</script>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W5">');}}catch(e){}</script>
 </head>
 <body>
 <!-- スタート画面 -->
@@ -1429,7 +1429,7 @@
       <button class="tile dex" id="b-dex"><span class="tic">📖</span><b>図鑑</b><small id="t-dex"></small></button>
       <button class="tile prof" id="b-prof"><span class="tic">🏅</span><b>称号</b><small id="t-prof"></small></button>
     </div>
-    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261201"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
+    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261201b"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
     <div class="status" id="home-status"></div>
     <div class="homefoot"><span id="home-rec"></span><button class="linkbtn" id="b-about">このアプリについて</button></div>
   </section>
@@ -4615,7 +4615,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     mq.removeAllListeners("message");
     mq.unsubscribe(tRoom(code));
     hostConn = { open: true, send: m => pub(tHost(code), { f: myId, m }) };
-    const hello = () => sendToHost({ t:"hello", name: S.name, deviceId: S.deviceId, fighter: myFighter(), today: todayBumps(), title: eqTitle(), rp: P().rk.rp });
+    const hello = () => sendToHost({ t:"hello", sid: cleanSid(window.KZ_SID), name: S.name, deviceId: S.deviceId, fighter: myFighter(), today: todayBumps(), title: eqTitle(), rp: P().rk.rp });
     mq.on("message", (topic, buf) => { if(topic !== tCli(code, myId)) return; const d = parse(buf); if(d) clientHandle(d); });
     mq.on("connect", () => { if(role === "guest") hello(); });   // つなぎ直したら名のり直す
     mq.subscribe(tCli(code, myId), { qos: 1 }, () => hello());
@@ -4683,7 +4683,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     H = { code, players: new Map(), order: [], genres: new Set(POPULAR_GENRES), count: 10, phase: "lobby", spikes: [], game: null, cpuLv: (S.cpuLv in CPU_LV) ? S.cpuLv : "normal",
           online: !!opts.online, expect: opts.expect || 1, t0: performance.now(), queue: opts.queue || "all", jam: !opts.online && S.jam !== false };
     if(H.online){ const q = rqOf(H.queue); H.genres = new Set(q.genres || Object.keys(GENRES)); }
-    addPlayer("host", S.name, S.deviceId, myFighter(), false);
+    addPlayer("host", S.name, S.deviceId, myFighter(), false); H.players.get("host").sid = cleanSid(window.KZ_SID);
     H.players.get("host").today = todayBumps(); H.players.get("host").title = eqTitle(); H.players.get("host").rp = P().rk.rp;
     if(isDemo){
       const names = ["CPUぽん", "CPUりん", "CPUまる"];
@@ -4695,6 +4695,8 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     clientHandle({ t:"welcome", you: "host", code });
     pushLobby();
   }
+  // コツンのフレンド用の番号（英小文字と数字だけ。なければ空）
+  const cleanSid = v => String(v || "").replace(/[^a-z0-9]/g, "").slice(0, 16);
   function addPlayer(id, name, deviceId, fighter, cpu){
     H.players.set(id, { id, name, deviceId, fighter: fighter ? sanitize(fighter) : null, bumps: new Set(), cpu: !!cpu, seen: performance.now() });
     if(!H.order.includes(id)) H.order.push(id);
@@ -4740,7 +4742,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
         }
         if(H.phase !== "lobby"){ if(c) c.send({ t:"reject", reason:"いまゲーム中です。終わってから入ってね。" }); conns.delete(from); return; }
         if(H.players.size >= MAX_PLAYERS){ if(c) c.send({ t:"reject", reason:"満員です（最大" + MAX_PLAYERS + "人）。" }); conns.delete(from); return; }
-        addPlayer(from, name, String(m.deviceId || "").slice(0, 16), m.fighter, false);
+        addPlayer(from, name, String(m.deviceId || "").slice(0, 16), m.fighter, false); H.players.get(from).sid = cleanSid(m.sid);
         H.players.get(from).today = (Array.isArray(m.today) ? m.today : []).slice(0, 300).map(x => String(x).slice(0, 16));
         H.players.get(from).title = String(m.title || "").slice(0, 16); H.players.get(from).rp = num(m.rp, 0, 1e6);
         sendTo(from, { t:"welcome", you: from, code: H.code });
@@ -4854,7 +4856,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     return { t:"hb", ph: H.phase, lv: H.lv || 0, eid: H.lastEnd ? H.lastEnd.id : null,
       g: G ? { id: G.id, r: G.r, open: !!G.q, res: G.lastRes ? G.lastRes.r : -1, hp: Object.fromEntries([...H.players.values()].map(p => [p.id, p.hp])) } : null };
   }
-  function startView(){ return { t:"start", id: H.game && H.game.id, total: H.count || BR_CAP, br: !H.count, players: H.order.map(id => { const p = H.players.get(id); return { id, name: p.name, fighter: p.fighter, hp: p.hp, max: p.max, cpu: !!p.cpu }; }) }; }
+  function startView(){ return { t:"start", id: H.game && H.game.id, total: H.count || BR_CAP, br: !H.count, players: H.order.map(id => { const p = H.players.get(id); return { id, name: p.name, fighter: p.fighter, hp: p.hp, max: p.max, cpu: !!p.cpu, sid: p.sid || "" }; }) }; }
   function nextQ(){
     const G = H.game; if(!G) return;
     G.r++;
@@ -5424,7 +5426,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     VS.game = { id: m.id, total: m.total, br: !!m.br, r: -1, players: new Map(), order: [], myCorrect: 0, counted: new Set(),
                 sp: { m: SPC.meter.initial, r: -1, sealed: false, sk: null, sel: null, seq: 0, used: 0 },
                 ghost: { used: false, guess: null, jamWait: null, guessWait: null }, jamOn: !!(VS.lobby && VS.lobby.jam), jamSet: new Set(), jamSeen: new Set() };
-    for(const p of m.players){ const c = sanitize(p.fighter); VS.game.players.set(p.id, { id: p.id, name: String(p.name).slice(0, 10), fighter: c, hp: p.hp, max: p.max, alive: p.hp > 0, cpu: !!p.cpu }); VS.game.order.push(p.id); }
+    for(const p of m.players){ const c = sanitize(p.fighter); VS.game.players.set(p.id, { id: p.id, name: String(p.name).slice(0, 10), fighter: c, hp: p.hp, max: p.max, alive: p.hp > 0, cpu: !!p.cpu, sid: cleanSid(p.sid) }); VS.game.order.push(p.id); }
     show("game"); renderRoster(); renderMe();
     $("g-card").textContent = ""; $("g-card").append(el("div", "count3", "BATTLE"), el("div", "muted", VS.game.order.length + "人で早押しバトル！"));
     $("g-choices").textContent = ""; $("g-res").hidden = true; $("g-stat").textContent = ""; $("g-round").textContent = ""; $("g-genre").textContent = "";
@@ -6080,6 +6082,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     $("b-again").hidden = role !== "host";
     $("e-status").textContent = role === "host" ? "" : "ホストが「もう1回」を押すと、ロビーにもどります。";
     show("end");
+    if(window.KZ_HOOK && KZ_HOOK.end) try{ KZ_HOOK.end({ m, mine, mode, rank, title: eqTitle(), titles: Object.keys(P().titles) }); }catch(e){}
   }
 
   // =====================================================================
@@ -7452,7 +7455,7 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
   // ワールド表示（world.js）が見た目だけに使う読み取り用の窓口
   window.KZ_API = { draw: drawCreature, name: nameOf, partner: myFighter, fid: () => S.fid, insts: () => (S.col ? S.col.inst.slice() : []), fighter: i => kFighter(i), detail: c => openDetail(c), game: () => (VS && VS.game) || null,
     uid: () => AC.cur || "", title: () => eqTitle(), div: () => { const p = P(); return divOf(p.rk.rp).name; }, divColor: () => { const p = P(); return DIV_COLOR[divOf(p.rk.rp).name] || "#999"; },
-    profile: () => openProfile(), coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null };
+    profile: () => openProfile(), titleNames: ids => ids.map(id => TITLE_BY[id] ? TITLE_BY[id].name : "").filter(Boolean), titleIds: () => Object.keys(P().titles), myName: () => { const a = curAcct(); return a ? a.name : (S.name || ""); }, brokers: () => brokers(), joinCode: code => { $("b-friend").click(); setTimeout(() => { const c = $("code"); if(c){ c.value = code; $("b-join").click(); } }, 250); }, coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null };
   // 全員リセットのお知らせ（前の記録があった人にだけ、1回）
   (function resetNotice(){
     let f = null; try{ f = localStorage.getItem("kotsunz-reset-notice"); }catch(e){}
@@ -7478,6 +7481,6 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W3";document.body.appendChild(ws);}</script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W5";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W5";document.body.appendChild(ss);}</script>
 </body>
 </html>

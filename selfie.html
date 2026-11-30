@@ -94,6 +94,7 @@ button:disabled{opacity:.4}
 .bar-edit .round .i{font-size:19px}
 .fplist{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:8px 0}
 .fplist button{height:48px;border-radius:14px;background:#f2ecff;color:var(--ink);font-weight:900;font-size:15px}
+.fplist .fsns{background:linear-gradient(180deg,#ff8cc2,#ff4f97);color:#fff}
 .fplist .none{font-size:13px;color:#666;text-align:center;padding:12px}
 .save{height:52px;border-radius:18px;background:linear-gradient(180deg,#ff8cc2,#ff4f97);color:#fff;font-size:16px;font-weight:950;box-shadow:0 5px 0 #c23a79;letter-spacing:.5px}
 .save:active{transform:translateY(3px);box-shadow:0 2px 0 #c23a79}
@@ -258,7 +259,7 @@ html.land .saved-btns{grid-template-columns:1fr}
 </div>
 <div class="saved hidden" id="fpick" role="dialog" aria-modal="true" aria-label="送るフレンドをえらぶ">
   <div class="saved-box fpick-box">
-    <p class="saved-tip"><b>フレンドに送る</b><br><small>試作：写真はこのスマホの中のチャットに入ります（まだ相手には届きません）</small></p>
+    <p class="saved-tip"><b>写真を送る</b><br><small>コツンSNSに投稿するか、フレンドにDMで送れます（暗号化して送ります）</small></p>
     <div class="fplist" id="fplist"></div>
     <div class="saved-btns"><button id="fpClose">とじる</button></div>
   </div>
@@ -699,39 +700,35 @@ $("file").addEventListener("change", e => { fromFiles(e.target.files || []); e.t
 const setShots = n => { S.shots = n; $("m2").setAttribute("aria-pressed", String(n === 2)); $("m1").setAttribute("aria-pressed", String(n === 1)); toast(n === 2 ? "内カメ→外カメの順に2枚とるよ" : "1枚だけとるよ"); };
 $("m2").addEventListener("click", () => setShots(2)); $("m1").addEventListener("click", () => setShots(1));
 window.addEventListener("pagehide", stopCam);
-// ----- フレンドに送る（試作：このスマホの中のコツンズチャットに入れる。外には送らない） -----
-const TO = (new URLSearchParams(location.search).get("to") || "").slice(0, 10);
-if(TO){ $("sendBtn").innerHTML = '<span class="i">💬</span>' + (TO.length > 4 ? TO.slice(0, 4) + "…" : TO) + "へ"; }
+// ----- 送る：コツンSNSに投稿 / コツンコンタクトでフレンドに送る -----
+// 写真はこのページで小さくして、コツンズのアプリにもどったときに暗号化して送る
+const TO = (new URLSearchParams(location.search).get("to") || "").replace(/[^a-z0-9]/g, "").slice(0, 16);
 function kzUid(){ try{ const a = JSON.parse(localStorage.getItem("kotsunz-accts-v1") || "{}"); return a && a.cur ? String(a.cur) : ""; }catch(e){ return ""; } }
-function kzFriends(uid){
-  const out = new Set();
-  try{ const d = JSON.parse(localStorage.getItem("kotsunz-hb-u-" + uid) || "{}"); if(d && d.rec && d.rec.friend) Object.keys(d.rec.friend).forEach(k => out.add(k)); }catch(e){}
-  try{ const c = JSON.parse(localStorage.getItem("kz-chat:" + uid) || "{}"); if(c && c.t) Object.keys(c.t).forEach(k => out.add(k)); }catch(e){}
-  return [...out].slice(0, 50);
-}
+function kzFriends(uid){ try{ const d = JSON.parse(localStorage.getItem("kz-soc:" + uid) || "{}"); return Object.entries((d && d.friends) || {}).map(([id, f]) => ({ id, name: String(f.name || "フレンド").slice(0, 10) })); }catch(e){ return []; } }
+if(TO){ const f = kzFriends(kzUid()).find(x => x.id === TO); $("sendBtn").innerHTML = '<span class="i">💬</span>' + (f ? (f.name.length > 4 ? f.name.slice(0, 4) + "…" : f.name) + "へ" : "送る"); }
 function smallJpeg(){
-  const W = cv.width, H = cv.height, k = Math.min(1, 720 / Math.max(W, H));
+  const W = cv.width, H = cv.height, k = Math.min(1, 640 / Math.max(W, H));
   const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
   const big = document.createElement("canvas"); big.width = W; big.height = H; drawAll(big.getContext("2d"), true);
-  c.getContext("2d").drawImage(big, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .8);
+  c.getContext("2d").drawImage(big, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .72);
 }
-function sendTo(name){
+function sendTo(target){
   const uid = kzUid(); if(!uid){ toast("先にコツンズでログインしてね"); return; }
-  const key = "kz-chat:" + uid; let c; try{ c = JSON.parse(localStorage.getItem(key) || "{}"); }catch(e){ c = {}; } if(!c || !c.t) c = { t: {} };
-  (c.t[name] = c.t[name] || []).push({ me: true, img: smallJpeg(), at: Date.now() });
-  // 写真は全部で12枚まで（古いものから文字だけにする）
-  const imgs = []; for(const [n, ms] of Object.entries(c.t)) ms.forEach(m => { if(m.img) imgs.push(m); });
-  imgs.sort((a, b) => a.at - b.at); while(imgs.length > 12){ const m = imgs.shift(); delete m.img; m.x = "（古い写真は消えました）"; }
-  for(let i = 0; i < 6; i++){ try{ localStorage.setItem(key, JSON.stringify(c)); break; }catch(e){ const m = imgs.shift(); if(!m) { toast("いっぱいで送れませんでした"); return; } delete m.img; m.x = "（古い写真は消えました）"; } }
-  $("fpick").classList.add("hidden");
-  toast(name + "のチャットに入れました");
-  setTimeout(() => { if(confirm(name + "とのチャットを開きますか？")){ stopCam(); location.href = "./index.html?notitle=1&ui=world#chat=" + encodeURIComponent(name); } }, 400);
+  const key = "kz-soc-out:" + uid; let list; try{ list = JSON.parse(localStorage.getItem(key) || "[]"); }catch(e){ list = []; } if(!Array.isArray(list)) list = [];
+  list.push({ to: target, img: smallJpeg(), at: Date.now() }); list = list.slice(-4);
+  try{ localStorage.setItem(key, JSON.stringify(list)); }catch(e){ toast("いっぱいで送れませんでした"); return; }
+  $("fpick").classList.add("hidden"); stopCam();
+  toast(target === "feed" ? "コツンSNSに投稿します" : "送ります");
+  const br = new URLSearchParams(location.search).get("broker");
+  setTimeout(() => { location.href = "./index.html?notitle=1&ui=world" + (br ? "&broker=" + encodeURIComponent(br) : "") + (target === "feed" ? "#soc" : "#thread=" + target); }, 300);
 }
 $("sendBtn").addEventListener("click", () => {
   if(TO){ sendTo(TO); return; }
-  const list = $("fplist"); list.textContent = ""; const fs = kzFriends(kzUid());
-  if(!fs.length){ const d = document.createElement("div"); d.className = "none"; d.textContent = "まだフレンドがいません。友達と対戦すると、ここに出ます。"; list.append(d); }
-  for(const n of fs){ const b = document.createElement("button"); b.textContent = n; b.addEventListener("click", () => sendTo(n)); list.append(b); }
+  const list = $("fplist"); list.textContent = "";
+  const sns = document.createElement("button"); sns.className = "fsns"; sns.textContent = "📣 コツンSNSに投稿（フレンドに公開）"; sns.addEventListener("click", () => sendTo("feed")); list.append(sns);
+  const fs = kzFriends(kzUid());
+  if(!fs.length){ const d = document.createElement("div"); d.className = "none"; d.textContent = "フレンドにDMで送るには、コツンコンタクトでフレンドになってね。"; list.append(d); }
+  for(const f of fs){ const b = document.createElement("button"); b.textContent = "💬 " + f.name; b.addEventListener("click", () => sendTo(f.id)); list.append(b); }
   $("fpick").classList.remove("hidden");
 });
 $("fpClose").addEventListener("click", () => $("fpick").classList.add("hidden"));
