@@ -1387,7 +1387,7 @@
     .t-canvas{width:min(100vw,calc(100dvh * .5628));box-shadow:0 0 60px rgba(0,0,0,.55)}
   }
 </style>
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W9">');}}catch(e){}</script>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W10">');}}catch(e){}</script>
 </head>
 <body>
 <!-- スタート画面 -->
@@ -7704,6 +7704,6 @@ ${cheeks}${eye(eyeL, -1)}${eye(eyeR, 1)}${mouth()}${sig.front || ""}${over}</svg
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");ws.src="world.js?v=W9";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W9";document.body.appendChild(ss);}</script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W10";document.body.appendChild(ms);ws.src="world.js?v=W10";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W10";document.body.appendChild(ss);}</script>
 </body>
 </html>

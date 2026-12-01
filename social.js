@@ -1,7 +1,7 @@
 /* コツン ソーシャル（ワールド表示のとき）
-   ・コツンコール：みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ
-   ・コツンコンタクト：フレンドとのDM（文字・写真・結果）と、電話
-   ・コツンSNS：フレンドの写真・バトル結果・学び。「みんな」には結果と称号だけ（本人が公開をえらんだときだけ）
+   ・コツンズコール：みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ
+   ・コツンズコンタクト：フレンドとのDM（文字・写真・結果）と、電話
+   ・コツンズポスト：フレンドの写真・バトル結果・学び。「みんな」には結果と称号だけ（本人が公開をえらんだときだけ）
    しくみ
    ・フレンドになるとき、たがいの公開かぎを交換し、メッセージ・写真・フレンド向けの投稿は暗号化してから送る（AES-GCM）
    ・送り先は対戦と同じ公開のMQTTサーバー。中身は暗号化されているので、ほかの人には読めない
@@ -200,10 +200,10 @@
       cacheFeed[f] = { name: nm(inner.name), at: Number(inner.at) || 0, ch: okCh(inner.ch), party: inner.party && inner.party.id ? { id: clean(inner.party.id), host: clean(inner.party.host) || f, at: Number(inner.party.at) || 0, n: Math.min(MAXP, Number(inner.party.n) || 1) } : null,
         posts: (Array.isArray(inner.posts) ? inner.posts : []).slice(0, 20).map(p => cleanPost(p, f)).filter(Boolean) };
       if(ST.friends[f]) ST.friends[f].name = cacheFeed[f].name;
-      // フレンドがコツンコールに入ったらお知らせ
+      // フレンドがコツンズコールに入ったらお知らせ
       const np = cacheFeed[f].party;
       if(np && (!prevP || prevP.id !== np.id) && now() - np.at < 3 * 60e3 && !(party && party.id === np.id) && booted + 8000 < now())
-        banner("📞 " + fname(f) + "がコツンコールにいます（" + np.n + "人）", "入る", () => joinCall(f, np.id, np.host));
+        banner("📞 " + fname(f) + "がコツンズコールにいます（" + np.n + "人）", "入る", () => joinCall(f, np.id, np.host));
       refresh(); return;
     }
     if(rest[0] === "on"){
@@ -285,7 +285,7 @@
   function post(data){
     const p = Object.assign({ id: rid(10), at: now() }, data);
     ST.feed.push(p); if(ST.feed.length > 40) ST.feed.splice(0, ST.feed.length - 40); save(); publishFeed(); refresh();
-    toast(p.pub ? "コツンSNSに投稿しました（結果はみんなにも公開）" : "コツンSNSに投稿しました（フレンドに公開）");
+    toast(p.pub ? "コツンズポストに投稿しました（結果はみんなにも公開）" : "コツンズポストに投稿しました（フレンドに公開）");
   }
   // カメラなど、ほかの画面から来た送りもの
   function flushOutbox(){
@@ -331,9 +331,9 @@
     const P = panel("フレンド", "wsoc"); view = { kind: "hub", P }; P.back.hidden = true;
     if(!ST.me){ P.body.append(el("div", "wempty", "じゅんび中です。少しまってね。")); return; }
     const opts = [
-      ["call", "コツンコール", "みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ", () => openCall()],
-      ["contact", "コツンコンタクト", "フレンドとDM・写真・電話", () => openContact()],
-      ["sns", "コツンSNS", "フレンドやみんなのバトル結果・写真・学び", () => openSNS("friends")]
+      ["call", "コツンズコール", "みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ", () => openCall()],
+      ["contact", "コツンズコンタクト", "フレンドとDM・写真・電話", () => openContact()],
+      ["sns", "コツンズポスト", "フレンドやみんなのバトル結果・写真・学び", () => openSNS("friends")]
     ];
     const live = liveParties();
     for(const [k, t, d, go] of opts){
@@ -348,9 +348,9 @@
     P.body.append(note("フレンドは、たがいにフレンドコードを入れるか、バトルの結果画面の「フレンド申請」でなれます。メッセージと写真は暗号化して送り、フレンドにしか読めません。"));
   }
 
-  // ---------- コツンコンタクト（インスタのDMのような一覧） ----------
+  // ---------- コツンズコンタクト（インスタのDMのような一覧） ----------
   function openContact(){
-    const P = panel("コツンコンタクト", "wsoc"); view = { kind: "contact", P };
+    const P = panel("コツンズコンタクト", "wsoc"); view = { kind: "contact", P };
     const top = el("div", "wcodebox");
     const my = el("div", "wmycode"); my.append(el("small", null, "あなたのフレンドコード"), el("b", null, ST.me.id.replace(/(.{4})/, "$1-")));
     const cp = el("button", "btn ghost small", "コピー"); cp.type = "button"; cp.addEventListener("click", async () => { try{ await navigator.clipboard.writeText(ST.me.id); toast("コピーしました"); }catch(e){} });
@@ -444,12 +444,12 @@
     if(scrollBottom) requestAnimationFrame(() => { P.log.scrollTop = P.log.scrollHeight; });
   }
 
-  // ---------- コツンSNS ----------
+  // ---------- コツンズポスト ----------
   let pubOn = false;
   function openSNS(tab, keep){
     tab = tab || "friends";
     if(tab === "all" && !pubOn){ pubOn = true; sub(TP + "pub/+"); }
-    const P = keep && view && view.kind === "sns" ? view.P : panel("コツンSNS", "wsoc");
+    const P = keep && view && view.kind === "sns" ? view.P : panel("コツンズポスト", "wsoc");
     view = { kind: "sns", tab, P }; P.body.textContent = "";
     const tabs = el("div", "seg small wtabs");
     for(const [k, l] of [["friends", "フレンド"], ["all", "みんな"]]){ const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", k === tab ? "true" : "false"); b.addEventListener("click", () => openSNS(k, true)); tabs.append(b); }
@@ -493,7 +493,7 @@
     P.body.append(list, note(tab === "friends" ? "フレンド向けの投稿は暗号化され、フレンドにしか見えません。" : "「みんな」には、本人が公開をえらんだバトル結果と称号だけが出ます（写真や文は出ません）。"));
   }
 
-  // ---------------------------------------------------------------- コツンコール（通話）
+  // ---------------------------------------------------------------- コツンズコール（通話）
   // ・部屋は10人まで。フレンドが1人でもいる部屋には入れる（知らない人がいてもOK。まったく知らない人だけの部屋には入れない）
   // ・連絡は暗号化して送る。フレンドでない人どうしは、部屋の中のフレンドが中継する
   // ・音声と映像はスマホどうしで直接（WebRTC）。ビデオはいつでもオン・オフできる（オフのときは相棒キャラが出る）
@@ -681,7 +681,7 @@
     for(const id of party.members) if(id !== ST.me.id) route(id, { t: "av", v: party.video });
     renderCall();
   }
-  function openCall(){ const P = panel("コツンコール", "wsoc"); view = { kind: "call", P }; dockShow(); renderCall(); }
+  function openCall(){ const P = panel("コツンズコール", "wsoc"); view = { kind: "call", P }; dockShow(); renderCall(); }
   // フレンドがいる部屋（フレンドのだれかが入っている部屋）
   function liveParties(){
     const out = new Map();
@@ -712,7 +712,7 @@
       }
       P.body.append(el("div", "wsech", "フレンド"));
       const fids = Object.keys(ST.friends).sort((a, b) => (isOn(b) - isOn(a)) || fname(a).localeCompare(fname(b), "ja"));
-      if(!fids.length) P.body.append(el("div", "wempty", "まだフレンドがいません。コツンコンタクトでフレンドになろう。"));
+      if(!fids.length) P.body.append(el("div", "wempty", "まだフレンドがいません。コツンズコンタクトでフレンドになろう。"));
       for(const fid of fids) P.body.append(friendRow(fid, true));
       P.body.append(note("音声と映像は、スマホどうしで直接つながります（サーバーには流れません）。10人まで入れます。学校や会社のWi-Fiなど、つながらない場所もあります。"));
       return;
@@ -819,7 +819,7 @@
     const end = $("s-end"); if(!end) return;
     let box = end.querySelector(".wshare"); if(box) box.remove();
     box = el("div", "wshare");
-    const s1 = el("button", "btn primary small", "コツンSNSに投稿"); s1.type = "button"; s1.addEventListener("click", () => shareSheet("sns"));
+    const s1 = el("button", "btn primary small", "コツンズポストに投稿"); s1.type = "button"; s1.addEventListener("click", () => shareSheet("sns"));
     const s2 = el("button", "btn ghost small", "フレンドに送る"); s2.type = "button"; s2.addEventListener("click", () => shareSheet("dm"));
     const row = el("div", "wpacts"); row.append(s1, s2); box.append(el("div", "wsech dark", "シェア"), row);
     // 一緒に戦った人にフレンド申請
@@ -841,7 +841,7 @@
     const old = document.querySelector(".wsheet2"); if(old) old.remove();
     const bg = el("div", "wsheet2"); const box = el("div", "wsbox"); bg.append(box); document.body.append(bg);
     bg.addEventListener("click", e => { if(e.target === bg) bg.remove(); });
-    box.append(el("b", null, kind === "sns" ? "コツンSNSに投稿" : "フレンドに送る"));
+    box.append(el("b", null, kind === "sns" ? "コツンズポストに投稿" : "フレンドに送る"));
     lastCard.titles = newTitles();
     let pick = "result"; const cards = el("div", "wspick");
     const opts = [["result", lastCard]];

@@ -311,22 +311,9 @@ html:not(.world) .wdexwalk{display:none}
 .wst{flex:1;min-width:0}.wst b{display:block;font-size:15px}.wst small{font-size:11px;color:#5b4a2a}
 .wsbuy{appearance:none;border:0;font:inherit;font-weight:900;font-size:12px;padding:8px 12px;border-radius:10px;background:#cfc6b3;color:#5b4a2a}
 /* マップ */
-.wmapv{position:relative;height:min(52vh,440px);border-radius:16px;overflow:hidden;background:#cfe3c4;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c}
-.wtiles{position:absolute;inset:0;filter:sepia(.35) saturate(1.5) hue-rotate(-12deg) brightness(1.05) contrast(.95)}
-.wtiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
-.wmapfx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,240,200,0) 40%,rgba(80,50,120,.35)),linear-gradient(180deg,rgba(255,220,240,.18),rgba(160,200,255,.12))}
-.wmapv.notile .wtiles{background:url(../assets/world/art/home-day-blur.webp) center/cover}
-.wpins{position:absolute;inset:0}
-.wme{position:absolute;width:54px;height:54px;transform:translate(-50%,-90%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
-.wme svg,.wme img{width:100%;height:100%}
-.wme span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#3a2408;background:var(--w-goldg);padding:0 6px;border-radius:999px;white-space:nowrap}
-.wspot{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
-.wspot i{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#ff8fb8,#9b5cff);box-shadow:0 0 0 2px #fff,0 3px 6px rgba(0,0,0,.35)}
-.wspot span{margin-top:4px;font-size:10px;font-weight:900;color:#fff;background:rgba(14,22,56,.8);padding:0 6px;border-radius:999px;white-space:nowrap}
+.wmapv{position:relative;height:min(58vh,480px);border-radius:16px;overflow:hidden;background:#dbe7bd;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c}
 .wmapask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(14,22,56,.55),rgba(14,22,56,.85)),url(../assets/world/art/home-day-blur.webp) center/cover}
 .wmapask b{font-size:17px;color:var(--w-goldl)}.wmapask p{font-size:12px;line-height:1.6;margin:0 0 6px}
-.wattr{position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(255,255,255,.8);color:#333;padding:0 4px;border-radius:4px}
-.wattr a{color:#225}
 .wmapcards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .wmc{position:relative;padding:10px 8px;border-radius:12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.5);display:flex;flex-direction:column;gap:3px;min-height:86px}
 .wmc b{font-size:12.5px;color:var(--w-goldl)}.wmc small{font-size:10.5px;line-height:1.4;color:#dfe6ff}
@@ -534,7 +521,7 @@ html.world .rs .pic::after{left:4%;right:4%;bottom:-4px;height:26%;background:ra
 html.world .rs.leader:not(.me) .pic::before{content:"";position:absolute;left:0;right:0;bottom:-6px;height:28%;z-index:-2;border-radius:50%;border:2px solid rgba(255,190,70,.85);box-shadow:0 0 10px rgba(255,170,40,.6)}
 html.world .rs.out .n{opacity:.7}
 html.world .rs.ans .n{box-shadow:0 0 0 1.5px #ffe48a,0 0 8px rgba(255,220,120,.7)}
-/* コツンコール・オンライン */
+/* コツンズコール・オンライン */
 .wchar{display:inline-grid;place-items:center;width:40px;height:40px;flex:none}
 .wchar img,.wchar svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .wchar.big{width:58%;height:auto;aspect-ratio:1;margin-bottom:14px}
@@ -584,3 +571,33 @@ html.world .gpbar{background:rgba(255,255,255,.15)}html.world .gpbar i{backgroun
 html.world .skev .pkline{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 html.world .qcard .gby{color:#cfd6f5}
 html.world .qcard .revq{background:rgba(47,191,134,.2);color:#7ff0bf}
+
+/* コツンズマップ（OpenStreetMapの形をコツンズの絵で描く） */
+.kzm-host,.kzm-stage{position:absolute;inset:0}
+.kzm-stage{overflow:hidden;touch-action:none;cursor:grab}
+.kzm-stage.drag{cursor:grabbing}
+.kzm-layer{position:absolute;left:0;top:0;will-change:transform}
+.kzm-stage:not(.drag) .kzm-layer{transition:transform .25s ease}
+.kzm-cv{display:block;user-select:none}
+.kzm-fx{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,226,244,.16),rgba(255,255,255,0) 30%,rgba(160,200,255,.12));box-shadow:inset 0 0 40px rgba(40,24,80,.35)}
+.kzm-tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:#3a2408;background:linear-gradient(180deg,#fff8e4,#f2dca8);border:1.5px solid #b98b3a;padding:1px 7px 1px 4px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 4px rgba(60,40,10,.3);pointer-events:none}
+.kzm-tag i{width:12px;height:12px;border-radius:50%;background:#7fbf5a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.kzm-tag.k-st i{background:#6b7fd6}.kzm-tag.k-sc i{background:#e48a5a}
+.kzm-spot{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:kzmFloat 2.6s ease-in-out infinite}
+.kzm-spot i{width:20px;height:28px;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(160deg,#fff 0,#c9b6ff 30%,#8a5cff 65%,#ff8fc8);filter:drop-shadow(0 0 6px rgba(190,150,255,.9))}
+.kzm-spot::before{content:"";position:absolute;bottom:14px;width:26px;height:8px;border-radius:50%;background:radial-gradient(rgba(150,110,255,.5),rgba(150,110,255,0));z-index:-1}
+.kzm-spot b{margin-top:3px;font-size:9.5px;color:#fff;background:linear-gradient(180deg,#6a4fc8,#3c2a86);border:1px solid #c9b6ff;padding:0 6px;border-radius:999px;white-space:nowrap}
+@keyframes kzmFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.kzm-me{position:absolute;width:58px;height:58px;transform:translate(-50%,-88%);pointer-events:none}
+.kzm-me .pic{position:absolute;inset:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.kzm-me .pic svg,.kzm-me .pic img{width:100%;height:100%}
+.kzm-me .ring{position:absolute;left:50%;top:92%;width:46px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffd76a;box-shadow:0 0 10px #ffd76a;animation:kzmPulse 1.8s ease-out infinite}
+@keyframes kzmPulse{0%{opacity:1;scale:.6}100%{opacity:0;scale:1.6}}
+.kzm-me b{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#3a2408;background:var(--w-goldg);padding:0 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 1.5px #3d2a0c}
+.kzm-ui{position:absolute;left:8px;bottom:22px;display:flex;flex-direction:column;gap:6px}
+.kzm-ui button{width:34px;height:34px;border-radius:10px;border:2px solid #3d2a0c;background:var(--w-goldg);color:#3a2408;font-size:17px;font-weight:900;line-height:1;box-shadow:0 2px 4px rgba(0,0,0,.35);cursor:pointer}
+.kzm-attr{position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(255,255,255,.85);color:#333;padding:0 4px;border-radius:4px}
+.kzm-attr a{color:#225}
+.wmapask.loading::after{content:"";width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:var(--w-goldl);animation:kzmSpin .8s linear infinite}
+@keyframes kzmSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.kzm-spot,.kzm-me .ring{animation:none}}

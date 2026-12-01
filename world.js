@@ -284,48 +284,43 @@
   let geoWatch = null;
   function openMap(){
     const P = panel("コツンズマップ", SVG.map);
-    const wrap = el("div", "wmapv"); const tiles = el("div", "wtiles"); const fx = el("div", "wmapfx"); const pins = el("div", "wpins");
-    wrap.append(tiles, fx, pins);
-    const attr = el("div", "wattr"); attr.innerHTML = '地図 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+    const wrap = el("div", "wmapv kzm"); const host = el("div", "kzm-host");
+    wrap.append(host);
     const ask = el("div", "wmapask");
     const go = el("button", "btn primary", "位置情報をつかって地図を出す"); go.type = "button";
-    ask.append(el("b", null, "いる場所が、コツンズの世界になる"), el("p", null, "位置情報はこのスマホの中だけで地図を出すのに使います。ほかの人や外のサーバーには送りません。"), go);
-    wrap.append(ask, attr);
+    const msg = el("p", null, "まわり約500mの道や公園の形を OpenStreetMap からもらって、コツンズの世界の絵にして描きます。そのとき地図サーバーにはだいたいの範囲が伝わりますが、ほかのプレイヤーには送りません。");
+    ask.append(el("b", null, "いる場所が、コツンズの世界になる"), msg, go);
+    wrap.append(ask);
     const cards = el("div", "wmapcards");
     for(const [t, d] of [["場所でコツン", "決まった場所に行くとコツンできる"], ["出会いコツン", "近くにいた人とあとでコツン"], ["近くのプレイヤー", "近くのコツンズプレイヤーと対戦"]]){ const c = el("div", "wmc"); c.append(el("b", null, t), el("small", null, d), el("span", "soon", "準備中")); cards.append(c); }
-    P.body.append(wrap, cards, note("試作です。地図の上のコツンスポットはお試しの飾りで、本物の場所や人ではありません。"));
-    const draw = (lat, lon) => {
-      ask.remove(); tiles.textContent = ""; pins.textContent = "";
-      const z = 16, n = Math.pow(2, z);
-      const xt = (lon + 180) / 360 * n, yt = (1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n;
-      const tx = Math.floor(xt), ty = Math.floor(yt), fxp = (xt - tx) * 256, fyp = (yt - ty) * 256;
-      const W = wrap.clientWidth || 360, Hh = wrap.clientHeight || 420;
-      const ox = W / 2 - fxp, oy = Hh / 2 - fyp;
-      for(let dx = -2; dx <= 2; dx++) for(let dy = -2; dy <= 2; dy++){
-        const im = el("img"); im.alt = ""; im.decoding = "async"; im.referrerPolicy = "strict-origin-when-cross-origin";
-        im.src = "https://tile.openstreetmap.org/" + z + "/" + (tx + dx) + "/" + (ty + dy) + ".png";
-        im.style.left = (ox + dx * 256) + "px"; im.style.top = (oy + dy * 256) + "px";
-        im.onerror = () => { im.remove(); wrap.classList.add("notile"); };
-        tiles.append(im);
+    P.body.append(wrap, cards, note("試作です。地図の形は OpenStreetMap のデータから描いています。コツンスポットはお試しの飾りで、本物の場所や人ではありません。"));
+    let alive = true;
+    const draw = async (lat, lon) => {
+      ask.classList.add("loading"); go.disabled = true; go.textContent = "世界をつくっています…";
+      try{
+        if(!window.KZMAP) throw new Error("nomap");
+        const data = await window.KZMAP.fetchData(lat, lon);
+        if(!alive) return;
+        const A = API(); const f = A && A.partner();
+        window.KZMAP.render(host, { lat, lon, data, partnerHtml: f ? A.draw(f) : "" });
+        ask.remove(); wrap.classList.add("ready");
+      }catch(e){
+        if(!alive) return;
+        ask.classList.remove("loading"); go.disabled = false; go.textContent = "もう一度ためす";
+        msg.textContent = "地図のデータをもらえませんでした。電波のいい場所で、少しあとにもう一度ためしてください。";
+        wrap.classList.add("notile");
       }
-      const A = API(); const me = el("div", "wme"); const f = A && A.partner(); if(f) me.innerHTML = A.draw(f); me.append(el("span", null, "あなた"));
-      me.style.left = (W / 2) + "px"; me.style.top = (Hh / 2) + "px"; pins.append(me);
-      // お試しのコツンスポット（位置から決まる飾り。外には何も送らない）
-      let h = Math.floor(Math.abs(lat * 1000) * 7 + Math.abs(lon * 1000) * 13);
-      const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff; };
-      const names = ["コツンの泉", "はやおしの塔", "ひらめき広場", "クイズの森", "ナゾの門"];
-      for(let i = 0; i < 5; i++){ const sp = el("div", "wspot"); sp.style.left = (W * (.12 + rnd() * .76)) + "px"; sp.style.top = (Hh * (.12 + rnd() * .76)) + "px"; sp.append(el("i"), el("span", null, names[i])); pins.append(sp); }
     };
     const start = () => {
-      if(!navigator.geolocation){ ask.querySelector("p").textContent = "このブラウザでは位置情報が使えません。"; return; }
+      if(!navigator.geolocation){ msg.textContent = "このブラウザでは位置情報が使えません。"; return; }
       go.disabled = true; go.textContent = "さがしています…";
       navigator.geolocation.getCurrentPosition(pos => draw(pos.coords.latitude, pos.coords.longitude), err => {
         go.disabled = false; go.textContent = "もう一度ためす";
-        ask.querySelector("p").textContent = err && err.code === 1 ? "位置情報が許可されませんでした。設定で許可すると地図が出ます。" : "いまの場所がわかりませんでした。";
+        msg.textContent = err && err.code === 1 ? "位置情報が許可されませんでした。設定で許可すると地図が出ます。" : "いまの場所がわかりませんでした。";
       }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
     };
     go.addEventListener("click", start);
-    P.onClose = () => { if(geoWatch != null){ navigator.geolocation.clearWatch(geoWatch); geoWatch = null; } };
+    P.onClose = () => { alive = false; if(geoWatch != null){ navigator.geolocation.clearWatch(geoWatch); geoWatch = null; } };
   }
 
   // ---------- パソコンの左右の広告（サンプル） ----------
