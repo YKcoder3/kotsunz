@@ -424,8 +424,48 @@
       k.style.setProperty("--i", String(j));
       // 名前とHPはいつも絵より手前（後ろの人の名前がかくれないように）。並びは奥から手前
       k.style.setProperty("--z", String(10 + Math.round(depth * 40) + (j === 0 ? 50 : 0)));
+      k.classList.remove("atkr"); delete k.dataset.rank;
+    }
+    // 攻撃のとき：攻撃する人（1位〜3位）が真ん中に出て、ほかの人へ線をのばす
+    if(atkState && performance.now() < atkState.until){
+      const A = atkState.list.filter(a => kids.some(k => k.dataset.id === a.id)); const nA = A.length;
+      const gap = Math.min(g.W * .26, 110);
+      A.forEach((a, i) => {
+        const k = kids.find(x => x.dataset.id === a.id); if(!k) return;
+        k.style.left = (g.cx + (i - (nA - 1) / 2) * gap).toFixed(1) + "px";
+        k.style.top = (g.cy + g.ry * .25 - (a.rank === 1 ? 8 : 0)).toFixed(1) + "px";
+        k.style.setProperty("--z", "190"); k.classList.add("atkr"); k.dataset.rank = String(a.rank);
+      });
+      requestAnimationFrame(() => setTimeout(drawLines, 380));
+    }else clearLines();
+  }
+  let atkState = null;
+  const lineSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); lineSvg.setAttribute("class", "watklines"); lineSvg.setAttribute("aria-hidden", "true");
+  function clearLines(){ lineSvg.textContent = ""; if(lineSvg.parentNode) lineSvg.remove(); }
+  function drawLines(){
+    if(!atkState || performance.now() > atkState.until) return clearLines();
+    if(lineSvg.parentNode !== roster) roster.append(lineSvg);
+    lineSvg.textContent = "";
+    const pos = id => { const k = [...roster.children].find(x => x.dataset && x.dataset.id === id); if(!k) return null; return [parseFloat(k.style.left), parseFloat(k.style.top) - (parseFloat(getComputedStyle(k).getPropertyValue("--sz")) || 60) * .45]; };
+    const COL = ["#ffd24a", "#dfe6ff", "#ff9f5a"];
+    for(const a of atkState.list){
+      const p0 = pos(a.id); if(!p0) continue;
+      for(const t of atkState.targets){
+        const p1 = pos(t); if(!p1) continue;
+        const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        ln.setAttribute("x1", p0[0]); ln.setAttribute("y1", p0[1]); ln.setAttribute("x2", p1[0]); ln.setAttribute("y2", p1[1]);
+        ln.setAttribute("stroke", COL[(a.rank || 1) - 1] || COL[0]); ln.setAttribute("class", "wline r" + a.rank);
+        lineSvg.append(ln);
+      }
     }
   }
+  window.KZ_HOOK = window.KZ_HOOK || {};
+  window.KZ_HOOK.atk = m => {
+    const list = (m.atk || []).slice(0, 3); if(!list.length) return;
+    atkState = { list, targets: Object.keys(m.taken || {}), until: performance.now() + 2600 };
+    layoutRoster();
+    setTimeout(() => { atkState = null; clearLines(); layoutRoster(); }, 2650);
+  };
   let lq = 0; const relayout = () => { if(lq) return; lq = requestAnimationFrame(() => { lq = 0; if(root.dataset.scr === "game") layoutRoster(); }); };
   if(roster) new MutationObserver(() => { setArena(); layoutRoster(); }).observe(roster, { childList: true });
   for(const id of ["g-card", "g-choices", "g-res", "g-ghost"]){ const e = $(id); if(e) new MutationObserver(relayout).observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); }
