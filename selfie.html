@@ -270,10 +270,10 @@ html.land .saved-btns{grid-template-columns:1fr}
 "use strict";
 // 写真はこのページの中（スマホの中）だけで合成する。サーバーには送らない
 const $ = id => document.getElementById(id);
-// [id, 名前, 絵]。上の5体は作者が用意した絵を背景だけ切りぬいたもの（ユニフォームのメーカーのマークは消してある）
+// [id, 名前, 絵]。上の5体は作者が用意した絵を背景だけ切りぬいたもの（ユニフォームのメーカーのマークは消してある）。そのあとはコツンズ学園の50系列（S1）
 const CHARS = [["title-blue","表紙のあお","assets/selfie/title-blue.webp"],["title-yellow","表紙のきいろ","assets/selfie/title-yellow.webp"],
   ["soccer-green","サッカー緑","assets/selfie/soccer-green.webp"],["soccer-blue","サッカー青","assets/selfie/soccer-blue.webp"],["reindeer","トナカイ","assets/selfie/reindeer.webp"],
-  ...[["k001","ぬけもん"],["k002","めだまる"],["k003","ロジポン"],["k006","ムキッツ"],["k007","ウロット"],["k008","クエス"],["k009","ホコリィ"]].map(([id, n]) => [id, n, "assets/characters/" + id + "/stage-1.webp"])];
+  ...[["001_kotsu","コツ"],["002_zuban","ズバン"],["003_pikoru","ピコル"],["004_mogu","モグ"],["005_shiburi","シブリ"],["006_fuwa","フワ"],["007_pippii","ピッピィ"],["008_mappen","マッペン"],["009_nemurii","ネムリィ"],["010_melocomet","メロコメット"],["011_nazeru","ナゼル"],["012_tafuru","タフル"],["013_hirame","ヒラメ"],["014_kogeta","コゲタ"],["015_bibiru","ビビル"],["016_mekapon","メカポン"],["017_soromaru","ソロマル"],["018_popuru","ポプル"],["019_uwapon","ウワポン"],["020_yomito","ヨミト"],["021_enpi","エンピ"],["022_ajiru","アジル"],["023_tokino","トキノ"],["024_morio","モリオ"],["025_michipon","ミチポン"],["026_yorimi","ヨリミ"],["027_baguru","バグル"],["028_temaru","テマル"],["029_marumo","マルモ"],["030_wakeru","ワケル"],["031_trivio","トリビオ"],["032_hayatoru","ハヤトル"],["033_loginyan","ロジニャン"],["034_chorusfol","コーラスフォル"],["035_kitche","キッチェ"],["036_chronon","クロノン"],["037_sekairo","セカイロ"],["038_midorika","ミドリカ"],["039_cinemaru","シネマル"],["040_rhythmy","リズミーひつじ"],["041_laborun","ラボルン"],["042_gearo","ギアロ"],["043_fairno","フェアノ"],["044_arcano","アーカノ"],["045_luminoa","ルミノア"],["046_athlec","アスレク"],["047_mealne","ミールネ"],["048_cultia","カルティア"],["049_econova","エコノヴァ"],["050_sunprince","サンプリンス"]].map(([id, n]) => [id, n, "assets/characters/" + id + "/S1.webp"])];
 const charSrc = id => (CHARS.find(c => c[0] === id) || [])[2];
 const MAX_STICKERS = 6;
 const ASPECTS = { "34": [1080, 1440], "11": [1080, 1080], "916": [1080, 1920], "43": [1440, 1080] };

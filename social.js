@@ -503,7 +503,7 @@
   const dock = el("div", "wcalldock"); dock.hidden = true; document.body.append(dock);
   const audios = el("div", "waudios"); audios.hidden = true; document.body.append(audios);
   const myCh = () => { const A = API(); const f = A && A.partner(); return f && f.cid ? { cid: String(f.cid), st: f.st || 1 } : null; };
-  const okCh = c => c && /^K\d{3,4}$/.test(String(c.cid)) && [1, 2, 3].includes(Number(c.st)) ? { cid: String(c.cid), st: Number(c.st) } : null;
+  const okCh = c => c && /^\d{3}_[a-z]+$/.test(String(c.cid)) && [1, 2, 3].includes(Number(c.st)) ? { cid: String(c.cid), st: Number(c.st) } : null;
   function charArt(ch, name, big){
     const A = API(); const c = okCh(ch); const w = el("span", "wchar" + (big ? " big" : ""));
     if(A && c){ try{ w.innerHTML = A.draw({ kind: "k", id: "w" + c.cid, cid: c.cid, st: c.st, lv: 1 }); }catch(e){} }

@@ -601,3 +601,9 @@ html.world .qcard .revq{background:rgba(47,191,134,.2);color:#7ff0bf}
 .wmapask.loading::after{content:"";width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:var(--w-goldl);animation:kzmSpin .8s linear infinite}
 @keyframes kzmSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.kzm-spot,.kzm-me .ring{animation:none}}
+/* 音楽イントロの問題：円と「もう一度きく」を小さくして、スクロールなしで入るように */
+html.world #g-card .disc{width:44px;height:44px;border-width:5px;margin:4px auto 2px}
+html.world #g-card .disc + .btn{min-height:0;padding:4px 14px;font-size:12px;margin-top:2px}
+/* キャラ v2：能力の小さな表示（アリーナ） */
+html.world .rs .abchip{top:-14px}
+html.world .abnote{background:rgba(255,255,255,.14);color:#ffe9a8}

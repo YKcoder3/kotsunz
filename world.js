@@ -274,7 +274,7 @@
   function openStore(){
     const A = API(); const P = panel("コツcoinストア", SVG.gem);
     const bal = el("div", "wbal"); bal.append(el("span", null, "いまのコツcoin"), el("b", null, String(A ? A.coins() : 0)));
-    const items = [["コツcoin 100", "ちょっとだけ"], ["コツcoin 550", "+50 おまけ"], ["コツcoin 1,200", "+200 おまけ"], ["覚醒石 5こ", "進化に使う"]];
+    const items = [["コツcoin 100", "ちょっとだけ"], ["コツcoin 550", "+50 おまけ"], ["コツcoin 1,200", "+200 おまけ"], ["覚醒石 5こ", "覚醒に使う"]];
     const list = el("div", "wstore");
     for(const [n, d] of items){ const r = el("div", "wsitem"); const t = el("div", "wst"); t.append(el("b", null, n), el("small", null, d)); const b = el("button", "wsbuy", "準備中"); b.type = "button"; b.disabled = true; r.append(el("span", "wsico"), t, b); list.append(r); }
     P.body.append(bal, list, note("ストアはまだ準備中です。開発版では本当のお金での購入はできません（ボタンは押せません）。コツcoinは今までどおり、対戦の順位でもらえます。"));

@@ -1,0 +1,3300 @@
+{
+  "schemaVersion": "2.0",
+  "source": "KOTSUNZ_character_battle_master.json v1.0 / KOTSUNZ_Claude_implementation_master.md / 2026-12-03 ユーザー追加指示 / 添付画像ZIP 2本",
+  "notes": [
+    "性格・科目・能力割当・進化別能力値は旧実装マスターから保持。口癖は除外。",
+    "対象選択のみ最大3秒・1タップ。回答封印自体の効果時間は旧値のまま。",
+    "経済・収集の具体化設定（排出率、初回無料ガチャ・初回重複回避、覚醒素材の非混合、初期化範囲）は今回の実装案。",
+    "割合は小数。既存のHP・レアリティ倍率・進化倍率・順位別ダメージ・コイン獲得条件を維持する。"
+  ],
+  "rarities": [
+    {
+      "id": "NORMAL",
+      "label": "ノーマル",
+      "role": "生徒",
+      "characterCount": 30,
+      "formCount": 90,
+      "drawWeight": 9200,
+      "drawRate": 0.92
+    },
+    {
+      "id": "RARE",
+      "label": "レア",
+      "role": "先生",
+      "characterCount": 13,
+      "formCount": 39,
+      "drawWeight": 700,
+      "drawRate": 0.07
+    },
+    {
+      "id": "SUPER_RARE",
+      "label": "スーパーレア",
+      "role": "専門家",
+      "characterCount": 6,
+      "formCount": 18,
+      "drawWeight": 90,
+      "drawRate": 0.009
+    },
+    {
+      "id": "LEGEND",
+      "label": "レジェンド",
+      "role": "校長",
+      "characterCount": 1,
+      "formCount": 3,
+      "drawWeight": 10,
+      "drawRate": 0.001
+    }
+  ],
+  "stages": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "characters": [
+    {
+      "number": 1,
+      "id": "001_kotsu",
+      "name": "コツ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "雑学・一般教養",
+      "subjectMeaning": "好きな科目",
+      "personality": "好奇心旺盛で明るい主人公。知らないことを恥ずかしがらず、誰とでも仲良くなれる。少し天然で話が脱線しがち。",
+      "abilityId": "reduce_choices",
+      "assetPaths": {
+        "S1": "characters/001_kotsu/S1.png",
+        "S2": "characters/001_kotsu/S2.png",
+        "S3": "characters/001_kotsu/S3.png"
+      }
+    },
+    {
+      "number": 2,
+      "id": "002_zuban",
+      "name": "ズバン",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "スポーツ",
+      "subjectMeaning": "好きな科目",
+      "personality": "自信満々の負けず嫌い。勢いで答える熱血タイプ。実は努力家で、仲間が落ち込むと真っ先に励ます。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/002_zuban/S1.png",
+        "S2": "characters/002_zuban/S2.png",
+        "S3": "characters/002_zuban/S3.png"
+      }
+    },
+    {
+      "number": 3,
+      "id": "003_pikoru",
+      "name": "ピコル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "勉強・学問",
+      "subjectMeaning": "好きな科目",
+      "personality": "真面目すぎる秀才。論理的で几帳面。誤情報を放っておけないが、簡単な質問にも難しく答えてしまう。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/003_pikoru/S1.png",
+        "S2": "characters/003_pikoru/S2.png",
+        "S3": "characters/003_pikoru/S3.png"
+      }
+    },
+    {
+      "number": 4,
+      "id": "004_mogu",
+      "name": "モグ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "食べ物",
+      "subjectMeaning": "好きな科目",
+      "personality": "食いしん坊な平和主義者。優しくおおらか。食べ物に例えると理解が早いが、空腹になると集中できない。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/004_mogu/S1.png",
+        "S2": "characters/004_mogu/S2.png",
+        "S3": "characters/004_mogu/S3.png"
+      }
+    },
+    {
+      "number": 5,
+      "id": "005_shiburi",
+      "name": "シブリ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "歴史",
+      "subjectMeaning": "好きな科目",
+      "personality": "冷静な皮肉屋。物事の裏側を考える観察者。素直に褒められないが、実は誰よりも仲間思い。",
+      "abilityId": "peek_answer",
+      "assetPaths": {
+        "S1": "characters/005_shiburi/S1.png",
+        "S2": "characters/005_shiburi/S2.png",
+        "S3": "characters/005_shiburi/S3.png"
+      }
+    },
+    {
+      "number": 6,
+      "id": "006_fuwa",
+      "name": "フワ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "動物・自然",
+      "subjectMeaning": "好きな科目",
+      "personality": "優しく自由な天然キャラ。予測不能な発想。ぼんやりしているようで、突然本質的な質問をする。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/006_fuwa/S1.png",
+        "S2": "characters/006_fuwa/S2.png",
+        "S3": "characters/006_fuwa/S3.png"
+      }
+    },
+    {
+      "number": 7,
+      "id": "007_pippii",
+      "name": "ピッピィ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "エンタメ・芸術",
+      "subjectMeaning": "好きな科目",
+      "personality": "流行に敏感なせっかちタイプ。行動力抜群だが、問題を最後まで聞かずに答える。",
+      "abilityId": "second_chance",
+      "assetPaths": {
+        "S1": "characters/007_pippii/S1.png",
+        "S2": "characters/007_pippii/S2.png",
+        "S3": "characters/007_pippii/S3.png"
+      }
+    },
+    {
+      "number": 8,
+      "id": "008_mappen",
+      "name": "マッペン",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "地理・世界",
+      "subjectMeaning": "好きな科目",
+      "personality": "冒険好きで行動的。何でも世界規模で考える。旅行の計画を始めると止まらない。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/008_mappen/S1.png",
+        "S2": "characters/008_mappen/S2.png",
+        "S3": "characters/008_mappen/S3.png"
+      }
+    },
+    {
+      "number": 9,
+      "id": "009_nemurii",
+      "name": "ネムリィ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "歴史",
+      "subjectMeaning": "好きな科目",
+      "personality": "いつも眠そうなマイペースタイプ。普段はぼんやりしているが、突然驚くほど鋭い発言をする。",
+      "abilityId": "endurance",
+      "assetPaths": {
+        "S1": "characters/009_nemurii/S1.png",
+        "S2": "characters/009_nemurii/S2.png",
+        "S3": "characters/009_nemurii/S3.png"
+      }
+    },
+    {
+      "number": 10,
+      "id": "010_melocomet",
+      "name": "メロコメット",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "エンタメ・芸術",
+      "subjectMeaning": "好きな科目",
+      "personality": "感情豊かなムードメーカー。何でも歌やリズムにする。褒められるとすぐに調子に乗る。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/010_melocomet/S1.png",
+        "S2": "characters/010_melocomet/S2.png",
+        "S3": "characters/010_melocomet/S3.png"
+      }
+    },
+    {
+      "number": 11,
+      "id": "011_nazeru",
+      "name": "ナゼル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "雑学・一般教養",
+      "subjectMeaning": "好きな科目",
+      "personality": "疑問が尽きない探究者。一つの答えから五つの質問を生み出し、先生を困らせる。",
+      "abilityId": "reduce_choices",
+      "assetPaths": {
+        "S1": "characters/011_nazeru/S1.png",
+        "S2": "characters/011_nazeru/S2.png",
+        "S3": "characters/011_nazeru/S3.png"
+      }
+    },
+    {
+      "number": 12,
+      "id": "012_tafuru",
+      "name": "タフル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "スポーツ",
+      "subjectMeaning": "好きな科目",
+      "personality": "不器用だが努力家。才能より積み重ねを信じ、苦しい状況でも最後まで諦めない。",
+      "abilityId": "last_stand",
+      "assetPaths": {
+        "S1": "characters/012_tafuru/S1.png",
+        "S2": "characters/012_tafuru/S2.png",
+        "S3": "characters/012_tafuru/S3.png"
+      }
+    },
+    {
+      "number": 13,
+      "id": "013_hirame",
+      "name": "ヒラメ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "勉強・学問",
+      "subjectMeaning": "好きな科目",
+      "personality": "発想豊かなアイデアマン。正攻法より裏技や別解を探したがる。逆に遠回りすることも。",
+      "abilityId": "reduce_choices",
+      "assetPaths": {
+        "S1": "characters/013_hirame/S1.png",
+        "S2": "characters/013_hirame/S2.png",
+        "S3": "characters/013_hirame/S3.png"
+      }
+    },
+    {
+      "number": 14,
+      "id": "014_kogeta",
+      "name": "コゲタ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "食べ物",
+      "subjectMeaning": "好きな科目",
+      "personality": "実験好きな料理人タイプ。珍しい食材を組み合わせる。失敗しても新発見だと喜ぶ。",
+      "abilityId": "second_chance",
+      "assetPaths": {
+        "S1": "characters/014_kogeta/S1.png",
+        "S2": "characters/014_kogeta/S2.png",
+        "S3": "characters/014_kogeta/S3.png"
+      }
+    },
+    {
+      "number": 15,
+      "id": "015_bibiru",
+      "name": "ビビル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "動物・自然",
+      "subjectMeaning": "好きな科目",
+      "personality": "心配性で怖がりなのに生き物が大好き。危険に気づくのが早く、慎重に行動する。",
+      "abilityId": "defense",
+      "assetPaths": {
+        "S1": "characters/015_bibiru/S1.png",
+        "S2": "characters/015_bibiru/S2.png",
+        "S3": "characters/015_bibiru/S3.png"
+      }
+    },
+    {
+      "number": 16,
+      "id": "016_mekapon",
+      "name": "メカポン",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "科学・テクノロジー",
+      "subjectMeaning": "好きな科目",
+      "personality": "発明好きの効率主義者。何でも自動化しようとして、逆に面倒なことを起こす。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/016_mekapon/S1.png",
+        "S2": "characters/016_mekapon/S2.png",
+        "S3": "characters/016_mekapon/S3.png"
+      }
+    },
+    {
+      "number": 17,
+      "id": "017_soromaru",
+      "name": "ソロマル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "社会・経済",
+      "subjectMeaning": "好きな科目",
+      "personality": "お金や商売に興味津々の現実派。節約家だが仲間には意外と気前がいい。",
+      "abilityId": "defense",
+      "assetPaths": {
+        "S1": "characters/017_soromaru/S1.png",
+        "S2": "characters/017_soromaru/S2.png",
+        "S3": "characters/017_soromaru/S3.png"
+      }
+    },
+    {
+      "number": 18,
+      "id": "018_popuru",
+      "name": "ポプル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "エンタメ・芸術",
+      "subjectMeaning": "好きな科目",
+      "personality": "推し活に全力なオタク気質。普段は控えめだが、好きな作品の話になると別人のように早口になる。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/018_popuru/S1.png",
+        "S2": "characters/018_popuru/S2.png",
+        "S3": "characters/018_popuru/S3.png"
+      }
+    },
+    {
+      "number": 19,
+      "id": "019_uwapon",
+      "name": "ウワポン",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "雑学・一般教養",
+      "subjectMeaning": "好きな科目",
+      "personality": "おしゃべりな情報通。聞いた話をすぐ共有する。真偽には疎いが、誤りを知ると素直に訂正する。",
+      "abilityId": "peek_answer",
+      "assetPaths": {
+        "S1": "characters/019_uwapon/S1.png",
+        "S2": "characters/019_uwapon/S2.png",
+        "S3": "characters/019_uwapon/S3.png"
+      }
+    },
+    {
+      "number": 20,
+      "id": "020_yomito",
+      "name": "ヨミト",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "スポーツ",
+      "subjectMeaning": "好きな科目",
+      "personality": "分析と予想が大好きな戦略家。勝負の流れを読むが、考えすぎて好機を逃す。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/020_yomito/S1.png",
+        "S2": "characters/020_yomito/S2.png",
+        "S3": "characters/020_yomito/S3.png"
+      }
+    },
+    {
+      "number": 21,
+      "id": "021_enpi",
+      "name": "エンピ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "勉強・学問",
+      "subjectMeaning": "好きな科目",
+      "personality": "説明より実践を重視する行動派。失敗を経験に変えるが、説明書を最後まで読まない。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/021_enpi/S1.png",
+        "S2": "characters/021_enpi/S2.png",
+        "S3": "characters/021_enpi/S3.png"
+      }
+    },
+    {
+      "number": 22,
+      "id": "022_ajiru",
+      "name": "アジル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "食べ物",
+      "subjectMeaning": "好きな科目",
+      "personality": "こだわりの強いグルメ評論家。給食にも本格的な感想を述べる。上品ぶっているが、実は駄菓子が大好き。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/022_ajiru/S1.png",
+        "S2": "characters/022_ajiru/S2.png",
+        "S3": "characters/022_ajiru/S3.png"
+      }
+    },
+    {
+      "number": 23,
+      "id": "023_tokino",
+      "name": "トキノ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "歴史",
+      "subjectMeaning": "好きな科目",
+      "personality": "感情移入が激しい演劇好き。何でもドラマチックに考え、歴史上の出来事を再現したがる。",
+      "abilityId": "last_stand",
+      "assetPaths": {
+        "S1": "characters/023_tokino/S1.png",
+        "S2": "characters/023_tokino/S2.png",
+        "S3": "characters/023_tokino/S3.png"
+      }
+    },
+    {
+      "number": 24,
+      "id": "024_morio",
+      "name": "モリオ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "動物・自然",
+      "subjectMeaning": "好きな科目",
+      "personality": "穏やかな観察者。小さな変化によく気づく。普段は無口だが、植物や虫の話になると止まらない。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/024_morio/S1.png",
+        "S2": "characters/024_morio/S2.png",
+        "S3": "characters/024_morio/S3.png"
+      }
+    },
+    {
+      "number": 25,
+      "id": "025_michipon",
+      "name": "ミチポン",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "地理・世界",
+      "subjectMeaning": "好きな科目",
+      "personality": "旅行好きなのに極度の方向音痴。迷子になっても新しい発見だと喜ぶ楽天家。",
+      "abilityId": "second_chance",
+      "assetPaths": {
+        "S1": "characters/025_michipon/S1.png",
+        "S2": "characters/025_michipon/S2.png",
+        "S3": "characters/025_michipon/S3.png"
+      }
+    },
+    {
+      "number": 26,
+      "id": "026_yorimi",
+      "name": "ヨリミ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "地理・世界",
+      "subjectMeaning": "好きな科目",
+      "personality": "社交的で寄り道が大好き。世界の人々の暮らしや習慣に興味がある。集合時間を忘れがち。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/026_yorimi/S1.png",
+        "S2": "characters/026_yorimi/S2.png",
+        "S3": "characters/026_yorimi/S3.png"
+      }
+    },
+    {
+      "number": 27,
+      "id": "027_baguru",
+      "name": "バグル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "科学・テクノロジー",
+      "subjectMeaning": "好きな科目",
+      "personality": "失敗を恐れない実験家。予想外の結果ほど喜ぶ。失敗原因を記録し忘れることも。",
+      "abilityId": "second_chance",
+      "assetPaths": {
+        "S1": "characters/027_baguru/S1.png",
+        "S2": "characters/027_baguru/S2.png",
+        "S3": "characters/027_baguru/S3.png"
+      }
+    },
+    {
+      "number": 28,
+      "id": "028_temaru",
+      "name": "テマル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "科学・テクノロジー",
+      "subjectMeaning": "好きな科目",
+      "personality": "手作りや昔ながらの道具を愛する職人気質。便利な機械も自分で作ろうとする。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/028_temaru/S1.png",
+        "S2": "characters/028_temaru/S2.png",
+        "S3": "characters/028_temaru/S3.png"
+      }
+    },
+    {
+      "number": 29,
+      "id": "029_marumo",
+      "name": "マルモ",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "社会・経済",
+      "subjectMeaning": "好きな科目",
+      "personality": "正義感の強い学級委員。公平さとルールを大切にする。真面目すぎて冗談が通じないことも。",
+      "abilityId": "defense",
+      "assetPaths": {
+        "S1": "characters/029_marumo/S1.png",
+        "S2": "characters/029_marumo/S2.png",
+        "S3": "characters/029_marumo/S3.png"
+      }
+    },
+    {
+      "number": 30,
+      "id": "030_wakeru",
+      "name": "ワケル",
+      "rarity": "NORMAL",
+      "rarityLabel": "ノーマル",
+      "role": "生徒",
+      "subject": "社会・経済",
+      "subjectMeaning": "好きな科目",
+      "personality": "交渉上手で人の気持ちを読む。争いを解決する一方、何でも交渉しようとする癖がある。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/030_wakeru/S1.png",
+        "S2": "characters/030_wakeru/S2.png",
+        "S3": "characters/030_wakeru/S3.png"
+      }
+    },
+    {
+      "number": 31,
+      "id": "031_trivio",
+      "name": "トリビオ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "雑学・一般教養",
+      "subjectMeaning": "得意な科目",
+      "personality": "何でも面白がる博識な先生。珍回答から授業を広げる。脱線が多くチャイム後も話が終わらない。",
+      "abilityId": "reduce_choices",
+      "assetPaths": {
+        "S1": "characters/031_trivio/S1.png",
+        "S2": "characters/031_trivio/S2.png",
+        "S3": "characters/031_trivio/S3.png"
+      }
+    },
+    {
+      "number": 32,
+      "id": "032_hayatoru",
+      "name": "ハヤトル",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "スポーツ",
+      "subjectMeaning": "得意な科目",
+      "personality": "生徒以上に熱くなる体育先生。努力する生徒を必ず褒める。どんな説明もスポーツに例える。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/032_hayatoru/S1.png",
+        "S2": "characters/032_hayatoru/S2.png",
+        "S3": "characters/032_hayatoru/S3.png"
+      }
+    },
+    {
+      "number": 33,
+      "id": "033_loginyan",
+      "name": "ロジニャン",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "勉強・学問",
+      "subjectMeaning": "得意な科目",
+      "personality": "理由と根拠にこだわる論理先生。正解より考え方を重視。冗談にも真面目に反論する。",
+      "abilityId": "reduce_choices",
+      "assetPaths": {
+        "S1": "characters/033_loginyan/S1.png",
+        "S2": "characters/033_loginyan/S2.png",
+        "S3": "characters/033_loginyan/S3.png"
+      }
+    },
+    {
+      "number": 34,
+      "id": "034_chorusfol",
+      "name": "コーラスフォル",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "勉強・学問",
+      "subjectMeaning": "得意な科目",
+      "personality": "明るく聞き上手な言語先生。生徒の言葉を引き出す。親父ギャグで教室を静まり返らせることも。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/034_chorusfol/S1.png",
+        "S2": "characters/034_chorusfol/S2.png",
+        "S3": "characters/034_chorusfol/S3.png"
+      }
+    },
+    {
+      "number": 35,
+      "id": "035_kitche",
+      "name": "キッチェ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "食べ物",
+      "subjectMeaning": "得意な科目",
+      "personality": "温厚で面倒見のよい料理先生。料理から文化や歴史を教える。試食に夢中になり授業を忘れる。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/035_kitche/S1.png",
+        "S2": "characters/035_kitche/S2.png",
+        "S3": "characters/035_kitche/S3.png"
+      }
+    },
+    {
+      "number": 36,
+      "id": "036_chronon",
+      "name": "クロノン",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "歴史",
+      "subjectMeaning": "得意な科目",
+      "personality": "昔の出来事を物語のように語る先生。記憶力抜群だが、今日の予定を忘れることがある。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/036_chronon/S1.png",
+        "S2": "characters/036_chronon/S2.png",
+        "S3": "characters/036_chronon/S3.png"
+      }
+    },
+    {
+      "number": 37,
+      "id": "037_sekairo",
+      "name": "セカイロ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "地理・世界",
+      "subjectMeaning": "得意な科目",
+      "personality": "世界中に友達がいる旅行好き。異文化や価値観を尊重。旅行の思い出を語り始めると止まらない。",
+      "abilityId": "endurance",
+      "assetPaths": {
+        "S1": "characters/037_sekairo/S1.png",
+        "S2": "characters/037_sekairo/S2.png",
+        "S3": "characters/037_sekairo/S3.png"
+      }
+    },
+    {
+      "number": 38,
+      "id": "038_midorika",
+      "name": "ミドリカ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "動物・自然",
+      "subjectMeaning": "得意な科目",
+      "personality": "小さな命にも気づく優しい自然先生。珍しい生き物を見つけると、生徒以上に夢中になる。",
+      "abilityId": "streak_heal",
+      "assetPaths": {
+        "S1": "characters/038_midorika/S1.png",
+        "S2": "characters/038_midorika/S2.png",
+        "S3": "characters/038_midorika/S3.png"
+      }
+    },
+    {
+      "number": 39,
+      "id": "039_cinemaru",
+      "name": "シネマル",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "エンタメ・芸術",
+      "subjectMeaning": "得意な科目",
+      "personality": "サービス精神旺盛な演出家。何でもドラマチックに説明し、普通の授業にも予告編を作りたがる。",
+      "abilityId": "last_stand",
+      "assetPaths": {
+        "S1": "characters/039_cinemaru/S1.png",
+        "S2": "characters/039_cinemaru/S2.png",
+        "S3": "characters/039_cinemaru/S3.png"
+      }
+    },
+    {
+      "number": 40,
+      "id": "040_rhythmy",
+      "name": "リズミーひつじ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "エンタメ・芸術",
+      "subjectMeaning": "得意な科目",
+      "personality": "感性豊かな芸術先生。自由な表現を尊重。静かにするよう注意しながら自分が一番うるさいことも。",
+      "abilityId": "streak_damage",
+      "assetPaths": {
+        "S1": "characters/040_rhythmy/S1.png",
+        "S2": "characters/040_rhythmy/S2.png",
+        "S3": "characters/040_rhythmy/S3.png"
+      }
+    },
+    {
+      "number": 41,
+      "id": "041_laborun",
+      "name": "ラボルン",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "科学・テクノロジー",
+      "subjectMeaning": "得意な科目",
+      "personality": "失敗を歓迎する科学先生。仮説と検証を重視。予想外の実験結果に子供のようにはしゃぐ。",
+      "abilityId": "second_chance",
+      "assetPaths": {
+        "S1": "characters/041_laborun/S1.png",
+        "S2": "characters/041_laborun/S2.png",
+        "S3": "characters/041_laborun/S3.png"
+      }
+    },
+    {
+      "number": 42,
+      "id": "042_gearo",
+      "name": "ギアロ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "科学・テクノロジー",
+      "subjectMeaning": "得意な科目",
+      "personality": "寡黙な技術者。新しい技術も昔の道具も愛する。便利な製品を見ると分解したくなる。",
+      "abilityId": "attack_boost",
+      "assetPaths": {
+        "S1": "characters/042_gearo/S1.png",
+        "S2": "characters/042_gearo/S2.png",
+        "S3": "characters/042_gearo/S3.png"
+      }
+    },
+    {
+      "number": 43,
+      "id": "043_fairno",
+      "name": "フェアノ",
+      "rarity": "RARE",
+      "rarityLabel": "レア",
+      "role": "先生",
+      "subject": "社会・経済",
+      "subjectMeaning": "得意な科目",
+      "personality": "公平で穏やかな社会科先生。異なる意見を尊重。質問に質問で返し、生徒から少し面倒がられる。",
+      "abilityId": "defense",
+      "assetPaths": {
+        "S1": "characters/043_fairno/S1.png",
+        "S2": "characters/043_fairno/S2.png",
+        "S3": "characters/043_fairno/S3.png"
+      }
+    },
+    {
+      "number": 44,
+      "id": "044_arcano",
+      "name": "アーカノ",
+      "rarity": "SUPER_RARE",
+      "rarityLabel": "スーパーレア",
+      "role": "専門家",
+      "subject": "歴史・地理・世界文化",
+      "subjectMeaning": "専門科目",
+      "personality": "慎重で洞察力に優れた文明研究家。落ち着いているが、新しい史料に少年のように興奮する。説明が長い。",
+      "abilityId": "target_attack",
+      "assetPaths": {
+        "S1": "characters/044_arcano/S1.png",
+        "S2": "characters/044_arcano/S2.png",
+        "S3": "characters/044_arcano/S3.png"
+      }
+    },
+    {
+      "number": 45,
+      "id": "045_luminoa",
+      "name": "ルミノア",
+      "rarity": "SUPER_RARE",
+      "rarityLabel": "スーパーレア",
+      "role": "専門家",
+      "subject": "勉強・学問・科学・テクノロジー",
+      "subjectMeaning": "専門科目",
+      "personality": "論理的で謙虚な天才研究者。複数の仮説を考える。日常会話まで数式にしようとする。",
+      "abilityId": "increase_choices",
+      "assetPaths": {
+        "S1": "characters/045_luminoa/S1.png",
+        "S2": "characters/045_luminoa/S2.png",
+        "S3": "characters/045_luminoa/S3.png"
+      }
+    },
+    {
+      "number": 46,
+      "id": "046_athlec",
+      "name": "アスレク",
+      "rarity": "SUPER_RARE",
+      "rarityLabel": "スーパーレア",
+      "role": "専門家",
+      "subject": "スポーツ・人体・運動科学",
+      "subjectMeaning": "専門科目",
+      "personality": "ストイックで情熱的。勝負どころを見極める戦略家。軽い準備運動も本格的な練習にする。",
+      "abilityId": "target_attack",
+      "assetPaths": {
+        "S1": "characters/046_athlec/S1.png",
+        "S2": "characters/046_athlec/S2.png",
+        "S3": "characters/046_athlec/S3.png"
+      }
+    },
+    {
+      "number": 47,
+      "id": "047_mealne",
+      "name": "ミールネ",
+      "rarity": "SUPER_RARE",
+      "rarityLabel": "スーパーレア",
+      "role": "専門家",
+      "subject": "食べ物・動物・自然",
+      "subjectMeaning": "専門科目",
+      "personality": "優しく探究心豊かな生命研究家。食と自然のつながりを大切にする。食前に食材の解説を始めてしまう。",
+      "abilityId": "increase_choices",
+      "assetPaths": {
+        "S1": "characters/047_mealne/S1.png",
+        "S2": "characters/047_mealne/S2.png",
+        "S3": "characters/047_mealne/S3.png"
+      }
+    },
+    {
+      "number": 48,
+      "id": "048_cultia",
+      "name": "カルティア",
+      "rarity": "SUPER_RARE",
+      "rarityLabel": "スーパーレア",
+      "role": "専門家",
+      "subject": "エンタメ・芸術・文化",
+      "subjectMeaning": "専門科目",
+      "personality": "自由奔放で華やかな芸術研究家。多様な視点や表現を愛する。自己紹介まで舞台演出にする。",
+      "abilityId": "increase_choices",
+      "assetPaths": {
+        "S1": "characters/048_cultia/S1.png",
+        "S2": "characters/048_cultia/S2.png",
+        "S3": "characters/048_cultia/S3.png"
+      }
+    },
+    {
+      "number": 49,
+      "id": "049_econova",
+      "name": "エコノヴァ",
+      "rarity": "SUPER_RARE",
+      "rarityLabel": "スーパーレア",
+      "role": "専門家",
+      "subject": "社会・経済・総合教養",
+      "subjectMeaning": "専門科目",
+      "personality": "冷静で現実的な経済研究家。合理性と感情を両方重視。給食のパンでも費用対効果を分析する。",
+      "abilityId": "target_attack",
+      "assetPaths": {
+        "S1": "characters/049_econova/S1.png",
+        "S2": "characters/049_econova/S2.png",
+        "S3": "characters/049_econova/S3.png"
+      }
+    },
+    {
+      "number": 50,
+      "id": "050_sunprince",
+      "name": "サンプリンス",
+      "rarity": "LEGEND",
+      "rarityLabel": "レジェンド",
+      "role": "校長",
+      "subject": "全ジャンル・総合教養",
+      "subjectMeaning": "全ジャンル",
+      "personality": "温厚で博識な校長。包容力とユーモアがあり失敗も成長の機会と捉える。必要な時は厳しく指導。自分の冗談で笑う。",
+      "abilityId": "answer_seal",
+      "assetPaths": {
+        "S1": "characters/050_sunprince/S1.png",
+        "S2": "characters/050_sunprince/S2.png",
+        "S3": "characters/050_sunprince/S3.png"
+      }
+    }
+  ],
+  "abilities": {
+    "streak_damage": {
+      "id": "streak_damage",
+      "name": "連続上位正解ダメージアップ",
+      "category": "automatic",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "2問連続上位正解",
+      "effect": "当該問の攻撃から段階的にダメージ増加。上位正解を逃すと解除。",
+      "stages": {
+        "S1": {
+          "description": "2連続 +4%／3以上 +8%",
+          "topStreak2Bonus": 0.04,
+          "topStreak3PlusBonus": 0.08
+        },
+        "S2": {
+          "description": "2連続 +5%／3以上 +10%",
+          "topStreak2Bonus": 0.05,
+          "topStreak3PlusBonus": 0.1
+        },
+        "S3": {
+          "description": "2連続 +6%／3以上 +12%",
+          "topStreak2Bonus": 0.06,
+          "topStreak3PlusBonus": 0.12
+        }
+      },
+      "characterCount": 7
+    },
+    "streak_heal": {
+      "id": "streak_heal",
+      "name": "連続正解回復",
+      "category": "automatic",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "3問連続正解",
+      "effect": "最大HPに対する割合で自動回復。発動用蓄積をリセット。",
+      "stages": {
+        "S1": {
+          "description": "3連続・最大HP 3%",
+          "correctStreak": 3,
+          "maxHpHealRate": 0.03
+        },
+        "S2": {
+          "description": "3連続・最大HP 4%",
+          "correctStreak": 3,
+          "maxHpHealRate": 0.04
+        },
+        "S3": {
+          "description": "3連続・最大HP 5%",
+          "correctStreak": 3,
+          "maxHpHealRate": 0.05
+        }
+      },
+      "characterCount": 8
+    },
+    "attack_boost": {
+      "id": "attack_boost",
+      "name": "基礎攻撃力アップ",
+      "category": "automatic",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "2問連続正解",
+      "effect": "正解し続ける限り小幅攻撃強化。誤答・未回答で解除。",
+      "stages": {
+        "S1": {
+          "description": "2連続・+3%",
+          "correctStreak": 2,
+          "attackBonus": 0.03
+        },
+        "S2": {
+          "description": "2連続・+4%",
+          "correctStreak": 2,
+          "attackBonus": 0.04
+        },
+        "S3": {
+          "description": "2連続・+5%",
+          "correctStreak": 2,
+          "attackBonus": 0.05
+        }
+      },
+      "characterCount": 7
+    },
+    "defense": {
+      "id": "defense",
+      "name": "防御",
+      "category": "automatic",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "3問連続正解",
+      "effect": "次の問題以降に受ける最初の攻撃を軽減。被弾で消費、重複なし。",
+      "stages": {
+        "S1": {
+          "description": "3連続・10%軽減",
+          "correctStreak": 3,
+          "damageReductionRate": 0.1,
+          "hits": 1
+        },
+        "S2": {
+          "description": "3連続・15%軽減",
+          "correctStreak": 3,
+          "damageReductionRate": 0.15,
+          "hits": 1
+        },
+        "S3": {
+          "description": "3連続・20%軽減",
+          "correctStreak": 3,
+          "damageReductionRate": 0.2,
+          "hits": 1
+        }
+      },
+      "characterCount": 4
+    },
+    "last_stand": {
+      "id": "last_stand",
+      "name": "火事場の底力",
+      "category": "automatic",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "残りHP20%以下",
+      "effect": "上位正解時の攻撃強化。HPが20%を超えると解除。",
+      "stages": {
+        "S1": {
+          "description": "HP20%以下・+5%",
+          "hpRatioAtMost": 0.2,
+          "attackBonus": 0.05
+        },
+        "S2": {
+          "description": "HP20%以下・+8%",
+          "hpRatioAtMost": 0.2,
+          "attackBonus": 0.08
+        },
+        "S3": {
+          "description": "HP20%以下・+10%",
+          "hpRatioAtMost": 0.2,
+          "attackBonus": 0.1
+        }
+      },
+      "characterCount": 3
+    },
+    "endurance": {
+      "id": "endurance",
+      "name": "食いしばり",
+      "category": "automatic",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "致死ダメージ",
+      "effect": "わずかなHPを残して耐える。1試合1回。復活ではない。",
+      "stages": {
+        "S1": {
+          "description": "HP1で耐える",
+          "remainingHp": 1,
+          "maxUsesPerBattle": 1
+        },
+        "S2": {
+          "description": "最大HPの2%を残す",
+          "remainingMaxHpRate": 0.02,
+          "maxUsesPerBattle": 1
+        },
+        "S3": {
+          "description": "最大HPの3%を残す",
+          "remainingMaxHpRate": 0.03,
+          "maxUsesPerBattle": 1
+        }
+      },
+      "characterCount": 2
+    },
+    "reduce_choices": {
+      "id": "reduce_choices",
+      "name": "選択肢削減",
+      "category": "answer_assist",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "2〜3問連続上位正解",
+      "effect": "次の1問で不正解の選択肢を1つ自動削除。",
+      "stages": {
+        "S1": {
+          "description": "3連続上位・1択削減",
+          "topStreak": 3,
+          "incorrectChoicesRemoved": 1,
+          "questions": 1
+        },
+        "S2": {
+          "description": "3連続上位・1択削減",
+          "topStreak": 3,
+          "incorrectChoicesRemoved": 1,
+          "questions": 1
+        },
+        "S3": {
+          "description": "2連続上位・1択削減",
+          "topStreak": 2,
+          "incorrectChoicesRemoved": 1,
+          "questions": 1
+        }
+      },
+      "characterCount": 5
+    },
+    "peek_answer": {
+      "id": "peek_answer",
+      "name": "カンニング",
+      "category": "answer_assist",
+      "allowedRarities": [
+        "NORMAL"
+      ],
+      "trigger": "2〜3問連続上位正解",
+      "effect": "次の1問で回答確定済みの相手1人の回答を確認。時間延長なし。",
+      "stages": {
+        "S1": {
+          "description": "3連続上位・1人確認",
+          "topStreak": 3,
+          "playersVisible": 1,
+          "questions": 1
+        },
+        "S2": {
+          "description": "3連続上位・1人確認",
+          "topStreak": 3,
+          "playersVisible": 1,
+          "questions": 1
+        },
+        "S3": {
+          "description": "2連続上位・1人確認",
+          "topStreak": 2,
+          "playersVisible": 1,
+          "questions": 1
+        }
+      },
+      "characterCount": 2
+    },
+    "second_chance": {
+      "id": "second_chance",
+      "name": "セカンドチャンス",
+      "category": "answer_assist",
+      "allowedRarities": [
+        "NORMAL",
+        "RARE"
+      ],
+      "trigger": "2〜3問連続正解",
+      "effect": "次の1問の誤答時に残り時間内で1回再回答。",
+      "stages": {
+        "S1": {
+          "description": "3連続正解・1回再回答",
+          "correctStreak": 3,
+          "retryCount": 1,
+          "questions": 1
+        },
+        "S2": {
+          "description": "3連続正解・1回再回答",
+          "correctStreak": 3,
+          "retryCount": 1,
+          "questions": 1
+        },
+        "S3": {
+          "description": "2連続正解・1回再回答",
+          "correctStreak": 2,
+          "retryCount": 1,
+          "questions": 1
+        }
+      },
+      "characterCount": 5
+    },
+    "target_attack": {
+      "id": "target_attack",
+      "name": "狙い撃ち",
+      "category": "target_selection",
+      "allowedRarities": [
+        "SUPER_RARE"
+      ],
+      "trigger": "2〜3問連続上位正解、発動問1位",
+      "effect": "攻撃相手を1人指定。総ダメージを増やさない。",
+      "stages": {
+        "S1": {
+          "description": "3連続上位・発動問1位",
+          "topStreak": 3,
+          "triggerRank": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        },
+        "S2": {
+          "description": "3連続上位・発動問1位",
+          "topStreak": 3,
+          "triggerRank": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        },
+        "S3": {
+          "description": "2連続上位・発動問1位",
+          "topStreak": 2,
+          "triggerRank": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        }
+      },
+      "characterCount": 3
+    },
+    "increase_choices": {
+      "id": "increase_choices",
+      "name": "選択肢増加",
+      "category": "target_selection",
+      "allowedRarities": [
+        "SUPER_RARE"
+      ],
+      "trigger": "2〜3問連続上位正解",
+      "effect": "指定相手の次問に不正解の選択肢を1つ追加。",
+      "stages": {
+        "S1": {
+          "description": "3連続上位・+1択",
+          "topStreak": 3,
+          "incorrectChoicesAdded": 1,
+          "questions": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        },
+        "S2": {
+          "description": "3連続上位・+1択",
+          "topStreak": 3,
+          "incorrectChoicesAdded": 1,
+          "questions": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        },
+        "S3": {
+          "description": "2連続上位・+1択",
+          "topStreak": 2,
+          "incorrectChoicesAdded": 1,
+          "questions": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        }
+      },
+      "characterCount": 3
+    },
+    "answer_seal": {
+      "id": "answer_seal",
+      "name": "回答封印",
+      "category": "target_selection",
+      "allowedRarities": [
+        "LEGEND"
+      ],
+      "trigger": "3問連続上位正解",
+      "effect": "指定相手の次問開始時に一定時間回答操作を封印。",
+      "stages": {
+        "S1": {
+          "description": "3連続上位・0.5秒",
+          "topStreak": 3,
+          "sealSeconds": 0.5,
+          "questions": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        },
+        "S2": {
+          "description": "3連続上位・0.7秒",
+          "topStreak": 3,
+          "sealSeconds": 0.7,
+          "questions": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        },
+        "S3": {
+          "description": "3連続上位・1.0秒",
+          "topStreak": 3,
+          "sealSeconds": 1.0,
+          "questions": 1,
+          "maxUsesPerBattle": 1,
+          "targetCount": 1,
+          "selectionTimeoutSeconds": 3
+        }
+      },
+      "characterCount": 1
+    }
+  },
+  "battleRules": {
+    "attackRankBands": [
+      {
+        "minPlayers": 2,
+        "maxPlayers": 4,
+        "ranks": [
+          1
+        ]
+      },
+      {
+        "minPlayers": 5,
+        "maxPlayers": 7,
+        "ranks": [
+          1,
+          2
+        ]
+      },
+      {
+        "minPlayers": 8,
+        "maxPlayers": 10,
+        "ranks": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "streakRules": [
+      [
+        "攻撃権ありの正解",
+        "+1",
+        "+1"
+      ],
+      [
+        "攻撃権なしの正解",
+        "+1",
+        "0にリセット"
+      ],
+      [
+        "誤答／未回答／時間切れ",
+        "0にリセット",
+        "0にリセット"
+      ]
+    ],
+    "streakExample": "6人対戦例：回答順位 1位 → 2位 → 4位 → 1位 → 2位 → 誤答。連続正解は 1,2,3,4,5,0。連続上位正解は 1,2,0,1,2,0。回復等の発動用蓄積は別管理し、表示用連続数を不要にリセットしない。",
+    "sequence": "出題・早押し → 正解・順位確定 → 攻撃権決定 → 連続数更新・能力条件判定 → 対象選択（必要時のみ） → 攻撃・防御・回復反映 → 次問。回答補助は通常回答時間内に処理し、正解発表・終了を待たせない。",
+    "damageCalculation": "通常ダメージ（既存の順位別・レアリティ・進化補正を適用した値）に能力補正を乗じる。例：通常30、S3の3連続上位なら30×1.12＝33.6。丸め処理は既存コードと統一。攻撃権がなければダメージなし。",
+    "caps": "S1とS2の能力効果が同一でも問題ない。選択肢削減は1択、カンニングは1人、再回答は1回、対象選択は1人のまま。数値上限を超えて強くしない。",
+    "globalRestrictions": "効果の重複・無限蓄積は禁止。対象選択型は各キャラクターにつき1試合1回、最大3秒・1タップ。科目はバトル補正に使用しない。",
+    "detailRules": [
+      {
+        "topic": "攻撃・回復・防御",
+        "rule": "連続上位攻撃は2問目から加算、3問目で上限、4問目以降は上限維持。基礎攻撃は順位外の正解でも維持。回復は最大HPを超えない。防御は次問以降の初回被弾で消費し、蓄積しない。"
+      },
+      {
+        "topic": "底力・食いしばり",
+        "rule": "底力はHP20%以下かつ攻撃権あり。食いしばりは致死攻撃を1試合1回だけ耐える（復活なし）。残すHPは進化別設定を使用。"
+      },
+      {
+        "topic": "選択肢削減",
+        "rule": "次の1問だけ。不正解をランダムに1つ削除し、正解は絶対に残す。"
+      },
+      {
+        "topic": "カンニング",
+        "rule": "自分の確定回答前・相手が確定済みの場合のみ1人確認。正誤は表示しない。誰も確定していない場合は使用不可。次問への持ち越し・時間延長なし。"
+      },
+      {
+        "topic": "セカンドチャンス",
+        "rule": "次の1問のみ。初回誤答時は正解を開示せず、残り時間で1回再回答。再回答正解は初回正解者より下位。通常終了後は不可。"
+      },
+      {
+        "topic": "対象選択型",
+        "rule": "自分以外の生存者1人、確認ボタンなし、最大3秒。未選択なら通常攻撃または妨害なし。複数発動は並行処理。1試合1回、同一問への妨害重複禁止。"
+      },
+      {
+        "topic": "選択肢増加・回答封印",
+        "rule": "4択→5択は事前登録された有効な不正解を追加。回答封印中も問題と選択肢を読める。解除後は通常回答、制限時間は延長しない。"
+      },
+      {
+        "topic": "1対1",
+        "rule": "対象が1人の場合は選択画面を出さない。狙い撃ちは実質的に追加効果なし。"
+      }
+    ],
+    "excludedMechanics": [
+      "属性相性・属性補正",
+      "必殺技",
+      "共闘",
+      "多数決",
+      "回答予想",
+      "攻撃分散",
+      "ジャイアントキラー",
+      "時間延長",
+      "カウンター",
+      "コンボキープ",
+      "仕返し"
+    ],
+    "existingMultipliers": "維持。数値は現行コードを参照。本資料に具体値なし。",
+    "subjectBattleModifier": false,
+    "answerAssistExtraWaitSeconds": 0,
+    "targetSelectionMaxWaitSeconds": 3,
+    "uiRules": [
+      "通常の出題・回答画面を維持。能力名・小アイコン・HPゲージ・ダメージ数値で効果を伝える。キャラ本体は被弾してもずらさない。独立ムービー・長いアニメ・能力説明ポップアップなし。対象選択時は既存プレイヤー表示を1タップ、選択で即時終了。詳細説明はキャラ詳細画面に配置。",
+      "回答補助は通常回答中に操作、追加待機0秒。対象選択のみ最大3秒。文字の視認性を確保し、背景やキャラクター画像と重ならないようにする。"
+    ],
+    "stateManagement": "correctStreak、topStreak、abilityCharge、pendingNextQuestion、shieldReady、usedOnce、targetId、questionId を試合ごとに初期化。脱落者には以降の能力を適用しない。同期・丸め・同順位判定・既存攻撃対象の処理は現行コードを踏襲。",
+    "targetSelectionParallel": true
+  },
+  "collectionRules": {
+    "preserveDailyKotsunRule": "1日1人と1コツン（既存の判定・日付切替・回数制限はそのまま）",
+    "starter": {
+      "freeKotsunCharacterDraws": 1,
+      "freeGachaDraws": 1,
+      "distinctStarterCharacters": 2,
+      "initialAwakeningStones": 3,
+      "newCharacterStage": "S1",
+      "oneTimePerUserPerMasterVersion": true,
+      "starterKotsunUsesExistingDailyEligibility": true,
+      "excludeFirstStarterCharacterFromSecondStarterDraw": true,
+      "extraStarterCharacters": 0
+    },
+    "gacha": {
+      "singleCostCoins": 100,
+      "tenCostCoins": 1000,
+      "tenDrawCount": 10,
+      "drawWeightTotal": 10000,
+      "rarityWeights": {
+        "NORMAL": 9200,
+        "RARE": 700,
+        "SUPER_RARE": 90,
+        "LEGEND": 10
+      },
+      "sameRarityUniform": true,
+      "newCharacterStage": "S1",
+      "duplicatesAllowed": true,
+      "tenDrawsIndependent": true,
+      "newPityOrGuaranteedRarity": false,
+      "applySameRatesToKotsunCharacterDraw": true,
+      "preserveNonCharacterKotsunRewardsAndEligibility": true
+    },
+    "duplicate": {
+      "firstDrawUnlocksS1": true,
+      "subsequentDrawAddsDuplicateCount": 1,
+      "perCharacterSeries": true,
+      "keepCurrentStageOnDuplicate": true,
+      "s3DuplicatesStillAccumulate": true,
+      "noAutomaticConversionToCoinsOrStones": true
+    },
+    "awakening": {
+      "initialStones": 3,
+      "costs": {
+        "S1_to_S2": 2,
+        "S2_to_S3": 5
+      },
+      "paymentOptions": [
+        "awakeningStones",
+        "sameCharacterDuplicateCount"
+      ],
+      "allowMixedPayment": false,
+      "successWhenPaid": true,
+      "manualAction": true,
+      "skipStage": false,
+      "keepUnusedMaterial": true,
+      "maxStage": "S3",
+      "consumeOwnedCharacter": false,
+      "preserveExistingOtherStoneEarningRules": true
+    },
+    "coins": {
+      "preserveExistingAcquisitionRules": true,
+      "preserveExistingBalance": true,
+      "addNewFreeCoinRewards": false,
+      "implementRealMoneyPaymentNow": false
+    },
+    "migration": {
+      "resetCharacterRelatedDataOnly": true,
+      "reset": [
+        "old character inventory and stages",
+        "old duplicate counts",
+        "old equipped character/team references",
+        "old character unlocks/collection flags and ability state",
+        "awakening stone balance to 3",
+        "starter claim flags for new master version"
+      ],
+      "preserve": [
+        "account/profile",
+        "existing coins and coin earning rules",
+        "quiz data and history",
+        "friends and other unrelated data",
+        "daily Kotsun limits/usage records"
+      ],
+      "idempotent": true,
+      "backupBeforeMigration": true,
+      "doNotDeletePaidEntitlementsOrPurchaseHistory": true,
+      "noLegacyCharactersInNewPools": true
+    },
+    "rateDisplay": "抽選前にレアリティ別・キャラ別の実際の排出確率、初回の重複除外条件、被りの扱い、必要コインを表示する。"
+  },
+  "assetImport": {
+    "pathRoot": "既存のキャラクター画像用ディレクトリに対応付ける",
+    "sourceEncoding": "ZIPのUTF-8フラグがない場合は元のバイト列をUTF-8として再解釈し、Unicode NFCで照合。__MACOSXと隠しファイルは無視。",
+    "matching": "名前とS番号で照合。番号だけで照合しない。",
+    "assetCount": 150,
+    "members": [
+      {
+        "characterId": "001_kotsu",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/1 コツS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/1 コツS1.png",
+        "destination": "characters/001_kotsu/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "001_kotsu",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/1コツS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/1コツS2.png",
+        "destination": "characters/001_kotsu/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "001_kotsu",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/1コツS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/1コツS3.png",
+        "destination": "characters/001_kotsu/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "002_zuban",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/2ズバンS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/2ズバンS1.png",
+        "destination": "characters/002_zuban/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "002_zuban",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/2ズバンS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/2ズバンS2.png",
+        "destination": "characters/002_zuban/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "002_zuban",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/2ズバンS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/2ズバンS3.png",
+        "destination": "characters/002_zuban/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "003_pikoru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/3ピコルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/3ピコルS1.png",
+        "destination": "characters/003_pikoru/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "003_pikoru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/3ピコルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/3ピコルS2.png",
+        "destination": "characters/003_pikoru/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "003_pikoru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/3ピコルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/3ピコルS3.png",
+        "destination": "characters/003_pikoru/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "004_mogu",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/4モグS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/4モグS1.png",
+        "destination": "characters/004_mogu/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "004_mogu",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/4モグS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/4モグS2.png",
+        "destination": "characters/004_mogu/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "004_mogu",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/4モグS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/4モグS3.png",
+        "destination": "characters/004_mogu/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "005_shiburi",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/5シブリS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/5シブリS1.png",
+        "destination": "characters/005_shiburi/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "005_shiburi",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/5シブリS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/5シブリS2.png",
+        "destination": "characters/005_shiburi/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "005_shiburi",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/5シブリS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/5シブリS3.png",
+        "destination": "characters/005_shiburi/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "006_fuwa",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/6フワS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/6フワS1.png",
+        "destination": "characters/006_fuwa/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "006_fuwa",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/6フワS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/6フワS2.png",
+        "destination": "characters/006_fuwa/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "006_fuwa",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/6フワS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/6フワS3.png",
+        "destination": "characters/006_fuwa/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "007_pippii",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/07. ピッピィS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/07. ピッピィS1.png",
+        "destination": "characters/007_pippii/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "007_pippii",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/07. ピッピィS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/07. ピッピィS2.png",
+        "destination": "characters/007_pippii/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "007_pippii",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/07. ピッピィS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/07. ピッピィS3.png",
+        "destination": "characters/007_pippii/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "008_mappen",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/08. マッペンS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/08. マッペンS1.png",
+        "destination": "characters/008_mappen/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "008_mappen",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/08. マッペンS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/08. マッペンS2.png",
+        "destination": "characters/008_mappen/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "008_mappen",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/08. マッペンS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/08. マッペンS3.png",
+        "destination": "characters/008_mappen/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "009_nemurii",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/09. ネムリィ　S1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/09. ネムリィ　S1.png",
+        "destination": "characters/009_nemurii/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "009_nemurii",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/09. ネムリィ　S2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/09. ネムリィ　S2.png",
+        "destination": "characters/009_nemurii/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "009_nemurii",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/09. ネムリィ　S3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/09. ネムリィ　S3.png",
+        "destination": "characters/009_nemurii/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "010_melocomet",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/10. メロコメットS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/10. メロコメットS1.png",
+        "destination": "characters/010_melocomet/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "010_melocomet",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/10. メロコメットS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/10. メロコメットS2.png",
+        "destination": "characters/010_melocomet/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "010_melocomet",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/10. メロコメットS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/10. メロコメットS3.png",
+        "destination": "characters/010_melocomet/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "011_nazeru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/11ナゼルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/11ナゼルS1.png",
+        "destination": "characters/011_nazeru/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "011_nazeru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/12ナゼル S2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/12ナゼル S2.png",
+        "destination": "characters/011_nazeru/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": true
+      },
+      {
+        "characterId": "011_nazeru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/13ナゼル S3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/13ナゼル S3.png",
+        "destination": "characters/011_nazeru/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": true
+      },
+      {
+        "characterId": "012_tafuru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/12タフル S1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/12タフル S1.png",
+        "destination": "characters/012_tafuru/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "012_tafuru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/12タフル S2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/12タフル S2.png",
+        "destination": "characters/012_tafuru/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "012_tafuru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/12タフル S3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/12タフル S3.png",
+        "destination": "characters/012_tafuru/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "013_hirame",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/13ヒラメS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/13ヒラメS1.png",
+        "destination": "characters/013_hirame/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "013_hirame",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/13ヒラメS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/13ヒラメS2.png",
+        "destination": "characters/013_hirame/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "013_hirame",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/13ヒラメS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/13ヒラメS3.png",
+        "destination": "characters/013_hirame/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "014_kogeta",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/14コゲタS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/14コゲタS1.png",
+        "destination": "characters/014_kogeta/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "014_kogeta",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/14コゲタS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/14コゲタS2.png",
+        "destination": "characters/014_kogeta/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "014_kogeta",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/14コゲタS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/14コゲタS3.png",
+        "destination": "characters/014_kogeta/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "015_bibiru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/15ビビルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/15ビビルS1.png",
+        "destination": "characters/015_bibiru/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "015_bibiru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/15ビビルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/15ビビルS2.png",
+        "destination": "characters/015_bibiru/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "015_bibiru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/15ビビルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/15ビビルS3.png",
+        "destination": "characters/015_bibiru/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "016_mekapon",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/16メカポンS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/16メカポンS1.png",
+        "destination": "characters/016_mekapon/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "016_mekapon",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/16メカポンS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/16メカポンS2.png",
+        "destination": "characters/016_mekapon/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "016_mekapon",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/16メカポンS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/16メカポンS3.png",
+        "destination": "characters/016_mekapon/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "017_soromaru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/17ソロマルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/17ソロマルS1.png",
+        "destination": "characters/017_soromaru/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "017_soromaru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/17ソロマルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/17ソロマルS2.png",
+        "destination": "characters/017_soromaru/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "017_soromaru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/17ソロマルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/17ソロマルS3.png",
+        "destination": "characters/017_soromaru/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "018_popuru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/18ポプルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/18ポプルS1.png",
+        "destination": "characters/018_popuru/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "018_popuru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/18ポプルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/18ポプルS2.png",
+        "destination": "characters/018_popuru/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "018_popuru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/18ポプルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/18ポプルS3.png",
+        "destination": "characters/018_popuru/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "019_uwapon",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/19ウワポンS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/19ウワポンS1.png",
+        "destination": "characters/019_uwapon/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "019_uwapon",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/19ウワポンS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/19ウワポンS2.png",
+        "destination": "characters/019_uwapon/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "019_uwapon",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/19ウワポンS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/19ウワポンS3.png",
+        "destination": "characters/019_uwapon/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "020_yomito",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/20 ヨミトS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/20 ヨミトS1.png",
+        "destination": "characters/020_yomito/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "020_yomito",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/20 ヨミトS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/20 ヨミトS2.png",
+        "destination": "characters/020_yomito/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "020_yomito",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/20 ヨミトS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/20 ヨミトS3.png",
+        "destination": "characters/020_yomito/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "021_enpi",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/21 エンピS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/21 エンピS1.png",
+        "destination": "characters/021_enpi/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "021_enpi",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/21 エンピS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/21 エンピS2.png",
+        "destination": "characters/021_enpi/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "021_enpi",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/21 エンピS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/21 エンピS3.png",
+        "destination": "characters/021_enpi/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "022_ajiru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/22 アジルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/22 アジルS1.png",
+        "destination": "characters/022_ajiru/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "022_ajiru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/22 アジルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/22 アジルS2.png",
+        "destination": "characters/022_ajiru/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "022_ajiru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/22 アジルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/22 アジルS3.png",
+        "destination": "characters/022_ajiru/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "023_tokino",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/23 トキノS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/23 トキノS1.png",
+        "destination": "characters/023_tokino/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "023_tokino",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/23 トキノS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/23 トキノS2.png",
+        "destination": "characters/023_tokino/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "023_tokino",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/23 トキノS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/23 トキノS3.png",
+        "destination": "characters/023_tokino/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "024_morio",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/24 モリオS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/24 モリオS1.png",
+        "destination": "characters/024_morio/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "024_morio",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/24 モリオS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/24 モリオS2.png",
+        "destination": "characters/024_morio/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "024_morio",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/24 モリオS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/24 モリオS3.png",
+        "destination": "characters/024_morio/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "025_michipon",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/25 ミチポンS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/25 ミチポンS1.png",
+        "destination": "characters/025_michipon/S1.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "025_michipon",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/25 ミチポンS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/25 ミチポンS2.png",
+        "destination": "characters/025_michipon/S2.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "025_michipon",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/25 ミチポンS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/25 ミチポンS3.png",
+        "destination": "characters/025_michipon/S3.png",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "026_yorimi",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/26. ヨリミS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/26. ヨリミS1.png",
+        "destination": "characters/026_yorimi/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "026_yorimi",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/26. ヨリミS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/26. ヨリミS2.png",
+        "destination": "characters/026_yorimi/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "026_yorimi",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/26. ヨリミS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/26. ヨリミS3.png",
+        "destination": "characters/026_yorimi/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "027_baguru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/27. バグルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/27. バグルS1.png",
+        "destination": "characters/027_baguru/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "027_baguru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/27. バグルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/27. バグルS2.png",
+        "destination": "characters/027_baguru/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "027_baguru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/27. バグルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/27. バグルS3.png",
+        "destination": "characters/027_baguru/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "028_temaru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/28. テマルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/28. テマルS1.png",
+        "destination": "characters/028_temaru/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "028_temaru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/28. テマルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/28. テマルS2.png",
+        "destination": "characters/028_temaru/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "028_temaru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/28. テマルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/28. テマルS3.png",
+        "destination": "characters/028_temaru/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "029_marumo",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/29. マルモS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/29. マルモS1.png",
+        "destination": "characters/029_marumo/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "029_marumo",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/29. マルモS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/29. マルモS2.png",
+        "destination": "characters/029_marumo/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "029_marumo",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/29. マルモS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/29. マルモS3.png",
+        "destination": "characters/029_marumo/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "030_wakeru",
+        "stage": "S1",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/30. ワケルS1.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/30. ワケルS1.png",
+        "destination": "characters/030_wakeru/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "030_wakeru",
+        "stage": "S2",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/30. ワケルS2.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/30. ワケルS2.png",
+        "destination": "characters/030_wakeru/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "030_wakeru",
+        "stage": "S3",
+        "sourceZip": "コツンズ新キャラ生徒.zip",
+        "sourceMemberNFC": "コツンズ新キャラ生徒/30. ワケルS3.png",
+        "sourceMemberDecoded": "コツンズ新キャラ生徒/30. ワケルS3.png",
+        "destination": "characters/030_wakeru/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "031_trivio",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/31.トリビオS1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/31.トリビオS1.png",
+        "destination": "characters/031_trivio/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "031_trivio",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/31トリビオS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/31トリビオS2.png",
+        "destination": "characters/031_trivio/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "031_trivio",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/31トリビオS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/31トリビオS3.png",
+        "destination": "characters/031_trivio/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "032_hayatoru",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/32. ハヤトルS1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/32. ハヤトルS1.png",
+        "destination": "characters/032_hayatoru/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "032_hayatoru",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/32. ハヤトルS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/32. ハヤトルS2.png",
+        "destination": "characters/032_hayatoru/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "032_hayatoru",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/32. ハヤトルS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/32. ハヤトルS3.png",
+        "destination": "characters/032_hayatoru/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "033_loginyan",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/33. ロジニャンS1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/33. ロジニャンS1.png",
+        "destination": "characters/033_loginyan/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "033_loginyan",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/33. ロジニャンS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/33. ロジニャンS2.png",
+        "destination": "characters/033_loginyan/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "033_loginyan",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/33. ロジニャンS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/33. ロジニャンS3.png",
+        "destination": "characters/033_loginyan/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "034_chorusfol",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/34. コーラスフォルS1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/34. コーラスフォルS1.png",
+        "destination": "characters/034_chorusfol/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "034_chorusfol",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/34. コーラスフォルS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/34. コーラスフォルS2.png",
+        "destination": "characters/034_chorusfol/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "034_chorusfol",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/34. コーラスフォルS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/34. コーラスフォルS3.png",
+        "destination": "characters/034_chorusfol/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "035_kitche",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/35. キッチェ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/35. キッチェ S1.png",
+        "destination": "characters/035_kitche/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "035_kitche",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/35. キッチェ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/35. キッチェ S2.png",
+        "destination": "characters/035_kitche/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "035_kitche",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/35. キッチェS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/35. キッチェS3.png",
+        "destination": "characters/035_kitche/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "036_chronon",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/36. クロノン S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/36. クロノン S1.png",
+        "destination": "characters/036_chronon/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "036_chronon",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/36. クロノン S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/36. クロノン S2.png",
+        "destination": "characters/036_chronon/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "036_chronon",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/36. クロノン S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/36. クロノン S3.png",
+        "destination": "characters/036_chronon/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "037_sekairo",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/37. セカイロ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/37. セカイロ S1.png",
+        "destination": "characters/037_sekairo/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "037_sekairo",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/37. セカイロ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/37. セカイロ S2.png",
+        "destination": "characters/037_sekairo/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "037_sekairo",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/37. セカイロ S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/37. セカイロ S3.png",
+        "destination": "characters/037_sekairo/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "038_midorika",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/38. ミドリカ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/38. ミドリカ S1.png",
+        "destination": "characters/038_midorika/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "038_midorika",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/38. ミドリカS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/38. ミドリカS2.png",
+        "destination": "characters/038_midorika/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "038_midorika",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/38. ミドリカS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/38. ミドリカS3.png",
+        "destination": "characters/038_midorika/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "039_cinemaru",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/39. シネマル S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/39. シネマル S1.png",
+        "destination": "characters/039_cinemaru/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "039_cinemaru",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/39. シネマル S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/39. シネマル S2.png",
+        "destination": "characters/039_cinemaru/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "039_cinemaru",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/39. シネマル S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/39. シネマル S3.png",
+        "destination": "characters/039_cinemaru/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "040_rhythmy",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/40. リズミーひつじ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/40. リズミーひつじ S1.png",
+        "destination": "characters/040_rhythmy/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "040_rhythmy",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/40. リズミーひつじ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/40. リズミーひつじ S2.png",
+        "destination": "characters/040_rhythmy/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "040_rhythmy",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/40. リズミーひつじ S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/40. リズミーひつじ S3.png",
+        "destination": "characters/040_rhythmy/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "041_laborun",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/41. ラボルン S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/41. ラボルン S1.png",
+        "destination": "characters/041_laborun/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "041_laborun",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/41. ラボルンS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/41. ラボルンS2.png",
+        "destination": "characters/041_laborun/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "041_laborun",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/41. ラボルン S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/41. ラボルン S3.png",
+        "destination": "characters/041_laborun/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "042_gearo",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/42. ギアロS1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/42. ギアロS1.png",
+        "destination": "characters/042_gearo/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "042_gearo",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/42. ギアロS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/42. ギアロS2.png",
+        "destination": "characters/042_gearo/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "042_gearo",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/42. ギアロS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/42. ギアロS3.png",
+        "destination": "characters/042_gearo/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "043_fairno",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/43. フェアノ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/43. フェアノ S1.png",
+        "destination": "characters/043_fairno/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "043_fairno",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/43. フェアノ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/43. フェアノ S2.png",
+        "destination": "characters/043_fairno/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "043_fairno",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/43. フェアノ S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/43. フェアノ S3.png",
+        "destination": "characters/043_fairno/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "044_arcano",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/44. アーカノ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/44. アーカノ S1.png",
+        "destination": "characters/044_arcano/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "044_arcano",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/44. アーカノ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/44. アーカノ S2.png",
+        "destination": "characters/044_arcano/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "044_arcano",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/44. アーカノ S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/44. アーカノ S3.png",
+        "destination": "characters/044_arcano/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "045_luminoa",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/45. ルミノア S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/45. ルミノア S1.png",
+        "destination": "characters/045_luminoa/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "045_luminoa",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/45. ルミノア S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/45. ルミノア S2.png",
+        "destination": "characters/045_luminoa/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "045_luminoa",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/45. ルミノア S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/45. ルミノア S3.png",
+        "destination": "characters/045_luminoa/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "046_athlec",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/46. アスレク S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/46. アスレク S1.png",
+        "destination": "characters/046_athlec/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "046_athlec",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/46. アスレク S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/46. アスレク S2.png",
+        "destination": "characters/046_athlec/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "046_athlec",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/46. アスレク S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/46. アスレク S3.png",
+        "destination": "characters/046_athlec/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "047_mealne",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/47. ミールネ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/47. ミールネ S1.png",
+        "destination": "characters/047_mealne/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "047_mealne",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/47. ミールネ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/47. ミールネ S2.png",
+        "destination": "characters/047_mealne/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "047_mealne",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/47. ミールネ S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/47. ミールネ S3.png",
+        "destination": "characters/047_mealne/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "048_cultia",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/48. カルティアS1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/48. カルティアS1.png",
+        "destination": "characters/048_cultia/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "048_cultia",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/48. カルティアS2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/48. カルティアS2.png",
+        "destination": "characters/048_cultia/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "048_cultia",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/48. カルティアS3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/48. カルティアS3.png",
+        "destination": "characters/048_cultia/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "049_econova",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/49. エコノヴァ S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/49. エコノヴァ S1.png",
+        "destination": "characters/049_econova/S1.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "049_econova",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/49. エコノヴァ S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/49. エコノヴァ S2.png",
+        "destination": "characters/049_econova/S2.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "049_econova",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/49. エコノヴァ S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/49. エコノヴァ S3.png",
+        "destination": "characters/049_econova/S3.png",
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "050_sunprince",
+        "stage": "S1",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/50. サンプリンス S1.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/50. サンプリンス S1.png",
+        "destination": "characters/050_sunprince/S1.png",
+        "width": 1233,
+        "height": 1275,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "050_sunprince",
+        "stage": "S2",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/50. サンプリンス S2.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/50. サンプリンス S2.png",
+        "destination": "characters/050_sunprince/S2.png",
+        "width": 1214,
+        "height": 1295,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      },
+      {
+        "characterId": "050_sunprince",
+        "stage": "S3",
+        "sourceZip": "コツンズキャラ新キャラ先生専門家校長.zip",
+        "sourceMemberNFC": "コツンズキャラ新キャラ先生専門家校長/50. サンプリンス S3.png",
+        "sourceMemberDecoded": "コツンズキャラ新キャラ先生専門家校長/50. サンプリンス S3.png",
+        "destination": "characters/050_sunprince/S3.png",
+        "width": 1217,
+        "height": 1293,
+        "mode": "RGBA",
+        "filenameNumberMismatch": false
+      }
+    ]
+  }
+}
