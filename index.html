@@ -1453,7 +1453,7 @@
     #b-bump{font-size:16px}
   }
 </style>
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W12">');}}catch(e){}</script>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W13">');}}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
 </head>
@@ -7044,6 +7044,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W12";document.body.appendChild(ms);ws.src="world.js?v=W12";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W12";document.body.appendChild(ss);}</script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W13";document.body.appendChild(ms);ws.src="world.js?v=W13";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W13";document.body.appendChild(ss);}</script>
 </body>
 </html>

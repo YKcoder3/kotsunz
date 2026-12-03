@@ -259,14 +259,17 @@
   // 公式のリンク（上から順に出す）。url が空なら「準備中」
   const LINKS = [
     { k: "youtube", name: "YouTube", sub: "@コツンズ学園", url: "https://www.youtube.com/@%E3%82%B3%E3%83%84%E3%83%B3%E3%82%BA%E5%AD%A6%E5%9C%92" },
-    { k: "instagram", name: "Instagram", sub: "@kotunzgakuen", url: "https://www.instagram.com/kotunzgakuen/" },
+    { k: "instagram", name: "Instagram", sub: "@kotunzinformation", url: "https://www.instagram.com/kotunzinformation/" },
     { k: "tiktok", name: "TikTok", sub: "@kotunz.battle", url: "https://www.tiktok.com/@kotunz.battle" },
     { k: "web", name: "Website", sub: "ykcoder3.github.io/kotsunz", url: "https://ykcoder3.github.io/kotsunz/" },
     { k: "x", name: "X", sub: "", url: "" },
     { k: "facebook", name: "Facebook", sub: "", url: "" }
   ];
-  // YouTubeのおすすめ（ショート）。サムネイルは YouTube の画像をそのまま表示する（保存はしない）
-  const SHORTS = ["deWDeGkDbv8", "YpEjPYLBZKc", "LaFO3QW_3no", "c9CN-rEisec", "IrgcoEJoThQ"];
+  // YouTubeのおすすめ（ショート）。サムネイルは作者が用意した画像（assets/world/shorts/<動画ID>.webp）
+  const SHORTS = [
+    ["deWDeGkDbv8", "防災 171"], ["YpEjPYLBZKc", "暗算 48×19"], ["LaFO3QW_3no", "大きな数"],
+    ["c9CN-rEisec", "円安？円高？"], ["IrgcoEJoThQ", "利益率の分母"], ["TD_wgKNCSYI", "決算書の3つの表"]
+  ];
   const LICON = {
     youtube: '<svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z" fill="#fff"/></svg>',
     instagram: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16.3" cy="7.8" r="1.1" fill="#fff"/></svg>',
@@ -300,11 +303,9 @@
     ch.append(ic, tx, el("span", "wytgo", "チャンネルへ"));
     ch.addEventListener("click", () => openUrl(Y.url));
     const grid = el("div", "wshorts");
-    for(const id of SHORTS){
-      const a = el("button", "wshort"); a.type = "button"; a.setAttribute("aria-label", "ショート動画を見る");
-      const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
-      im.src = "https://i.ytimg.com/vi/" + id + "/oar2.jpg";
-      im.onerror = () => { im.onerror = null; im.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; a.classList.add("wide"); };
+    for(const [id, label] of SHORTS){
+      const a = el("button", "wshort"); a.type = "button"; a.setAttribute("aria-label", label + "（ショート動画を見る）");
+      const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = "assets/world/shorts/" + id + ".webp";
       a.append(im, el("span", "wsplay"));
       a.addEventListener("click", () => openUrl("https://youtube.com/shorts/" + id));
       grid.append(a);
