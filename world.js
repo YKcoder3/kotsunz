@@ -161,7 +161,7 @@
     const A = API(); if(!A || !cid) return;
     const wrap = el("div", "wdexwalk");
     const partner = A.partner(); const isP = partner && A.cid(partner) === cid;
-    if(isP){ wrap.append(el("span", null, "★ 相棒なので、いつもホームの広場を歩いています")); box.append(wrap); return; }
+    if(isP){ wrap.append(el("span", null, "★ 相棒（いつも広場にいます）")); box.append(wrap); return; }
     if(!owned){ wrap.append(el("span", null, "持っているキャラだけ、ホームの広場に出せます")); box.append(wrap); return; }
     const sel = walkSel(); const on = sel.includes(cid);
     const b = el("button", "btn small " + (on ? "ghost" : "primary"), on ? "広場からもどす" : "ホームの広場に出す");
@@ -252,22 +252,64 @@
   }
   function closePanel(){ if(!panelOpen) return; const p = panelOpen; panelOpen = null; if(p.onClose) try{ p.onClose(); }catch(e){} p.bg.remove(); }
   document.addEventListener("keydown", e => { if(e.key === "Escape") closePanel(); });
-  const note = t => el("p", "wnote", t);
+  // 説明の文は出しっぱなしにせず、ℹを押したときだけ出す
+  const note = t => { const w = el("div", "wnoteI"); if(window.kzInfo) w.append(window.kzInfo.btn(t)); return w; };
 
   // ---------- レッスン/エンタメ（噴水）。公式アカウントができたら URL を入れる ----------
-  const LINKS = {
-    instagram: "",   // 例 https://www.instagram.com/（コツンズのアカウント）
-    tiktok: "",      // 例 https://www.tiktok.com/@（コツンズのアカウント）
-    youtube: ""      // 例 https://www.youtube.com/@（コツンズのチャンネル）
+  // 公式のリンク（上から順に出す）。url が空なら「準備中」
+  const LINKS = [
+    { k: "youtube", name: "YouTube", sub: "@コツンズ学園", url: "https://www.youtube.com/@%E3%82%B3%E3%83%84%E3%83%B3%E3%82%BA%E5%AD%A6%E5%9C%92" },
+    { k: "instagram", name: "Instagram", sub: "@kotunzgakuen", url: "https://www.instagram.com/kotunzgakuen/" },
+    { k: "tiktok", name: "TikTok", sub: "@kotunz.battle", url: "https://www.tiktok.com/@kotunz.battle" },
+    { k: "web", name: "Website", sub: "ykcoder3.github.io/kotsunz", url: "https://ykcoder3.github.io/kotsunz/" },
+    { k: "x", name: "X", sub: "", url: "" },
+    { k: "facebook", name: "Facebook", sub: "", url: "" }
+  ];
+  // YouTubeのおすすめ（ショート）。サムネイルは YouTube の画像をそのまま表示する（保存はしない）
+  const SHORTS = ["deWDeGkDbv8", "YpEjPYLBZKc", "LaFO3QW_3no", "c9CN-rEisec", "IrgcoEJoThQ"];
+  const LICON = {
+    youtube: '<svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z" fill="#fff"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16.3" cy="7.8" r="1.1" fill="#fff"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24"><path d="M14 4v10.2a2.8 2.8 0 1 1-2.8-2.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 4c.4 2.4 2 4 4.4 4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M4.5 12h15M12 4.5c2.4 2.2 2.4 12.8 0 15M12 4.5c-2.4 2.2-2.4 12.8 0 15" fill="none" stroke="#fff" stroke-width="1.6"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" fill="#fff"/><circle cx="16" cy="10" r="2.4" fill="#fff"/><path d="M3.5 19c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5zM13.5 15.2c.8-.7 1.6-1 2.5-1 2.2 0 3.8 1.4 4.3 4.3h-5.4" fill="#fff"/></svg>'
   };
+  const openUrl = u => window.open(u, "_blank", "noopener");
   function openFun(){
     const P = panel("レッスン/エンタメ", SVG.fun);
-    const sec = (cap, items) => { const w = el("div", "wsec"); w.append(el("div", "wsech", cap)); for(const [k, name, sub] of items){ const b = el("button", "wlink wl-" + k); b.type = "button";
-      b.append(el("span", "wlt", name), el("small", null, LINKS[k] ? sub : sub + "（準備中）")); b.addEventListener("click", () => { if(LINKS[k]) window.open(LINKS[k], "_blank", "noopener"); else { const A = API(); if(A) A.toast("公式アカウントができたら、ここから開けます"); } }); w.append(b); } return w; };
-    P.body.append(
-      sec("エンターテインメント", [["instagram", "Instagram", "コツンズの写真・お知らせ"], ["tiktok", "TikTok", "コツンズのショート動画"]]),
-      sec("レッスン", [["youtube", "YouTube", "コツンズのクイズレッスン動画"]]),
-      note("いまは仮の設定です。公式アカウントのURLが決まったら world.js の LINKS に入れると、ここから開けるようになります。"));
+    const list = el("div", "wlinks");
+    for(const L of LINKS){
+      const b = el("button", "wlink2 wl-" + L.k + (L.url ? "" : " soon")); b.type = "button";
+      const ic = el("span", "wli"); ic.innerHTML = LICON[L.k];
+      const tx = el("span", "wlx"); tx.append(el("b", null, L.name)); if(L.sub) tx.append(el("small", null, L.sub));
+      b.append(ic, tx, el("span", "wlr", L.url ? "›" : "準備中"));
+      if(!L.url) b.disabled = true;
+      else b.addEventListener("click", () => L.k === "youtube" ? openYouTube(P) : openUrl(L.url));
+      list.append(b);
+    }
+    P.body.append(list);
+  }
+  function openYouTube(P){
+    const Y = LINKS[0];
+    P.body.textContent = ""; P.title.textContent = "YouTube";
+    P.back.hidden = false; P.back.onclick = () => { closePanel(); openFun(); };
+    const ch = el("button", "wytch"); ch.type = "button";
+    const ic = el("span", "wli"); ic.innerHTML = LICON.youtube;
+    const tx = el("span", "wlx"); tx.append(el("b", null, "コツンズ学園"), el("small", null, Y.sub));
+    ch.append(ic, tx, el("span", "wytgo", "チャンネルへ"));
+    ch.addEventListener("click", () => openUrl(Y.url));
+    const grid = el("div", "wshorts");
+    for(const id of SHORTS){
+      const a = el("button", "wshort"); a.type = "button"; a.setAttribute("aria-label", "ショート動画を見る");
+      const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+      im.src = "https://i.ytimg.com/vi/" + id + "/oar2.jpg";
+      im.onerror = () => { im.onerror = null; im.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; a.classList.add("wide"); };
+      a.append(im, el("span", "wsplay"));
+      a.addEventListener("click", () => openUrl("https://youtube.com/shorts/" + id));
+      grid.append(a);
+    }
+    P.body.append(ch, el("div", "wsech", "おすすめ"), grid);
   }
 
   // ---------- コ＋（ストア）。開発版なので本当の購入はしない ----------
@@ -277,7 +319,7 @@
     const items = [["コツcoin 100", "ちょっとだけ"], ["コツcoin 550", "+50 おまけ"], ["コツcoin 1,200", "+200 おまけ"], ["覚醒石 5こ", "覚醒に使う"]];
     const list = el("div", "wstore");
     for(const [n, d] of items){ const r = el("div", "wsitem"); const t = el("div", "wst"); t.append(el("b", null, n), el("small", null, d)); const b = el("button", "wsbuy", "準備中"); b.type = "button"; b.disabled = true; r.append(el("span", "wsico"), t, b); list.append(r); }
-    P.body.append(bal, list, note("ストアはまだ準備中です。開発版では本当のお金での購入はできません（ボタンは押せません）。コツcoinは今までどおり、対戦の順位でもらえます。"));
+    P.body.append(bal, list);
   }
 
   // ---------- マップ（位置情報 → コツンズの世界の地図に） ----------
@@ -288,12 +330,14 @@
     wrap.append(host);
     const ask = el("div", "wmapask");
     const go = el("button", "btn primary", "位置情報をつかって地図を出す"); go.type = "button";
-    const msg = el("p", null, "まわり約500mの道や公園の形を OpenStreetMap からもらって、コツンズの世界の絵にして描きます。そのとき地図サーバーにはだいたいの範囲が伝わりますが、ほかのプレイヤーには送りません。");
-    ask.append(el("b", null, "いる場所が、コツンズの世界になる"), msg, go);
+    const msg = el("p", "wmapmsg", "");
+    const hd = el("b", null, "いる場所が、コツンズの世界に");
+    if(window.kzInfo) hd.append(window.kzInfo.btn("まわり約500mの道や公園の形を OpenStreetMap からもらって、コツンズの絵にして描きます。そのとき地図サーバーには、だいたいの範囲が伝わります。ほかのプレイヤーには送りません。"));
+    ask.append(hd, go, msg);
     wrap.append(ask);
     const cards = el("div", "wmapcards");
-    for(const [t, d] of [["場所でコツン", "決まった場所に行くとコツンできる"], ["出会いコツン", "近くにいた人とあとでコツン"], ["近くのプレイヤー", "近くのコツンズプレイヤーと対戦"]]){ const c = el("div", "wmc"); c.append(el("b", null, t), el("small", null, d), el("span", "soon", "準備中")); cards.append(c); }
-    P.body.append(wrap, cards, note("試作です。地図の形は OpenStreetMap のデータから描いています。コツンスポットはお試しの飾りで、本物の場所や人ではありません。"));
+    for(const [t, d] of [["場所でコツン", "決まった場所でコツンして、その地の限定キャラゲット"], ["出会いコツン", "近くにいるコツンプレーヤーとコツンしてマッチング"]]){ const c = el("div", "wmc"); c.append(el("b", null, t), el("small", null, d), el("span", "soon", "準備中")); cards.append(c); }
+    P.body.append(wrap, cards);
     let alive = true;
     const draw = async (lat, lon) => {
       ask.classList.add("loading"); go.disabled = true; go.textContent = "世界をつくっています…";

@@ -320,7 +320,7 @@
   }
   function closePanel(){ const old = document.querySelector(".wpanel.wsoc"); if(old) old.remove(); view = null; dockShow(); }
   document.addEventListener("keydown", e => { if(e.key === "Escape" && view) closePanel(); });
-  const note = t => el("p", "wnote", t);
+  const note = t => { const w = el("div", "wnoteI"); if(window.kzInfo) w.append(window.kzInfo.btn(t)); return w; };   // 説明はℹの中
   function avatar(name, big){ const a = el("span", "wfav" + (big ? " big" : ""), (name || "?").slice(0, 1)); return a; }
   function refresh(){ if(!view) return; if(view.kind === "hub") openHub(); else if(view.kind === "contact") openContact(); else if(view.kind === "thread") openThread(view.fid, true); else if(view.kind === "sns") openSNS(view.tab, true); else if(view.kind === "call") renderCall(); }
   function unread(){ let n = Object.keys(ST.reqIn).length; for(const [fid, list] of Object.entries(ST.msgs)){ const s = ST.seen[fid] || 0; n += list.filter(m => !m.me && m.at > s).length; } return n; }
@@ -328,12 +328,12 @@
 
   // ---------- フレンドのトップ：3つの大きなえらぶもの ----------
   function openHub(){
-    const P = panel("フレンド", "wsoc"); view = { kind: "hub", P }; P.back.hidden = true;
+    const P = panel("フレンド", "wsoc"); view = { kind: "hub", P }; P.back.hidden = true; P.body.classList.add("whub");
     if(!ST.me){ P.body.append(el("div", "wempty", "じゅんび中です。少しまってね。")); return; }
     const opts = [
-      ["call", "コツンズコール", "みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ", () => openCall()],
-      ["contact", "コツンズコンタクト", "フレンドとDM・写真・電話", () => openContact()],
-      ["sns", "コツンズポスト", "フレンドやみんなのバトル結果・写真・学び", () => openSNS("friends")]
+      ["call", "コツンズコール", "10人まで集まれる通話", () => openCall()],
+      ["contact", "コツンズコンタクト", "DM・写真・電話", () => openContact()],
+      ["sns", "コツンズポスト", "バトル結果・写真・学び", () => openSNS("friends")]
     ];
     const live = liveParties();
     for(const [k, t, d, go] of opts){
@@ -741,7 +741,9 @@
     const acts2 = el("div", "wpacts");
     if(party.host === ST.me.id){ const gm = el("button", "btn hot small", "みんなでコツンズ対戦"); gm.type = "button"; gm.addEventListener("click", hostGame); acts2.append(gm); }
     const lv = el("button", "btn small wleave", "切る"); lv.type = "button"; lv.addEventListener("click", leaveCall); acts2.append(lv);
-    P.body.append(grid, acts, acts2, note((party.host === ST.me.id ? "あなたの部屋です。" : nm(party.names[party.host]) + "の部屋です。") + n + " / " + MAXP + "人。フレンドのフレンドも入れます。ビデオがオフのときは相棒キャラが出ます。"));
+    const st = el("div", "wroomst", (party.host === ST.me.id ? "あなたの部屋" : nm(party.names[party.host]) + "の部屋") + "　" + n + " / " + MAXP + "人");
+    if(window.kzInfo) st.append(window.kzInfo.btn("フレンドのフレンドも入れます。ビデオがオフのときは相棒キャラが出ます。"));
+    P.body.append(grid, acts, acts2, st);
   }
   function pickWave(){
     const fids = Object.keys(ST.friends).filter(f => !party.members.includes(f));

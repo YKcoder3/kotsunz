@@ -440,6 +440,8 @@
   .pc .pic svg{width:100%;height:100%}
   .pc .pic .egg{width:38px;height:44px}
   .pc .tx{min-width:0}
+  #l-players{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pc{min-width:0}
   .pc b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pc .kt{font-size:11px;font-weight:800;color:var(--sub)}
   .pc.ok .kt{color:var(--mint)}
@@ -1175,7 +1177,7 @@
   .spkeys.n2 .spk.named{padding:10px 10px;gap:8px}
   .spkeys.n2 .spk.named .spn b{font-size:14.5px}
   .spnone{color:rgba(255,255,255,.75);font-weight:800;font-size:13px;text-align:center;padding:14px}
-  /* ホームの「コツンズ自撮り」 */
+  /* ホームの「コツンズカメラ」 */
   .act.photo{display:flex;align-items:center;text-decoration:none;margin-top:12px;background:linear-gradient(180deg,#FF8AC0,#F0559C);color:#fff;box-shadow:0 5px 0 #C23A79}
   .act.photo .ai{font-size:24px;display:grid;place-items:center}
   .act.photo small{color:#fff;opacity:.92}
@@ -1412,8 +1414,46 @@
   .gpick.tsel{background:linear-gradient(180deg,#fff,#f4efff)}
   .pkline.ab{font-weight:800;color:#4B2FB8}
   @media (prefers-reduced-motion:reduce){.rs .abchip,.rs.tpick .pic{animation:none}}
+
+  /* ℹ（説明は押したときだけ） */
+  .ibtn{appearance:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;padding:0;border:0;border-radius:50%;background:#E6E1F2;color:#5B3FD0;font:italic 900 12px/1 Georgia,serif;vertical-align:2px;cursor:pointer;flex:none}
+  .ibtn:active{transform:scale(.92)}
+  .ipop{position:fixed;z-index:200;background:#241b49;color:#fff;font-size:12.5px;line-height:1.6;padding:10px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:ipop .15s ease-out}
+  @keyframes ipop{from{opacity:0;transform:translateY(-4px)}}
+  /* ロビー */
+  #s-lobby .dock .status{flex:1 1 100%;display:flex;justify-content:center;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #s-lobby .dock{background:linear-gradient(rgba(220,210,246,0),#DCD2F6 22%)!important}
+  .dock .status .ibtn{margin-left:6px}
+  .pc .kt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc .tx{min-width:0}
+  #l-players{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pc{min-width:0}
+  #l-gmode-seg button,#l-count-seg button{white-space:nowrap;font-size:13.5px;padding-left:4px;padding-right:4px}
+  .lbl{display:flex;align-items:center}
+  .gsumrow{display:flex;align-items:center;gap:4px;margin-top:14px}
+  .gsumrow .lbl{margin:0}
+  .gquick{margin-left:auto;display:flex;gap:6px}
+  .gquick button{appearance:none;border:0;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;padding:6px 12px;border-radius:999px;background:#ECE8F5;color:#3d2f73;cursor:pointer}
+  .gquick button[aria-pressed="true"]{background:#241b49;color:#fff}
+  #l-genres > .cat:first-child{margin-top:6px}
+  /* 生まれた画面の × */
+  .ovx{position:absolute;top:calc(10px + var(--st,0px));right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+  /* ホームの相棒：名前・S・Lvだけ */
+  .partner .pn{display:flex;align-items:center;gap:8px}
+  .partner .pn .sbadge{font-size:11px}
+  h2 .ibtn{vertical-align:4px}
+
+  /* 小さいスマホ（iPhone SE など） */
+  .gsumrow .lbl{white-space:nowrap}
+  @media (max-width:360px){
+    #l-gmode-seg button,#l-count-seg button,#l-cpu-seg button{font-size:12px;padding-left:2px;padding-right:2px}
+    .gquick button{padding:6px 9px;font-size:12px}
+    .gsumrow .lbl{font-size:13px}
+    #s-lobby .lbump h3, #s-lobby h3{font-size:16px!important;letter-spacing:0}
+    #b-bump{font-size:16px}
+  }
 </style>
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W11">');}}catch(e){}</script>
+<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W12">');}}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
 </head>
@@ -1475,9 +1515,9 @@
     <div class="partner" id="home-me"></div>
     <div class="cap" style="margin-top:2px">バトル</div>
     <div class="actions">
-      <button class="act primary" id="b-friend"><span class="ai"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm8 0a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zM1 20c0-3.9 3.1-7 7-7s7 3.1 7 7v1H1zm15.5-6.9c3.6.3 6.5 2.9 6.5 6.4V21h-6v-1c0-2.6-1-5-2.6-6.6.7-.2 1.4-.3 2.1-.3z"/></svg></span><span class="at"><b>友達と対戦</b><small>部屋を作る・コードで入る（最大10人）</small></span></button>
-      <button class="act blue" id="b-online"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.9 1.2 1.6 2.6 2 4h-4c.4-1.4 1.1-2.8 2-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9C8.9 5.3 8.4 6.6 8.1 8zM12 20c-.9-1.2-1.6-2.6-2-4h4c-.4 1.4-1.1 2.8-2 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg></span><span class="at"><b>ランク戦（オンライン）</b><small>ジャンルをえらんで、全国のだれかと対戦</small></span></button>
-      <button class="act ghost" id="b-demo"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 1 3.7V7h4a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h4V5.7A2 2 0 0 1 12 2zM9 11.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span><span class="at"><b>コンピューター対戦</b><small>CPU 3人と練習（コインはなし）</small></span></button>
+      <button class="act primary" id="b-friend"><span class="ai"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm8 0a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zM1 20c0-3.9 3.1-7 7-7s7 3.1 7 7v1H1zm15.5-6.9c3.6.3 6.5 2.9 6.5 6.4V21h-6v-1c0-2.6-1-5-2.6-6.6.7-.2 1.4-.3 2.1-.3z"/></svg></span><span class="at"><b>友達と対戦</b><small>部屋を作る・コードで入る</small></span></button>
+      <button class="act blue" id="b-online"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.9 1.2 1.6 2.6 2 4h-4c.4-1.4 1.1-2.8 2-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9C8.9 5.3 8.4 6.6 8.1 8zM12 20c-.9-1.2-1.6-2.6-2-4h4c-.4 1.4-1.1 2.8-2 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg></span><span class="at"><b>ランク戦（オンライン）</b><small>全国のだれかと対戦</small></span></button>
+      <button class="act ghost" id="b-demo"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 1 3.7V7h4a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h4V5.7A2 2 0 0 1 12 2zM9 11.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span><span class="at"><b>コンピューター対戦</b><small>CPU 3人と練習</small></span></button>
     </div>
     <div class="tiles four">
       <button class="tile gacha" id="b-gacha"><span class="tic">🎁</span><b>ガチャ</b><small id="t-gacha"></small><span class="badge" id="t-ticket" hidden>無料</span></button>
@@ -1485,7 +1525,7 @@
       <button class="tile dex" id="b-dex"><span class="tic">📖</span><b>図鑑</b><small id="t-dex"></small></button>
       <button class="tile prof" id="b-prof"><span class="tic">🏅</span><b>称号</b><small id="t-prof"></small></button>
     </div>
-    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261201b"><span class="ai">📸</span><span class="at"><b>コツンズ自撮り</b><small>キャラといっしょに、内カメ・外カメで写真をとる</small></span></a>
+    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261201b"><span class="ai">📸</span><span class="at"><b>コツンズカメラ</b><small>キャラと写真をとる</small></span></a>
     <div class="status" id="home-status"></div>
     <div class="homefoot"><span id="home-rec"></span><button class="linkbtn" id="b-about">このアプリについて</button></div>
   </section>
@@ -1497,7 +1537,6 @@
       <div class="gm-top">KOTSUNZ</div>
       <div class="gmachine"><div class="gglobe"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gbody"><div class="gknob"></div><div class="gslot"></div></div></div>
       <div class="gtitle">コツンズ ガチャ</div>
-      <div class="gsub">コツンズ学園の50種から、S1（はじめの形）が出るよ</div>
     </div>
     <div class="muted center" id="ga-own"></div>
     <button class="gbtn ticket" id="b-gat" hidden><b>はじめての無料ガチャ（1回）</b><small></small></button>
@@ -1505,18 +1544,16 @@
       <button class="gbtn" id="b-ga1"><b>1回ひく</b><span class="cost" id="ga-cost1"></span></button>
       <button class="gbtn ten" id="b-ga10"><b>10回ひく</b><span class="cost" id="ga-cost10"></span></button>
     </div>
-    <div class="muted center small" id="ga-pity"></div>
-    <button class="linkbtn" id="b-rates">排出率・キャラ別の確率・注意事項</button>
-    <p class="note">コツcoinは友達対戦・ランク戦の順位でもらえます（N人なら1位はNコイン…最下位は1コイン。ランク戦は2倍）。覚醒石は称号とランク戦のシーズン報酬で手に入ります。このバージョンは無料の体験版で、お金での購入はありません。レア度で対戦の強さは変わりません。</p>
+    <div class="muted center small" id="ga-pity" hidden></div>
+    <button class="linkbtn" id="b-rates">排出率</button>
   </section>
 
   <!-- 持っているキャラ -->
   <section id="s-chars" hidden>
     <div class="hbar"><button class="back" data-home>‹ ホーム</button><div class="hright"><span class="stonechip" id="ch-stone"></span><span id="ch-coin"></span></div></div>
-    <h2>キャラ <small class="muted" id="ch-count"></small></h2>
+    <h2>キャラ <small class="muted" id="ch-count"></small><span data-info="覚醒石か、同じキャラの被りで覚醒（S1→S2→S3）できます。キャラをタップすると、くわしく見られます。"></span></h2>
     <div class="seg small" id="ch-sort"><button data-s="rarity">レア度順</button><button data-s="level">Lv順</button><button data-s="new">新しい順</button></div>
-    <p class="muted small">覚醒石か、同じキャラの被りで覚醒（S1→S2→S3）できます。タップでくわしく。</p>
-    <div class="kgrid" id="ch-grid"></div>
+        <div class="kgrid" id="ch-grid"></div>
   </section>
 
   <!-- 図鑑 -->
@@ -1537,7 +1574,7 @@
       <p class="muted" id="mm-count"></p>
       <button class="btn ghost small" id="b-mm-cancel">やめる</button>
       <button class="btn small" id="b-mm-cpu" hidden>待っている間、コンピューターと練習する</button>
-      <p class="note">見知らぬ人と対戦します。相手に見えるのはニックネームとキャラだけです。本名はニックネームに入れないでね。</p>
+      <p class="note">相手に見えるのはニックネームとキャラだけ。本名は入れないでね。</p>
     </div>
   </section>
 
@@ -1551,10 +1588,10 @@
     <div class="onlinebn" id="l-online" hidden><b id="l-online-q">ランク戦</b><span>人数がそろったら自動で始まります</span></div>
     <div class="bump" id="l-bump">
       <div class="flash" id="l-flash"></div>
-      <h3>近くの人とスマホを<em>コツン！</em></h3>
+      <h3>近くの人とスマホを<em>コツン！</em><span data-info="近くの人とスマホを軽くコツンとぶつけます。センサーが使えないときは、2人で同時に「コツンした！」を押します。"></span></h3>
       <div class="bhero"><img src="assets/ui/lobby_hero.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="phones"><div class="ph l"></div><div class="ph r"></div></div></div>
       <div class="ok" id="l-bumpok">まだコツンしていません</div>
-      <button class="btn small glossy" id="b-bump">✦ コツンした！<small>（2人で同時に押す）</small> ✦</button>
+      <button class="btn small glossy" id="b-bump">✦ コツンした！ ✦</button>
     </div>
     <div class="pgrid" id="l-players"></div>
     <div class="mine" id="l-me"></div>
@@ -1613,6 +1650,7 @@
 
 <div class="toast" id="toast"></div>
 <div class="ov birth" id="birth" hidden>
+  <button class="ovx" id="b-birth-x" type="button" aria-label="閉じる">×</button>
   <div class="bfx" id="bi-fx"></div>
   <div class="bglow"></div>
   <div class="bfrom" id="bi-from"></div>
@@ -1665,20 +1703,17 @@
 <div class="sheet tall" id="sh-genre">
   <div class="shhead"><h2>ジャンル・問題数</h2><button class="xbtn" data-close>決定</button></div>
   <div id="l-host-box">
-  <p class="lbl">問題数</p>
+  <p class="lbl">問題数<span data-info="「KOまで」は、ほかの全員がKOされるまで続きます（最大40問）。"></span></p>
   <div class="seg" id="l-count-seg"><button data-n="5">5問</button><button data-n="10">10問</button><button data-n="15">15問</button><button data-n="0">KOまで</button></div>
-  <p class="muted small" id="l-br-note" style="margin:4px 2px 0">「KOまで」はほかの全員がKOされるまで続くサバイバル（最大40問）</p>
   <div id="l-cpu-box" hidden><p class="lbl">CPUの強さ</p>
   <div class="seg" id="l-cpu-seg"><button data-lv="easy">よわい</button><button data-lv="normal">ふつう</button><button data-lv="hard">つよい</button></div></div>
-  <p class="lbl" style="margin-top:12px">ジャンルの決め方</p>
+  <p class="lbl" style="margin-top:12px" id="l-gmode-lbl">ジャンルの決め方</p>
   <div class="seg" id="l-gmode-seg"><button data-m="mix">みんな＋ランダム</button><button data-m="random">完全ランダム</button><button data-m="all">全ジャンル</button></div>
-  <p class="setnote" id="l-gmode-note"></p>
   </div>
   <div id="l-jam-box" hidden><p class="lbl" style="margin-top:12px">KOされた人の「おじゃま」</p>
   <div class="seg" id="l-jam-seg"><button data-j="1">あり</button><button data-j="0">なし</button></div>
   <p class="setnote">KOされた人が1試合に1回だけ、生きている人をえらんで「おじゃま」できます。えらばれた人は、次の問題の選択肢が2秒見えなくなります。</p></div>
-  <div class="row" style="margin-top:12px"><p class="lbl" style="margin:0;align-self:center" id="l-genre-sum"></p></div>
-  <p class="setnote" style="margin-top:0">それぞれが出してほしいジャンルをえらびます（いくつでもOK）。2問目からは、いちばんHPが少ない人が次のジャンルをえらべます。</p>
+  <div class="gsumrow"><p class="lbl" id="l-genre-sum"></p><span data-info="出してほしいジャンルを、ひとりひとりがえらびます（いくつでもOK）。2問目からは、いちばんHPが少ない人が次のジャンルをえらべます。"></span><span class="gquick"><button type="button" id="b-g-all">全部</button><button type="button" id="b-g-none">おまかせ</button></span></div>
   <div id="l-genres"></div>
 </div>
 
@@ -1765,12 +1800,11 @@
 
 <!-- 友達と対戦 -->
 <div class="sheet" id="sh-friend">
-  <div class="shhead"><h2>友達と対戦</h2><button class="xbtn" data-close>閉じる</button></div>
+  <div class="shhead"><h2>友達と対戦<span data-info="ゲームを始めるには、近くの人とスマホをコツンします。同じ相手とは1日1回、2人にキャラが生まれます。"></span></h2><button class="xbtn" data-close>閉じる</button></div>
   <button class="btn primary" id="b-create">部屋を作る（ホスト）</button>
   <p class="muted center">または、友達の部屋コードを入れる</p>
   <input class="text codein" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" autocomplete="off">
   <button class="btn" id="b-join">コードで入る</button>
-  <p class="note">ゲームを始めるには、近くの人とスマホをコツンしてね。同じ相手とは1日1回、2人にキャラが生まれます。</p>
 </div>
 
 <!-- キャラ詳細 -->
@@ -1811,10 +1845,8 @@
 
 <!-- ランク戦のジャンルえらび -->
 <div class="sheet tall" id="sh-ranked">
-  <div class="shhead"><h2>ランク戦</h2><button class="xbtn" data-close>閉じる</button></div>
-  <p class="muted">ジャンルをえらんで、同じジャンルを待っている人と対戦します。1位は+30pt、最下位は−30pt。divisionが上がると、シーズン報酬で覚醒石がもらえます。毎月1日に新シーズン（ポイントは半分に）。</p>
+  <div class="shhead"><h2>ランク戦<span data-info="ジャンルをえらんで、同じジャンルを待っている人と対戦します。1位は+30pt、最下位は−30pt。divisionが上がると、シーズン報酬で覚醒石がもらえます。毎月1日に新シーズン（ポイントは半分に）。 記録はこのスマホの中に保存されます（全国ランキングではありません）。"></span></h2><button class="xbtn" data-close>閉じる</button></div>
   <div class="rqlist" id="rq-list"></div>
-  <p class="note">記録はこのスマホの中に保存されます（サーバーがないので、全国ランキングではありません）。</p>
 </div>
 
 <!-- プロフィール -->
@@ -4867,6 +4899,7 @@
   function statBars(c){ const i = isK(c) ? instById(c.id) : null; return i ? xpBar(i) : el("div", "muted", "Lv" + lvl(c)); }
 
   let birthT = null;
+  function closeBirth(){ clearTimeout(birthT); $("birth").hidden = true; }
   function revealBirth(){
     const ov = $("birth"); if(ov.hidden || !ov.classList.contains("wait")) return;
     clearTimeout(birthT);
@@ -4941,7 +4974,7 @@
       tx.append(nm);
       if(p.title) tx.append(el("div", "ptitle", p.title));
       if(L.online) tx.append(divBadge(num(p.rp, 0, 1e6), true));
-      else tx.append(el("div", "kt", (p.bumps ? "コツン ✓" + p.bumps : "コツン待ち") + (L.gsel ? (n => n ? "・ジャンル" + n : "・おまかせ")(((L.gsel.find(x => x[0] === p.id) || [0, 0])[1])) : "")));
+      else tx.append(el("div", "kt", (p.bumps ? "コツン✓" : "コツン待ち") + (L.gsel ? (n => n ? "・" + n + "ジャンル" : "・おまかせ")(((L.gsel.find(x => x[0] === p.id) || [0, 0])[1])) : "")));
       if(p.host || p.cpu || p.id === myId) row.append(el("span", "tagmini", p.id === myId ? "あなた" : p.host ? "ホスト" : "CPU"));
       row.append(pic, tx); list.appendChild(row);
     }
@@ -4953,11 +4986,8 @@
     {
       const gbox = $("l-genres"), mine = new Set(myGenres());
       if(!gbox.childElementCount){
-        const all = el("div", "row"); all.style.margin = "4px 0";
-        const bAll = el("button", "btn ghost small", "全部えらぶ"), bNone = el("button", "btn ghost small", "えらばない（おまかせ）");
-        bAll.addEventListener("click", () => setMyGenres(Object.keys(GENRES)));
-        bNone.addEventListener("click", () => setMyGenres([]));
-        all.append(bAll, bNone); gbox.append(all);
+        $("b-g-all").onclick = () => setMyGenres(Object.keys(GENRES));
+        $("b-g-none").onclick = () => setMyGenres([]);
         for(const [label, keys] of GENRE_GROUPS){
           const cat = el("button", "cat catbtn", label); cat.dataset.group = label;
           cat.addEventListener("click", () => { const cur = new Set(myGenres()); const on = keys.every(g => cur.has(g)); for(const g of keys) on ? cur.delete(g) : cur.add(g); setMyGenres([...cur]); });
@@ -4968,22 +4998,23 @@
         }
       }
       for(const c of gbox.querySelectorAll(".catbtn")){ const keys = (GENRE_GROUPS.find(x => x[0] === c.dataset.group) || [0, []])[1]; c.textContent = c.dataset.group + "　" + (keys.every(g => mine.has(g)) ? "（まとめて外す）" : "（まとめてえらぶ）"); }
-      $("l-genre-sum").textContent = mine.size ? "あなたのジャンル " + mine.size + "個" : "あなたのジャンル：おまかせ";
+      $("l-genre-sum").textContent = mine.size ? "あなたのジャンル " + mine.size : "あなたのジャンル";
+      $("b-g-all").setAttribute("aria-pressed", mine.size === Object.keys(GENRES).length ? "true" : "false"); $("b-g-none").setAttribute("aria-pressed", mine.size ? "false" : "true");
       for(const b of gbox.querySelectorAll(".chip")) b.setAttribute("aria-pressed", mine.has(b.dataset.g) ? "true" : "false");
       $("l-host-box").hidden = !isHost;
     }
     if(isHost){
       for(const b of $("l-count-seg").children) b.setAttribute("aria-pressed", +b.dataset.n === L.count ? "true" : "false");
       for(const b of $("l-gmode-seg").children) b.setAttribute("aria-pressed", b.dataset.m === (L.gmode || "mix") ? "true" : "false");
-      $("l-gmode-note").textContent = { mix: "みんながえらんだジャンルに、だれもえらんでいないジャンルを少しまぜます。", random: "全ジャンルからランダムに12ジャンル。", all: "全ジャンルから出題します。" }[L.gmode || "mix"];
+      setInfo($("l-gmode-lbl"), { mix: "みんながえらんだジャンルに、だれもえらんでいないジャンルを少しまぜます。", random: "全ジャンルからランダムに12ジャンル。", all: "全ジャンルから出ます。" }[L.gmode || "mix"]);
       $("l-cpu-box").hidden = !L.demo;
       for(const b of $("l-cpu-seg").children) b.setAttribute("aria-pressed", b.dataset.lv === (L.cpuLv || "normal") ? "true" : "false");
       $("l-jam-box").hidden = true;
       const why = canStart();
       $("b-start").disabled = !!why;
-      $("l-status").textContent = why || "全員そろいました。スタートできます！";
+      $("l-status").textContent = why || "スタートできます"; setInfo($("l-status"), "");
       if(L.online){ $("b-start").hidden = true; $("l-status").textContent = "対戦相手を待っています…（自動で始まります）"; }
-      else if(L.demo && !why) $("l-status").textContent = "スタートできます！（CPUとコツンすると、1日1回キャラが生まれます）";
+      else if(L.demo && !why) setInfo($("l-status"), "CPUとコツンすると、1日1回キャラが生まれます。");
     }else{
       $("l-status").textContent = L.online ? "まもなく始まります…" : "ホストがスタートするのを待っています…";
     }
@@ -5941,9 +5972,8 @@
     $("b-ga1").disabled = S.col.coins < KCFG.gacha.single; $("b-ga10").disabled = S.col.coins < KCFG.gacha.ten;
     const fb = $("b-gat"); fb.hidden = !starterOpen();
     fb.querySelector("b").textContent = "はじめての無料ガチャ（1回）";
-    fb.querySelector("small").textContent = S.col.starter.first ? "コツンで仲間になったキャラ以外から1体" : "S1のキャラが1体仲間になる";
+    fb.querySelector("small").textContent = "1回だけ無料";
     $("ga-stone").innerHTML = STONE_SVG + "覚醒石 " + S.col.stones;
-    $("ga-pity").textContent = "出るのはS1だけ。持っているキャラが出たら「被り」になり、覚醒に使えます";
     const own = S.col.inst.length;
     $("ga-own").textContent = "集めたキャラ " + own + " / " + KIDS.length + "種";
   }
@@ -6036,7 +6066,7 @@
     }
     info.append(
       item(AB_ICON[m.ab] || "★", "能力「" + a.name + "」", abBox, "skill"),
-      item("📘", m.subjectMeaning + "：" + m.subject, "プロフィールの情報です（バトルの強さには関係ありません）"),
+      item("📘", m.subjectMeaning, m.subject),
       item("💬", "性格", m.personality));
     if(!owned) info.querySelectorAll(".tr").forEach(n => n.classList.add("ro"));
     return info;
@@ -6066,13 +6096,12 @@
     // 覚醒
     const evo = el("div", "evobox");
     const es = evoState(i);
-    if(es.max) evo.append(el("b", null, "最終形態（S3）です！"), el("div", "muted small", "被りは " + i.dup + "体。コインや覚醒石には変わりません"));
+    if(es.max) evo.append(el("b", null, "S3（最終形態）"), el("div", "muted small", "被り " + i.dup + "体"));
     else{
-      evo.append(el("b", null, "S" + es.to + "へ覚醒（どちらか一方で払います）"));
+      const eh = el("b", null, "S" + es.to + "へ覚醒"); eh.append(ibtn("覚醒石か、同じキャラの被りの、どちらか一方で払います（まぜては払えません）。覚醒石は称号やランク戦のシーズン報酬で、被りはガチャやコツンで同じキャラが出るとふえます。")); evo.append(eh);
       for(const w of es.routes) evo.append(el("div", "chk" + (w.ok ? " ok" : ""), (w.ok ? "✓ " : "・") + (w.key === "stone" ? "覚醒石 " + w.need + "個（いま " + w.have + "個）" : "同じキャラの被り " + w.need + "体分（いま " + w.have + "体）")));
       const b = el("button", "btn primary small", es.ok ? "覚醒する" : "素材をあつめよう"); b.disabled = !es.ok; b.addEventListener("click", () => openEvo(i.iid));
       evo.append(b);
-      if(!es.ok) evo.append(el("div", "muted small", "覚醒石は称号・ランク戦のシーズン報酬で手に入ります。被りはガチャやコツンで同じキャラが出るとふえます。石と被りをまぜては払えません。"));
     }
     // ボタン
     const row = el("div", "row");
@@ -6086,7 +6115,7 @@
     const bName = el("button", "btn ghost small", "名前");
     bName.addEventListener("click", () => openRename(kFighter(i)));
     row2.append(bFav, bName);
-    box.append(top, line, row, row2, evo, kInfo(m, i.st, true), el("p", "note", "入手 " + new Date(i.at).toLocaleDateString("ja-JP") + "・このキャラで正解 " + i.kc + "問"));
+    box.append(top, line, row, row2, evo, kInfo(m, i.st, true), el("p", "note", "入手 " + new Date(i.at).toLocaleDateString("ja-JP") + "・正解 " + i.kc + "問"));
     if(window.KZ_HOOK && KZ_HOOK.dex) try{ KZ_HOOK.dex(box, i.cid, 1); }catch(e){}
     openSheetEl("sh-kdetail");
   }
@@ -6111,8 +6140,8 @@
     if(way === "dup") cost.append(el("b", null, "被り × " + es.need), el("span", null, "（いま" + i.dup + "体 → " + (i.dup - es.need) + "体。覚醒石は " + S.col.stones + "個のまま）"));
     else{ cost.innerHTML = STONE_SVG; cost.append(el("b", null, "× " + es.need), el("span", null, "（いま" + S.col.stones + "個 → " + (S.col.stones - es.need) + "個。被りは " + i.dup + "体のまま）")); }
     const m = KMASTER[i.cid];
-    box.append(pv, el("p", "lbl center", m.name + " " + STAGE_LABEL[i.st] + " → " + STAGE_LABEL[es.to]), el("p", "muted center small", "使う素材をえらんでください（まぜては払えません）"), sw, cost,
-      el("p", "muted center", "能力「" + ABIL[m.ab].name + "」が「" + abEffect(m.ab, es.to) + "」になります。レベルと名前はそのまま。かならず成功し、もとには戻せません。"));
+    box.append(pv, el("p", "lbl center", m.name + " " + STAGE_LABEL[i.st] + " → " + STAGE_LABEL[es.to]), sw, cost,
+      el("p", "muted center small", "「" + ABIL[m.ab].name + "」" + abEffect(m.ab, es.to)));
     const go = el("button", "btn primary", "覚醒する"); go.id = "b-evo-go";
     go.addEventListener("click", () => {
       go.disabled = true;
@@ -6527,7 +6556,56 @@
   // =====================================================================
   // シート（下から出る画面）と、入力・確認の小さな画面
   // =====================================================================
-  function openSheetEl(id){ closeSheets(true); $("shbg").classList.add("on"); $(id).classList.add("on"); }
+  function openSheetEl(id){ closeSheets(true); $("shbg").classList.add("on"); const sh = $(id); sh.style.transform = ""; sh.scrollTop = 0; sh.classList.add("on"); }
+  // ℹ：説明は、押したときだけ小さな吹き出しで出す
+  let ipop = null;
+  function infoPop(anchor, text){
+    if(ipop){ const same = ipop.anchor === anchor; ipop.el.remove(); ipop = null; if(same) return; }
+    if(!text) return;
+    const p = el("div", "ipop"); p.textContent = text; document.body.append(p);
+    const r = anchor.getBoundingClientRect(), w = Math.min(300, innerWidth - 24);
+    p.style.width = w + "px"; p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+    const below = r.bottom + 8, h = p.offsetHeight;
+    p.style.top = (below + h < innerHeight - 8 ? below : Math.max(8, r.top - h - 8)) + "px";
+    ipop = { el: p, anchor };
+  }
+  document.addEventListener("pointerdown", e => { if(ipop && !e.target.closest(".ipop, .ibtn")){ ipop.el.remove(); ipop = null; } }, true);
+  window.addEventListener("scroll", () => { if(ipop){ ipop.el.remove(); ipop = null; } }, true);
+  function ibtn(text){ const b = el("button", "ibtn", "i"); b.type = "button"; b.setAttribute("aria-label", "説明"); b.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); infoPop(b, typeof text === "function" ? text() : b.dataset.t || text); }); return b; }
+  function setInfo(host, text){ let b = host.querySelector(":scope > .ibtn"); if(!text){ if(b) b.remove(); return; } if(!b){ b = ibtn(""); host.append(b); } b.dataset.t = text; }
+  window.kzInfo = { btn: ibtn, pop: infoPop };
+  for(const n of document.querySelectorAll("[data-info]")){ const b = ibtn(n.dataset.info); n.replaceWith(b); }
+  // シートは上のほうを下にスワイプすると閉じる
+  (() => {
+    let d = null;
+    document.addEventListener("touchstart", e => { const sh = e.target.closest && e.target.closest(".sheet.on"); if(!sh || e.touches.length !== 1) return; if(sh.scrollTop > 2 && !e.target.closest(".shhead")) return; d = { sh, y: e.touches[0].clientY, x: e.touches[0].clientX, dy: 0, t: performance.now(), on: false }; }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if(!d) return; const dy = e.touches[0].clientY - d.y, dx = e.touches[0].clientX - d.x;
+      if(!d.on){ if(dy > 8 && dy > Math.abs(dx) && (d.sh.scrollTop <= 2)) d.on = true; else if(dy < -4 || Math.abs(dx) > 12){ d = null; return; } else return; }
+      e.preventDefault(); d.dy = Math.max(0, dy); d.sh.style.transition = "none"; d.sh.style.transform = "translate(-50%," + d.dy + "px)";
+    }, { passive: false });
+    const end = () => { if(!d) return; const x = d; d = null; if(!x.on) return; x.sh.style.transition = ""; const fast = x.dy / Math.max(1, performance.now() - x.t) > .6;
+      if(x.dy > 90 || (fast && x.dy > 30)){ x.sh.style.transform = ""; closeSheets(); } else x.sh.style.transform = ""; };
+    document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  })();
+  // スマホの「戻る」：開いているもの（シート・パネル・生まれた画面）をひとつ閉じる
+  (() => {
+    let pushed = false, skip = false, raf = 0;
+    const topOpen = () => document.querySelector(".ipop") || document.querySelector(".wpanel") || document.querySelector(".wmodal:not([hidden])") || document.querySelector("#birth:not([hidden])") || document.querySelector(".sheet.on");
+    const closeTop = () => {
+      const t = topOpen(); if(!t) return;
+      if(t.classList.contains("ipop")){ t.remove(); ipop = null; return; }
+      if(t.classList.contains("wpanel")){ const bk = t.querySelector(".wpback:not([hidden])"); (bk && getComputedStyle(bk).display !== "none" ? bk : t.querySelector(".wx")).click(); return; }
+      if(t.classList.contains("wmodal")){ const x = t.querySelector(".wx"); if(x) x.click(); else t.hidden = true; return; }
+      if(t.id === "birth"){ closeBirth(); return; }
+      closeSheets();
+    };
+    const check = () => { raf = 0; const open = !!topOpen();
+      if(open && !pushed){ try{ history.pushState({ kzov: 1 }, ""); pushed = true; }catch(e){} }
+      else if(!open && pushed){ pushed = false; if(history.state && history.state.kzov){ skip = true; history.back(); } } };
+    new MutationObserver(() => { if(!raf) raf = requestAnimationFrame(check); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+    window.addEventListener("popstate", () => { if(skip){ skip = false; return; } pushed = false; closeTop(); if(!raf) raf = requestAnimationFrame(check); });
+  })();
   function closeSheets(keepXfer){
     for(const e of document.querySelectorAll(".sheet.on")) e.classList.remove("on");
     $("shbg").classList.remove("on");
@@ -6826,14 +6904,13 @@
       const pic = el("div", "pic"); pic.innerHTML = drawCreature(f);
       const tx = el("div", "tx");
       const nm = el("div", "pn"); nm.append(el("b", null, nameOf(f)));
-      const badges = el("div", "badges");
-      badges.append(rarityBadge(KMASTER[f.cid].rarity), roleBadge(KMASTER[f.cid].rarity), el("span", "sbadge", STAGE_LABEL[f.st]));
-      tx.append(el("div", "cap", "いっしょに戦うキャラ"), nm, badges, el("div", "pl2", (AB_ICON[KMASTER[f.cid].ab] || "") + "能力「" + ABIL[KMASTER[f.cid].ab].name + "」"), statBars(f));
+      nm.append(el("span", "sbadge", STAGE_LABEL[f.st]));
+      tx.append(el("div", "cap", "相棒"), nm, statBars(f));
       box.append(pic, tx);
       box.onclick = () => openDetail(f);
     }else{
       box.className = "partner empty"; box.onclick = null;
-      const tx = el("div", "tx"); tx.append(el("b", null, "まだキャラがいません"), el("div", "pl2", "ガチャをひくか、近くの人とスマホをコツンすると仲間になるよ。"));
+      const tx = el("div", "tx"); tx.append(el("b", null, "まだキャラがいません"), el("div", "pl2", "ガチャかコツンで仲間に"));
       box.append(el("div", "egg big"), tx);
     }
     $("t-gacha").textContent = coinFmt(S.col.coins) + "コイン"; $("t-ticket").hidden = !starterOpen();
@@ -6902,6 +6979,7 @@
   $("b-invite").addEventListener("click", () => openSheetEl("sh-invite"));
   $("l-set").addEventListener("click", () => { if(VS.lobby && !VS.lobby.online) openSheetEl("sh-genre"); });
   $("l-gmode-seg").addEventListener("click", e => { const b = e.target.closest("button"); if(b && H && GMODES[b.dataset.m] && H.phase === "lobby"){ H.gmode = b.dataset.m; S.gmode = H.gmode; save(); pushLobby(); } });
+  $("b-birth-x").addEventListener("click", e => { e.stopPropagation(); closeBirth(); });
   $("birth").addEventListener("click", e => { if($("birth").classList.contains("wait")){ revealBirth(); return; } if(e.target.closest && e.target.closest("#bi-desc")) return; if(e.target.id === "b-birth-name"){ const i = instById($("birth").dataset.id); $("birth").hidden = true; if(i) openRename(kFighter(i)); return; } $("birth").hidden = true; });
   for(const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => closeSheets());
   $("shbg").addEventListener("click", () => closeSheets());
@@ -6966,6 +7044,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W11";document.body.appendChild(ms);ws.src="world.js?v=W11";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W11";document.body.appendChild(ss);}</script>
+<script>if(document.documentElement.classList.contains("world")){var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W12";document.body.appendChild(ms);ws.src="world.js?v=W12";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W12";document.body.appendChild(ss);}</script>
 </body>
 </html>
