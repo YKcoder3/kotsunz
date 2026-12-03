@@ -1453,32 +1453,95 @@
     #b-bump{font-size:16px}
   }
 </style>
+<link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
+<link rel="stylesheet" href="styles/title.css?v=T25">
 <script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W13">');}}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
 </head>
 <body>
-<!-- スタート画面 -->
-<div class="title" id="title">
-  <div class="t-art" aria-hidden="true"><div class="t-canvas">
-    <img class="t-img" src="assets/ui/title.webp" alt="" decoding="async" onload="document.getElementById('title').classList.add('has-art')">
-    <div class="t-glow g1"></div><div class="t-glow g2"></div><div class="t-ring"></div><div class="t-shine"></div>
-    <i class="tw" style="left:12%;top:31%"></i><i class="tw" style="left:86%;top:24%;animation-delay:.8s"></i><i class="tw" style="left:9%;top:56%;animation-delay:1.4s"></i><i class="tw" style="left:91%;top:48%;animation-delay:.4s"></i><i class="tw" style="left:22%;top:8%;animation-delay:2s"></i><i class="tw" style="left:73%;top:66%;animation-delay:1.1s"></i>
-  </div></div>
-  <div class="t-rays"></div>
-  <div class="t-stars" id="t-stars"></div>
-  <div class="t-stage">
-    <div class="mascot ml" id="t-ml"></div>
-    <div class="mascot mr" id="t-mr"></div>
-    <div class="t-burst"><span>コツン!</span></div>
-    <div class="t-flash"></div>
+<!-- スタート画面（表紙の絵1枚 → 王冠ロゴ → はじめる → ℹ・©。位置は styles/title.css） -->
+<div class="kt" id="title">
+  <div class="kt-back" aria-hidden="true"></div>
+  <div class="kt-stagewrap">
+    <div class="kt-canvas">
+      <img class="kt-art" src="assets/title/title-art.webp?v=T20" alt="コツンズ学園の前にならぶ、サンプリンス・エコノヴァ・ロジニャン・ネムリィ・コツ・ハヤトル" draggable="false" fetchpriority="high" decoding="async">
+      <h1 class="kt-logo"><img src="assets/title/logo.webp?v=T7" alt="コツンズ" draggable="false"></h1>
+      <button class="kt-start" id="t-start" type="button" aria-label="はじめる">はじめる</button>
+      <p class="kt-copy">© yk.kotunz</p>
+    </div>
   </div>
-  <h1 class="logo" aria-label="コツンズ"><span>コ</span><span>ツ</span><span>ン</span><span>ズ</span></h1>
-  <div class="t-sub">脳速クイズバトル</div>
-  <div class="t-copy">知ってるだけじゃ、勝てない。</div>
-  <div class="t-keys">知識 × ひらめき × 反射神経</div>
-  <div class="t-tap" id="t-tap">タップしてスタート</div>
-  <div class="t-foot">スマホをコツンしてキャラを生み、最大10人で早押しクイズバトル</div>
+  <nav class="kt-menu" aria-label="メニュー">
+    <button class="kt-mi" id="m-about" type="button" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg></i><span>ゲームについて</span></button>
+    <button class="kt-mi" id="m-play" type="button" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.2-1.2-8 0z"/><path d="M20 5.5c-2.8-1.2-5.4-1.2-8 0v14c2.6-1.2 5.2-1.2 8 0z"/></svg></i><span>あそびかた</span></button>
+    <button class="kt-mi" id="m-xfer" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7.5" height="13" rx="1.8"/><rect x="13.5" y="7" width="7.5" height="13" rx="1.8"/><path d="M8 20.5h5M15.5 2.5 18 4.8 15.5 7"/></svg></i><span>引き継ぎ</span></button>
+    <button class="kt-mi" id="m-sound" type="button" aria-pressed="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></i><span>サウンド</span></button>
+    <button class="kt-mi" id="m-sns" type="button" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/></svg></i><span>公式SNS</span></button>
+  </nav>
+</div>
+
+<!-- ℹ このゲームについて（表紙の右上から開く） -->
+<div class="ki" id="ki" role="dialog" aria-modal="true" aria-labelledby="ki-title" hidden>
+  <div class="ki-card">
+    <div class="ki-head"><h2 id="ki-title">このゲームについて</h2><button class="ki-close" id="ki-close" type="button" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ki-body">
+      <p class="ki-lead"><b>コツンズ</b>は、早押しクイズで相手のHPを削り合う対戦ゲームです。知っているだけでは勝てません。だれよりも早く、正しく答えた人が勝ちます。遊んでいるうちに、いろいろな教養が自然と身につくことをめざしています。</p>
+
+      <section class="ki-sec" id="ki-play"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></i>遊びかた</h3>
+        <ol class="ki-steps">
+          <li>部屋を作って、招待リンクかコードで友達を呼びます。最大10人まで一緒に遊べます。CPUとの対戦もできます。</li>
+          <li>問題が出たら、4つの答えから正しいものを早押しします。</li>
+          <li>いちばん早く正解した人が、ほかの全員にダメージを与えます。速いほどダメージは大きく、正解したけれど2位以下だった人は、受けるダメージが軽くなります。</li>
+          <li>HPが0になるとKO。最後まで残った人が優勝です。</li>
+        </ol>
+      </section>
+
+      <section class="ki-sec"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></i>KOされても終わりじゃない</h3>
+        <p>KOされたあとも観戦を続けられます。だれが優勝するかを予想したり、敗者復活のチャンスをねらったりできます。最後まで目が離せません。</p>
+      </section>
+
+      <section class="ki-sec"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg></i>キャラを集める</h3>
+        <ul class="ki-list">
+          <li><b>コツン</b><span>近くの人とスマホをコツンすると、キャラが生まれます。会って遊ぶほど仲間が増えていきます。CPUとは1日1回コツンできます。</span></li>
+          <li><b>ガチャ</b><span>コインを使って、新しいキャラに出会えます。</span></li>
+          <li><b>能力</b><span>キャラごとに1つ、早押しを少し助ける能力があります。</span></li>
+          <li><b>覚醒</b><span>キャラは覚醒すると姿が変わります。1体につき3つの姿があります。</span></li>
+          <li><b>図鑑・研究所</b><span>出会ったキャラは図鑑に記録されます。研究所では、持っているキャラを見たり覚醒させたりできます。</span></li>
+        </ul>
+      </section>
+
+      <section class="ki-sec"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1.3 5.7-1.3 8 0v15c-2.3-1.3-5-1.3-8 0z"/><path d="M20 5c-3-1.3-5.7-1.3-8 0v15c2.3-1.3 5-1.3 8 0z"/></svg></i>学べるジャンル</h3>
+        <p>子どもから大人まで楽しめるように、毎日の暮らしや社会で役立つ教養から、スポーツやエンタメまで幅広くそろえています。</p>
+        <ul class="ki-chips"><li>日本史</li><li>世界史</li><li>地理・名所</li><li>文学・美術</li><li>政治・選挙</li><li>経済・お金</li><li>家計・税金</li><li>ビジネスマナー</li><li>暗算</li><li>防災・救急</li><li>ネット・AI安全</li><li>言葉・慣用句</li><li>季節・行事</li><li>スポーツ</li><li>音楽</li><li>エンタメ</li><li>ほか多数</li></ul>
+      </section>
+
+      <section class="ki-sec"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><circle cx="12" cy="11" r="2"/><path d="M10 21v-4h4v4"/></svg></i>コツンズ学園</h3>
+        <p>コツンズの舞台は、時計塔と天文台のある「コツンズ学園」。校長のサンプリンスのもとで、先生や生徒たちがクイズで知恵をきそい合っています。</p>
+        <ul class="ki-cast"><li><img src="assets/characters/050_sunprince/S1-s.webp" alt="" loading="lazy"><b>サンプリンス</b><small>校長</small></li><li><img src="assets/characters/049_econova/S1-s.webp" alt="" loading="lazy"><b>エコノヴァ</b><small>専門家</small></li><li><img src="assets/characters/032_hayatoru/S1-s.webp" alt="" loading="lazy"><b>ハヤトル</b><small>先生</small></li><li><img src="assets/characters/001_kotsu/S1-s.webp" alt="" loading="lazy"><b>コツ</b><small>生徒・主人公</small></li><li><img src="assets/characters/033_loginyan/S2-s.webp" alt="" loading="lazy"><b>ロジニャン</b><small>先生</small></li><li><img src="assets/characters/009_nemurii/S1-s.webp" alt="" loading="lazy"><b>ネムリィ</b><small>生徒</small></li></ul>
+      </section>
+
+      <section class="ki-sec"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></i>そのほかの機能</h3>
+        <ul class="ki-list">
+          <li><b>フレンド</b><span>みんなで集まれる通話の部屋「コツンズコール」、メッセージの「コツンズコンタクト」、写真や結果を見せ合う「コツンズポスト」があります。</span></li>
+          <li><b>コツンズカメラ</b><span>キャラと一緒に写真が撮れます。</span></li>
+          <li><b>レッスン／エンタメ</b><span>コツンズ学園の授業動画で、楽しく学べます。</span></li>
+          <li><b>マップ<span class="ki-soon">準備中</span></b><span>決まった場所でコツンして限定キャラを手に入れる「場所でコツン」と、近くのプレイヤーとつながる「出会いコツン」を準備しています。</span></li>
+        </ul>
+      </section>
+
+      <section class="ki-sec"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>データについて</h3>
+        <p>アカウントと記録は、このスマホのブラウザの中に保存され、サーバーには送られません。機種変更のときは「引き継ぎ」を使ってください。</p>
+      </section>
+
+      <section class="ki-sec" id="ki-sns"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></i>公式アカウント</h3>
+        <ul class="ki-links">
+          <li><a href="https://www.youtube.com/@%E3%82%B3%E3%83%84%E3%83%B3%E3%82%BA%E5%AD%A6%E5%9C%92" target="_blank" rel="noopener">YouTube<small>コツンズ学園</small></a></li>
+          <li><a href="https://www.instagram.com/kotunzinformation/" target="_blank" rel="noopener">Instagram<small>@kotunzinformation</small></a></li>
+          <li><a href="https://www.tiktok.com/@kotunz.battle" target="_blank" rel="noopener">TikTok<small>@kotunz.battle</small></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
 </div>
 
 <main>
@@ -6930,12 +6993,39 @@
   function titleCreatures(){ return [{ kind: "k", id: "t1", cid: "K035", st: 1, lv: 1 }, { kind: "k", id: "t2", cid: "K049", st: 1, lv: 1 }]; }
   let titleGone = false;
   function initTitle(){
-    const [a, b] = titleCreatures();
-    $("t-ml").innerHTML = drawCreature(a); $("t-mr").innerHTML = drawCreature(b);
-    const st = $("t-stars");
-    for(let i = 0; i < 26; i++){ const s2 = el("i"); s2.style.left = (Math.random() * 100) + "%"; s2.style.top = (Math.random() * 100) + "%"; s2.style.animationDelay = (Math.random() * 3) + "s"; s2.style.transform = "scale(" + (.4 + Math.random() * .9).toFixed(2) + ")"; st.append(s2); }
-    setTimeout(() => { if(!titleGone){ buzz(30); } }, 900);
-    $("title").addEventListener("click", leaveTitle);
+    // 絵がそろってから、後ろのキャラから順に静かに登場（読めなくても2.5秒で出す）
+    const t = $("title"), imgs = [...t.querySelectorAll(".kt-art,.kt-logo img")];
+    const ready = () => t.classList.add("ready");
+    Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve())).then(ready);
+    setTimeout(ready, 2500);
+    t.addEventListener("click", leaveTitle);
+    // ℹ このゲームについて（表紙の上に開く。押しても表紙は進まない）
+    const ki = $("ki"); let kiFrom = null;
+    const openInfo = (e, sec) => {
+      e.stopPropagation(); kiFrom = e.currentTarget;
+      ki.hidden = false; requestAnimationFrame(() => ki.classList.add("on"));
+      const body = ki.querySelector(".ki-body"); const tgt = sec && $(sec);
+      body.scrollTop = 0; if(tgt) requestAnimationFrame(() => { body.scrollTop = tgt.getBoundingClientRect().top - body.getBoundingClientRect().top - 12; });
+      $("ki-close").focus({ preventScroll: true });
+    };
+    const closeInfo = () => { ki.classList.remove("on"); setTimeout(() => { ki.hidden = true; }, 220); if(kiFrom) kiFrom.focus(); };
+    $("m-about").addEventListener("click", e => openInfo(e));
+    $("m-play").addEventListener("click", e => openInfo(e, "ki-play"));
+    $("m-sns").addEventListener("click", e => openInfo(e, "ki-sns"));
+    $("ki-close").addEventListener("click", closeInfo);
+    ki.addEventListener("click", e => { if(e.target === ki) closeInfo(); });
+    document.addEventListener("keydown", e => { if(e.key === "Escape" && !ki.hidden) closeInfo(); });
+    // サウンド（オン・オフ）
+    const snd = $("m-sound");
+    const drawSnd = () => { const on = S.sound !== false; snd.classList.toggle("off", !on); snd.setAttribute("aria-pressed", on ? "true" : "false"); snd.querySelector("span").textContent = on ? "サウンド" : "サウンド OFF"; snd.querySelector(".w").style.display = on ? "" : "none"; snd.querySelector(".x").style.display = on ? "none" : ""; };
+    drawSnd();
+    snd.addEventListener("click", e => { e.stopPropagation(); S.sound = S.sound === false; save(); drawSnd(); if(S.sound !== false){ audio(); sfx("ok"); } });
+    // 引き継ぎ（別のスマホから）
+    $("m-xfer").addEventListener("click", e => {
+      e.stopPropagation(); if(titleGone) return; titleGone = true;
+      t.classList.add("out"); setTimeout(() => { t.hidden = true; }, 520);
+      showAccounts(); openXferRecv();
+    });
   }
   function leaveTitle(){
     if(titleGone) return; titleGone = true;
