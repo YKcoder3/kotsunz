@@ -1468,7 +1468,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W14">');}}catch(e){}</script>
+<script>/* ワールド表示が標準（?ui=classic を付けたときだけ元の表示。選んだ表示はこのスマホに覚えておく） */(function(){var ui="world";try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);ui=uq||localStorage.getItem("kz-ui")||"world";}catch(e){}if(ui!=="classic"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W14">');}})();</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
 </head>
