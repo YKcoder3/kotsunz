@@ -267,8 +267,8 @@
   ];
   // YouTubeのおすすめ（ショート）。サムネイルは作者が用意した画像（assets/world/shorts/<動画ID>.webp）
   const SHORTS = [
-    ["deWDeGkDbv8", "防災 171"], ["YpEjPYLBZKc", "暗算 48×19"], ["LaFO3QW_3no", "大きな数"],
-    ["c9CN-rEisec", "円安？円高？"], ["IrgcoEJoThQ", "利益率の分母"], ["TD_wgKNCSYI", "決算書の3つの表"]
+    ["deWDeGkDbv8", "171 災害用伝言ダイヤル"], ["YpEjPYLBZKc", "0を数えるな！億・兆の計算"], ["LaFO3QW_3no", "決算書の3つの表"],
+    ["c9CN-rEisec", "利益率の分母"], ["IrgcoEJoThQ", "円安？円高？"], ["TD_wgKNCSYI", "48×19 暗算"]
   ];
   const LICON = {
     youtube: '<svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z" fill="#fff"/></svg>',
@@ -305,7 +305,7 @@
     const grid = el("div", "wshorts");
     for(const [id, label] of SHORTS){
       const a = el("button", "wshort"); a.type = "button"; a.setAttribute("aria-label", label + "（ショート動画を見る）");
-      const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = "assets/world/shorts/" + id + ".webp";
+      const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = "assets/world/shorts/" + id + ".webp?v=2";
       a.append(im, el("span", "wsplay"));
       a.addEventListener("click", () => openUrl("https://youtube.com/shorts/" + id));
       grid.append(a);

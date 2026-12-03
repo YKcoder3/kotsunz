@@ -124,4 +124,4 @@
 
 - Instagram を @kotunzinformation に変更。
 - YouTubeのおすすめを6本にし、サムネイルは作者が用意した画像（assets/world/shorts/<動画ID>.webp、360×640）に。YouTubeのサーバーからは読まない。
-- 動画とサムネイルの対応（ファイル名の番号の順）：01 防災171→deWDeGkDbv8、02 暗算→YpEjPYLBZKc、04 大きな数→LaFO3QW_3no、05 円安円高→c9CN-rEisec、07 利益率→IrgcoEJoThQ、08 決算書の3つの表→TD_wgKNCSYI。ちがっていたら world.js の SHORTS を直す。
+- 動画とサムネイルの対応（YouTubeの題名で確認ずみ）：deWDeGkDbv8→防災171、YpEjPYLBZKc→大きな数、LaFO3QW_3no→決算書の3つの表、c9CN-rEisec→利益率、IrgcoEJoThQ→円安円高、TD_wgKNCSYI→暗算48×19。
