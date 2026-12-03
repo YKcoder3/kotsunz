@@ -1455,11 +1455,13 @@
 </style>
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T26">
+<link rel="stylesheet" href="styles/screens.css?v=S4">
 <script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W14">');}}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
 </head>
 <body>
+<div class="kz-scene" aria-hidden="true"></div>
 <!-- スタート画面（表紙の絵1枚 → 王冠ロゴ → はじめる → ℹ・©。位置は styles/title.css） -->
 <div class="kt" id="title">
   <div class="kt-back" aria-hidden="true"></div>
@@ -1547,22 +1549,29 @@
 <main>
   <!-- アカウントをえらぶ -->
   <section id="s-account" hidden>
-    <div class="ac-head"><img src="assets/ui/acc_head.webp" alt="コツンズ 脳速クイズバトル"></div>
-    <div class="ac-hero">
-      <h2><span class="lf">✦</span>だれが遊ぶ？<span class="lf">✦</span></h2>
-      <p>アカウントをえらんで、あいことば（4けた）でログインしてね。</p>
+    <div class="ac-logo"><img src="assets/title/logo.webp?v=T7" alt="コツンズ"></div>
+    <div class="kzcard ac-card" id="ac-login-card" hidden>
+      <h2 class="kzh">ログイン</h2><i class="kzbar"></i>
+      <p class="ac-lead">アカウントをえらんで、あいことば（4けた）を入れてね。</p>
+      <div class="aclist" id="ac-list"></div>
     </div>
-    <div class="aclist" id="ac-list"></div>
-    <button class="btn primary glossy" id="b-ac-new"><span>＋ 新しくはじめる</span><i class="arr">▶</i></button>
-    <div class="row ac-sub">
-      <button class="glass" id="b-ac-xfer"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>スマホから引き継ぐ</span><i>▶</i></button>
-      <button class="glass" id="b-ac-file"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>ファイルから戻す</span><i>▶</i></button>
+    <div class="kzcard ac-card ac-create">
+      <h2 class="kzh">アカウント作成</h2><i class="kzbar"></i>
+      <div class="ac-form">
+        <div class="ac-kotsu" aria-hidden="true"><img src="assets/characters/001_kotsu/S1.webp" alt=""></div>
+        <label class="ac-field"><span>プレイヤー名 <small>10文字まで</small></span><input class="ac-input" id="ac-name" maxlength="10" autocomplete="nickname" placeholder="なまえを入力" enterkeyhint="go"></label>
+      </div>
+      <p class="ac-hint">部屋のみんなに見える名前です。本名はさけてね。あいことば（4けた）は次の画面で決めます。</p>
+      <button class="kz-go" id="b-ac-new" type="button"><span>はじめる</span><i aria-hidden="true">›</i></button>
+    </div>
+    <div class="ac-div"><span>すでにアカウントをお持ちの方</span></div>
+    <div class="ac-sub">
+      <button class="kz-ghost" id="b-ac-xfer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4"/></svg><span>スマホから引き継ぐ</span></button>
+      <button class="kz-ghost" id="b-ac-file" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>ファイルから戻す</span></button>
     </div>
     <input type="file" id="ac-file" accept=".json,application/json" hidden>
     <div class="status" id="ac-status"></div>
-    <div class="spacer"></div>
-    <div class="ac-cat" aria-hidden="true"><img src="assets/ui/acc_cat.webp" alt=""></div>
-    <p class="note infobox"><span class="ii">i</span><span>アカウントと記録は、このスマホのブラウザの中に保存されます。サーバーには送りません。機種変更のときは「別のスマホへ引き継ぐ」を使ってね。</span></p>
+    <p class="ac-note">アカウントと記録は、このスマホのブラウザの中に保存されます。サーバーには送りません。</p>
   </section>
 
   <!-- ホーム -->
@@ -1643,10 +1652,16 @@
 
   <!-- ロビー -->
   <section id="s-lobby" hidden>
-    <div class="llogo"><img src="assets/ui/logo_light.webp" alt="コツンズ"></div>
-    <div class="lhead">
-      <div class="lchip code"><div class="cap">部屋コード</div><div class="roomcode" id="l-code"></div></div>
-      <div class="lhead-r"><div class="lchip cnt"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm8 0a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zM1 20c0-3.9 3.1-7 7-7s7 3.1 7 7v1H1zm15.5-6.9c3.6.3 6.5 2.9 6.5 6.4V21h-6v-1c0-2.6-1-5-2.6-6.6.7-.2 1.4-.3 2.1-.3z" fill="#7B5CFF"/></svg><span class="count" id="l-count"></span></div><button class="pillbtn" id="b-invite">＋ 招待する</button></div>
+    <div class="llogo"><img src="assets/title/logo.webp?v=T7" alt="コツンズ"></div>
+    <div class="kzcard lcard">
+      <div class="lband"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3.1-6 6.5-6s6.1 2.4 6.5 6z" fill="currentColor" stroke="none"/><path d="M16.5 11a3 3 0 1 0-.6-5.9M17.5 14c2.4.4 4 2.6 4.3 6h-3.6" /></svg><h2>バトル待機</h2></div>
+      <div class="lhead">
+        <div class="lcell code"><div class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5" fill="currentColor"/></svg>ルームコード</div><div class="roomcode" id="l-code"></div></div>
+        <div class="lcell cnt"><div class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3.1-6 6.5-6s6.1 2.4 6.5 6z" fill="currentColor" stroke="none"/><path d="M16.5 11a3 3 0 1 0-.6-5.9M17.5 14c2.4.4 4 2.6 4.3 6h-3.6" /></svg>参加者</div><div class="count" id="l-count"></div></div>
+        <button class="kz-ghost sm" id="b-invite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>招待する</span></button>
+      </div>
+      <h3 class="lsec">参加メンバー</h3>
+      <div class="pgrid" id="l-players"></div>
     </div>
     <div class="onlinebn" id="l-online" hidden><b id="l-online-q">ランク戦</b><span>人数がそろったら自動で始まります</span></div>
     <div class="bump" id="l-bump">
@@ -1656,9 +1671,11 @@
       <div class="ok" id="l-bumpok">まだコツンしていません</div>
       <button class="btn small glossy" id="b-bump">✦ コツンした！ ✦</button>
     </div>
-    <div class="pgrid" id="l-players"></div>
-    <div class="mine" id="l-me"></div>
-    <button class="setrow" id="l-set"><span class="sl">ジャンル・問題数</span><span class="sv" id="l-genre-text"></span><span class="chev" id="l-set-chev">›</span></button>
+    <div class="kzcard lset">
+      <h3 class="lsec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5c2.8-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.2-1.2-8 0z" fill="currentColor"/><path d="M20 5.5c-2.8-1.2-5.4-1.2-8 0v14c2.6-1.2 5.2-1.2 8 0z" fill="currentColor"/></svg>遊ぶ設定</h3>
+      <div class="mine" id="l-me"></div>
+      <button class="setrow" id="l-set"><span class="sl">ジャンル・問題数</span><span class="sv" id="l-genre-text"></span><span class="chev" id="l-set-chev">›</span></button>
+    </div>
     <div class="spacer"></div>
     <div class="dock">
       <div class="status" id="l-status"></div>
@@ -1696,14 +1713,17 @@
 
   <!-- 結果 -->
   <section id="s-end" hidden>
-    <span class="tag">結果</span>
-    <div class="winner" id="e-win"></div>
+    <div class="ehead">
+      <span class="tag">結果</span>
+      <div class="elogo"><img src="assets/title/logo.webp?v=T7" alt="コツンズ"></div>
+      <div class="winner" id="e-win"></div>
+    </div>
     <div class="rewards" id="e-rw"></div>
     <div class="lvup" id="e-lv"></div>
     <div class="plist" id="e-rank"></div>
     <div class="eguess" id="e-guess" hidden></div>
     <p style="text-align:center;font-weight:900" id="e-rule" hidden></p>
-    <p class="muted" style="text-align:center" id="e-save"></p>
+    <p class="muted esave" id="e-save"></p>
     <div class="status" id="e-status"></div>
     <div class="spacer"></div>
     <button class="btn hot" id="b-again" hidden>もう1回（同じメンバー）</button>
@@ -4998,7 +5018,7 @@
     const me = L.players.find(p => p.id === myId);
     $("l-code").textContent = L.demo ? "デモ" : L.code;
     $("iv-code").textContent = L.code;
-    $("l-count").textContent = L.players.length + " / " + MAX_PLAYERS + "人";
+    $("l-count").textContent = L.players.length + " / " + MAX_PLAYERS;
     const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("room", L.code);
     u.searchParams.set("b", String(brokerIx));
     for(const k of ["broker","debug"]) if(Q.get(k) !== null) u.searchParams.set(k, Q.get(k));
@@ -5028,19 +5048,24 @@
       box.onclick = null;
       box.append(el("div", "egg"), tx);
     }
-    // 参加者（2列）
+    // 参加者（最大10人ぶんのわく。コツンがすんだ人に ✓、まだの人に時計）
     const list = $("l-players"); list.textContent = "";
     for(const p of L.players){
-      const row = el("div", "pc" + (p.id === myId ? " me" : "") + (p.bumps ? " ok" : ""));
+      const isMe = p.id === myId;
+      const row = el("div", "pc" + (isMe ? " me" : "") + (p.bumps ? " ok" : ""));
       const pic = el("div", "pic"); if(p.fighter) pic.innerHTML = drawCreature(p.fighter); else pic.append(el("div", "egg"));
-      const tx = el("div", "tx"); const nm = el("b", null, p.name);
-      tx.append(nm);
-      if(p.title) tx.append(el("div", "ptitle", p.title));
-      if(L.online) tx.append(divBadge(num(p.rp, 0, 1e6), true));
-      else tx.append(el("div", "kt", (p.bumps ? "コツン✓" : "コツン待ち") + (L.gsel ? (n => n ? "・" + n + "ジャンル" : "・おまかせ")(((L.gsel.find(x => x[0] === p.id) || [0, 0])[1])) : "")));
-      if(p.host || p.cpu || p.id === myId) row.append(el("span", "tagmini", p.id === myId ? "あなた" : p.host ? "ホスト" : "CPU"));
-      row.append(pic, tx); list.appendChild(row);
+      if(!L.online) row.append(el("span", "pst " + (p.bumps ? "ok" : "wait"), ""));
+      row.append(pic);
+      if(isMe || p.host) row.append(el("span", "tagmini", isMe ? "あなた" : "ホスト"));
+      const nm = el("b", "pn", String(p.name)); if(p.title) nm.title = p.title;
+      row.append(nm);
+      if(L.online) row.append(divBadge(num(p.rp, 0, 1e6), true));
+      else if(L.gsel){ const n = ((L.gsel.find(x => x[0] === p.id) || [0, 0])[1]); row.append(el("span", "pg", n ? n + "ジャンル" : "おまかせ")); }
+      row.title = (p.bumps ? "コツンOK" : "コツン待ち") + (p.title ? "・" + p.title : "");
+      list.appendChild(row);
     }
+    list.dataset.cols = (!L.demo && !L.online) ? 5 : Math.min(5, Math.max(4, L.players.length));
+    if(!L.demo && !L.online){ for(let k = L.players.length; k < MAX_PLAYERS; k++){ const e = el("div", "pc empty"); e.append(el("div", "pic"), el("b", "pn", "参加待ち")); list.appendChild(e); } }
     const isHost = role === "host";
     $("b-start").hidden = !isHost;
     $("l-genre-text").textContent = (L.online ? L.genres.length + "ジャンル" : GMODES[L.gmode || "mix"] || "") + "・" + (L.count ? L.count + "問" : "KOまで") + (L.demo ? "・CPU" + ({ easy: "よわい", normal: "ふつう", hard: "つよい" })[L.cpuLv || "normal"] : "");
@@ -5714,7 +5739,8 @@
     const win = m.ranking[0]; const mine = m.ranking.find(x => x.id === myId);
     const w = $("e-win"); w.textContent = "";
     const pic = el("div", "pic"); pic.innerHTML = drawCreature(sanitize(win.fighter), "win");
-    w.append(pic, el("div", "w", "優勝　" + String(win.name).slice(0, 10)), el("div", "muted", nameOf(sanitize(win.fighter)) + "　" + (mine ? "あなたは " + mine.place + "位 / " + m.ranking.length + "人" : "")));
+    const wb = el("div", "wb"); wb.append(el("div", "wl", "優勝"), el("div", "w", String(win.name).slice(0, 10)), el("div", "muted", nameOf(sanitize(win.fighter)) + "　" + (mine ? "あなたは " + mine.place + "位 / " + m.ranking.length + "人" : "")));
+    w.append(pic, wb);
     if(mine && mine.place === 1) sfx("win");
     const lv = $("e-lv"); lv.textContent = ""; lv.className = "lvup"; $("e-rw").textContent = "";
     const f = myFighter();
@@ -5738,7 +5764,7 @@
         const box = $("e-rw");
         const c1 = el("div", "rw"); c1.innerHTML = COIN_SVG; c1.append(el("b", null, "+" + rw.coins), el("small", null, mode === "cpu" ? "コツcoin（練習）" : mode === "ranked" ? "コツcoin（ランク戦×2）" : "コツcoin"));
         box.append(c1);
-        if(rw.exp || rw.lvAfter){ const c3 = el("div", "rw"); c3.append(el("b", null, "+" + rw.exp), el("small", null, "EXP" + (rw.lvAfter > rw.lvBefore ? "・Lv" + rw.lvAfter + "に！" : ""))); box.append(c3); }
+        if(rw.exp || rw.lvAfter){ const c3 = el("div", "rw exp"); c3.append(el("span", "expi", "EXP")); c3.append(el("b", null, "+" + rw.exp), el("small", null, "EXP" + (rw.lvAfter > rw.lvBefore ? "・Lv" + rw.lvAfter + "に！" : ""))); box.append(c3); }
         if(rank){
           const c4 = el("div", "rw rk"); c4.append(divBadge(rank.after.rp, true), el("b", null, (rank.delta >= 0 ? "+" : "") + rank.delta + "pt"));
           box.append(c4);
@@ -5750,7 +5776,8 @@
       const i = myInst();
       const p2 = el("div", "pic"); p2.innerHTML = drawCreature(f, mine.place === 1 ? "win" : "");
       const tx = el("div"); tx.style.flex = "1";
-      tx.append(el("b", null, nameOf(f) + "　" + R_LABEL[KMASTER[f.cid].rarity]), i ? xpBar(i) : el("span"));
+      const nmr = el("div", "lvn"); nmr.append(el("b", null, nameOf(f)), el("span", "rpill", R_LABEL[KMASTER[f.cid].rarity]));
+      tx.append(nmr, i ? xpBar(i) : el("span"));
       lv.append(p2, tx);
       if(i && i.lv > f.lv){ lv.classList.add("up"); buzz([80, 60, 80, 60, 200]); }
     }
@@ -6753,7 +6780,7 @@
     closeSheets(); show("account");
     $("ac-status").textContent = "";
     const list = $("ac-list"); list.textContent = "";
-    if(!AC.list.length){ const e = el("div", "acempty"); e.innerHTML = '<img src="assets/ui/acc_wizard.webp" alt="">'; e.append(el("span", null, "まだアカウントがありません。\n「新しくはじめる」から作ってね。")); list.append(e); }
+    $("ac-login-card").hidden = !AC.list.length;
     for(const a of AC.list){
       const d = loadData(a.uid), f = fighterOfData(d);
       const b = el("button", "acc");
@@ -6781,13 +6808,14 @@
     show("home"); renderHome(); sfx("ok"); dailyLogin();
   }
   async function createAccount(){
-    const name = await askText("ニックネームを決めてね", "部屋の中のみんなに見える名前です。本名はさけてね（10文字まで）", "", "例）YK");
+    const typed = ($("ac-name") && $("ac-name").value || "").trim().slice(0, 10);
+    const name = typed || await askText("ニックネームを決めてね", "部屋の中のみんなに見える名前です。本名はさけてね（10文字まで）", "", "例）YK");
     if(!name) return;
     const p = await newPin(name); if(p == null) return;
     const a = { uid: rid(10), name, salt: rid(12), ph: null, at: Date.now() };
     a.ph = await pinHash(a.salt, p);
     try{ localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(name))); }catch(e){ toast("保存できませんでした"); return; }
-    AC.list.push(a); saveAccts(); enterAs(a);
+    AC.list.push(a); saveAccts(); if($("ac-name")) $("ac-name").value = ""; enterAs(a);
     openGacha(); toast("ようこそ、" + name + "さん！ まずは無料の10連ガチャを引こう！");
   }
   function logout(){ AC.cur = null; saveAccts(); S = blankS(); showAccounts(); }
@@ -7087,6 +7115,7 @@
   });
   // アカウント
   $("b-ac-new").addEventListener("click", createAccount);
+  $("ac-name").addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing){ e.preventDefault(); createAccount(); } });
   $("b-ac-xfer").addEventListener("click", openXferRecv);
   $("b-ac-file").addEventListener("click", () => $("ac-file").click());
   $("ac-file").addEventListener("change", e => { restoreFromFile(e.target.files[0]); e.target.value = ""; });
