@@ -408,3 +408,6 @@ html body #gacha-ov #b-go-ok{width:100%;max-width:320px;min-height:56px;border:0
 }
 html body #s-gacha .gb-own{margin-bottom:auto}
 html body #s-gacha .gbtns{padding-bottom:6px}
+
+/* 待機：キャラとコツンを闘技場の床（パネルのすぐ上）に寄せ、コツンの下の空白をなくす */
+html body #s-lobby .lstage{justify-content:flex-end;min-height:0;padding:8px 0 16px}
