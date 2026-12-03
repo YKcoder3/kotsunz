@@ -126,6 +126,7 @@
   .choices button.wrong{text-decoration:line-through;opacity:.4}
   .choices button.gone{visibility:hidden}
   .choices button:disabled{cursor:default}
+  #g-choices.watch button{opacity:.45;box-shadow:none}
   .gstat{text-align:center;font-weight:800;font-size:15px;min-height:22px}
   .res{background:#fff;border-radius:18px;padding:12px 14px}
   .res .big{font-size:22px;font-weight:900;text-align:center}
@@ -1499,7 +1500,7 @@
       </section>
 
       <section class="ki-sec" data-g="play"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></i>KOされても終わりじゃない</h3>
-        <p>KOされたあとも観戦を続けられます。だれが優勝するかを予想したり、敗者復活のチャンスをねらったりできます。最後まで目が離せません。</p>
+        <p>KOされたあとも観戦を続けられます。だれが優勝するかを予想したり、敗者復活（1バトル1回まで）のチャンスをねらったりできます。最後まで目が離せません。</p>
       </section>
 
       <section class="ki-sec" data-g="play"><h3><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg></i>キャラを集める</h3>
@@ -1979,7 +1980,7 @@
   const SOLO_MUL = 1.5, FINAL_MUL = 2, DMG_CAP = 60;    // 自分だけ正解1.5倍・最終問題2倍・1回のダメージの上限
   // 「コツン技」（だれでも3連続で使えた狙い撃ち・封印・選択肢ふやし）はなくなり、キャラの能力（v2）になった
   const PICK_MS = 4500;                                 // 最下位がジャンルをえらぶ時間
-  const REVIVE_HP = 1, REVIVE_MAX = 20, REVIVE_STEP = 5, REVIVE_SAFE = 10;   // 敗者復活：HP1から、正解ごとに+5で20まで。10になるまではダメージを受けない
+  const REVIVE_HP = 1, REVIVE_MAX = 20, REVIVE_STEP = 5, REVIVE_SAFE = 10, REVIVE_PER = 1;   // 敗者復活：HP1から、正解ごとに+5で20まで。10になるまではダメージを受けない。1人1バトル1回まで
   const GMODES = { mix: "みんなのジャンル＋ランダム", random: "完全ランダム", all: "全ジャンル" };
   const SP_CLOSE = 400;                               // 問題が出る400ミリ秒前で、技の宣言をしめきる
   const JAM_MS = 2000;                                // KOされた人の「おじゃま」：選択肢が2秒見えなくなる
@@ -4522,7 +4523,7 @@
     G.final = !G.br && G.r === G.total - 1;
     const limit = {}, hide = {};
     for(const p of alive) limit[p.id] = BASE_LIMIT;
-    for(const p of H.players.values()) if(!p.alive && !p.gone) limit[p.id] = BASE_LIMIT;     // KOされた人も答えられる（敗者復活）
+    for(const p of H.players.values()) if(!p.alive && !p.gone && (p.revives || 0) < REVIVE_PER) limit[p.id] = BASE_LIMIT;     // KOされた人も答えられる（敗者復活。1バトル1回まで）
     // コツン技の効果（回答封印・選択肢をふやす）をこの問題に使う
     const lock = {}, extra = {};
     for(const [id, v] of Object.entries(G.nextLock || {})){ const p = H.players.get(id); if(p && p.alive) lock[id] = v; }
@@ -4549,7 +4550,7 @@
     G.timer = setTimeout(resolveQ, COUNTDOWN + BASE_LIMIT + 1500);
     const CL = CPU_LV[H.cpuLv] || CPU_LV.normal;
     for(const p of H.players.values()) if(p.cpu && !p.gone){
-      if(!p.alive && Math.random() < .5) continue;                     // KOされたCPUも、ときどき復活をねらう
+      if(!p.alive && ((p.revives || 0) >= REVIVE_PER || Math.random() < .5)) continue;   // KOされたCPUも、ときどき復活をねらう（1回まで）
       const ms = CL.ms[0] + Math.random() * (CL.ms[1] - CL.ms[0]) + (lock[p.id] || 0), ok = Math.random() < CL.ok, r = G.r;
       setTimeout(() => { if(H && H.game === G && G.r === r) answer(p.id, r, ok ? q.answer : wrongIndex(q), ms); }, COUNTDOWN + ms);
     }
@@ -4575,7 +4576,7 @@
     const nC = G.extra && G.extra[id] ? 5 : 4;
     const a = { c: Number.isInteger(c) && c >= 0 && c < nC ? (c === 4 ? 9 : c) : -1, ms: t };   // 5つ目（ふやした選択肢）は必ずまちがい
     if(G.cut && G.cut[id] === a.c) a.c = -1;                                     // 消した選択肢は押せない
-    if(!p.alive){ if(!G.gans.has(id)) G.gans.set(id, a); return; }            // KOされた人の答え（敗者復活のチャンス）
+    if(!p.alive){ if((p.revives || 0) < REVIVE_PER && !G.gans.has(id)) G.gans.set(id, a); return; }   // KOされた人の答え（敗者復活のチャンス。1回使った人は無効）
     if(G.ans.has(id)) return;
     const rt = G.retry && G.retry.get(id);
     if(rt){
@@ -4819,7 +4820,7 @@
     const best = correct.length ? ms(correct[0].id) : Infinity;
     const gh = [...G.gans].filter(([id, a]) => a.c === q.answer && a.ms < best).sort((x, y) => x[1].ms - y[1].ms);
     for(const [id] of gh){
-      const p = H.players.get(id); if(!p || p.alive || p.gone || p.outR == null || p.outR >= G.r) continue;
+      const p = H.players.get(id); if(!p || p.alive || p.gone || p.outR == null || p.outR >= G.r || (p.revives || 0) >= REVIVE_PER) continue;
       p.alive = true; p.hp = REVIVE_HP; p.max = REVIVE_MAX; p.revived = true; p.revives++; p.cs = 0; p.ts = 0; p.correct++; p.totalMs += gh[0][1].ms;
       revive = id; break;
     }
@@ -5269,7 +5270,8 @@
     if(m.final) card.append(el("div", "finalq", "最終問題！ ダメージ2倍"));
     card.append(cd);
     if(m.final) bigFx("final", "最終問題", "ダメージ2倍！");
-    if(!alive && me && !me.gone) card.append(el("div", "revq", "敗者復活チャンス！ だれよりも早く正解するとHP1でもどれる"));
+    G.canRev = !alive && !!(me && !me.gone && m.limit && m.limit[myId]);
+    if(G.canRev) card.append(el("div", "revq", "敗者復活チャンス！ だれよりも早く正解するとHP1でもどれる"));
     // 写真クイズ：ジャンル発表のあいだに画像を先に読みこむ。間に合わない・読めないときはホストに知らせる（その問題はノーカウント）
     let qimg = null, imgOk = false;
     if(m.img){
@@ -5304,6 +5306,7 @@
       const lockMs = (m.lock && m.lock[myId]) || 0;
       const list = m.extra && m.extra[myId] ? m.choices.concat([m.extra[myId]]) : m.choices;
       if(list.length !== m.choices.length) ch.classList.add("plus");
+      if(!canAns) ch.classList.add("watch");                                       // 敗者復活を使い終わった人は見るだけ
       // 能力：この問題だけの補助
       const mineRetry = (m.retry || []).includes(myId), minePeek = (m.peek || []).includes(myId);
       if(G.cutI != null) card.append(el("div", "abnote", "✂️ 選択肢削減：まちがいを1つ消しました"));
@@ -5326,7 +5329,7 @@
         });
         ch.appendChild(b);
       });
-      if(!lockMs) $("g-stat").textContent = alive ? "" : "KO中…敗者復活をねらおう！";
+      if(!lockMs) $("g-stat").textContent = alive ? "" : G.canRev ? "KO中…敗者復活をねらおう！" : "KO中…最後まで見守ろう";
       if(alive && G.jamMe && G.jamMe.r === m.r) applyJam();
       renderGhost();
       qTimer = setInterval(() => {
@@ -5494,7 +5497,7 @@
       playMoments(moments);
       showResultPanel(m, myRank, myAns);
       showAbilities(m);
-      if(m.revive){ const p = G.players.get(m.revive); later(() => { bigFx("revive", "敗者復活！", (m.revive === myId ? "あなた" : (p ? p.name : "")) + "がもどってきた（HP1）"); sfx("rev"); buzz([40, 40, 120]); if(m.revive === myId){ $("ko").hidden = true; renderGhost(); } }, 1200); }
+      if(m.revive){ const p = G.players.get(m.revive); if(m.revive === myId) G.revUsed = true; later(() => { bigFx("revive", "敗者復活！", (m.revive === myId ? "あなた" : (p ? p.name : "")) + "がもどってきた（HP1）"); sfx("rev"); buzz([40, 40, 120]); if(m.revive === myId){ $("ko").hidden = true; renderGhost(); } }, 1200); }
     }, 1300);
   }
 
@@ -5614,7 +5617,7 @@
     if(!me || me.alive || screen !== "game"){ box.hidden = true; return; }
     box.hidden = false; box.textContent = "";
     const alive = G.order.map(id => G.players.get(id)).filter(p => p && p.alive && p.id !== myId);
-    const hd = el("div", "gh-hd"); hd.append(document.createTextNode("👻 KO中"), el("small", null, "問題に答えて、だれよりも早く正解すると敗者復活！")); box.append(hd);
+    const hd = el("div", "gh-hd"); hd.append(document.createTextNode("👻 KO中"), el("small", null, G.revUsed ? "敗者復活は1バトル1回まで" : "問題に答えて、だれよりも早く正解すると敗者復活！")); box.append(hd);
     const pbtn = (p, cls) => { const b = el("button", "gh-p " + cls); const pic = el("div", "pic"); pic.innerHTML = drawCreature(p.fighter); b.append(pic, el("span", null, p.name), el("small", null, "HP " + Math.max(0, p.hp))); return b; };
     // 優勝予想
     const s1 = el("div", "gh-sec"); s1.append(el("div", "gh-t", "🎯 優勝予想"));
