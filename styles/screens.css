@@ -69,7 +69,7 @@ html body #s-account .ac-sub .kz-ghost{width:100%;padding:0 10px;font-size:13px}
 html body #s-account .ac-note{margin:4px 8px 0;text-align:center;font-size:11px;line-height:1.7;color:var(--kz-ink2)}
 html body #s-account #ac-status:empty{display:none}
 
-/* 戻る・部屋を出る（クラシック表示とワールド表示の両方で同じ見た目に） */
+/* 戻る・部屋を出る */
 html body #s-lobby #b-leave,html body #s-end #b-leave2{display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;min-height:58px!important;min-width:118px;padding:0 20px!important;
   border-radius:999px!important;background:#fff!important;color:var(--kz-ink)!important;border:1.5px solid #E3DEF2!important;font-size:0!important;
   box-shadow:0 3px 0 #DDD7EF,0 6px 14px rgba(36,35,69,.06)!important;text-shadow:none!important}
