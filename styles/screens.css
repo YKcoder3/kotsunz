@@ -411,3 +411,28 @@ html body #s-gacha .gbtns{padding-bottom:6px}
 
 /* 待機：キャラとコツンを闘技場の床（パネルのすぐ上）に寄せ、コツンの下の空白をなくす */
 html body #s-lobby .lstage{justify-content:flex-end;min-height:0;padding:8px 0 16px}
+
+/* ---- 待機：上のバーを1本にまとめる（ゲームの上部HUDのように、うす暗いガラスの帯） ---- */
+html body #s-lobby .lbar{gap:0;margin:0 0 6px;padding:4px 4px 4px 14px;min-height:48px;border-radius:16px;
+  background:rgba(22,18,52,.58);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(22,18,52,.25)}
+html body #s-lobby .lcode,html body #s-lobby .lcnt{min-height:40px;padding:0;border-radius:0;background:none;box-shadow:none;color:#fff}
+html body #s-lobby .lcode{flex:1;flex-direction:row;align-items:center;gap:10px}
+html body #s-lobby .lcode small{font-size:10px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.62)}
+html body #s-lobby .lcode b{font-size:19px;font-weight:900;letter-spacing:.14em;color:#fff;font-variant-numeric:tabular-nums}
+html body #s-lobby .lcnt{gap:6px;padding:0 12px;border-left:1px solid rgba(255,255,255,.18)}
+html body #s-lobby .lcnt svg{width:18px;height:18px;color:#FFD969}
+html body #s-lobby .lcnt b{font-size:16px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+html body #s-lobby .linv{min-height:40px;border-radius:12px;padding:0 14px;font-size:13px}
+
+/* ---- 待機：背景をやわらかくして、キャラと名前を見やすく ---- */
+html[data-scr="lobby"] .kz-scene{filter:saturate(.7) brightness(.98) blur(2.5px);inset:-8px}
+html[data-scr="lobby"] .kz-scene::after{background:
+  radial-gradient(70% 34% at 50% 58%,rgba(255,255,255,.34),rgba(255,255,255,0) 70%),
+  linear-gradient(to bottom,rgba(36,35,69,.34),rgba(36,35,69,.1) 22%,rgba(244,242,250,.06) 50%,rgba(244,242,250,.5) 74%,rgba(244,242,250,.88))}
+html body #s-lobby .pgrid .pc .pic img,html body #s-lobby .pgrid .pc .pic svg{
+  filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 6px rgba(36,35,69,.3))}
+html body #s-lobby .pgrid .pc .pic::after{background:rgba(36,35,69,.32)}
+html body #s-lobby .pgrid .pc .pg{color:var(--kz-ink);text-shadow:0 0 4px #fff,0 0 2px #fff}
+html body #s-lobby .ltitle{background:rgba(22,18,52,.55)}
+html body #s-lobby .lcode{justify-content:flex-start}
