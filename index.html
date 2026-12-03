@@ -1454,8 +1454,8 @@
   }
 </style>
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
-<link rel="stylesheet" href="styles/title.css?v=T26">
-<link rel="stylesheet" href="styles/screens.css?v=S4">
+<link rel="stylesheet" href="styles/title.css?v=T27">
+<link rel="stylesheet" href="styles/screens.css?v=S13">
 <script>/* ワールド表示のおためし（?ui=world でオン、?ui=classic で元にもどす）。選んだ表示はこのスマホに覚えておく */try{var uq=new URLSearchParams(location.search).get("ui");if(uq==="world"||uq==="classic")localStorage.setItem("kz-ui",uq);if((uq||localStorage.getItem("kz-ui"))==="world"){document.documentElement.classList.add("world");document.write('<link rel="stylesheet" href="styles/world.css?v=W14">');}}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
@@ -1606,18 +1606,26 @@
   <section id="s-gacha" hidden>
     <div class="hbar"><button class="back" data-home>‹ ホーム</button><div class="hright"><span class="stonechip" id="ga-stone"></span><span id="ga-coin"></span></div></div>
     <div class="gbanner">
-      <div class="gm-top">KOTSUNZ</div>
-      <div class="gmachine"><div class="gglobe"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gbody"><div class="gknob"></div><div class="gslot"></div></div></div>
-      <div class="gtitle">コツンズ ガチャ</div>
+      <div class="gb-art" aria-hidden="true">
+        <img class="gb-c c2" src="assets/characters/049_econova/S1.webp" alt="">
+        <img class="gb-c c3" src="assets/characters/032_hayatoru/S1.webp" alt="">
+        <img class="gb-c c1" src="assets/characters/050_sunprince/S1.webp" alt="">
+      </div>
+      <div class="gb-tx">
+        <div class="gb-kicker">コツンズ学園</div>
+        <div class="gtitle">入学ガチャ</div>
+        <div class="gb-sub">全キャラ登場中・レジェンド「サンプリンス」</div>
+      </div>
+      <button class="gb-rates" id="b-rates" type="button">排出率</button>
     </div>
-    <div class="muted center" id="ga-own"></div>
+    <div class="gb-rarity" id="ga-rar"></div>
+    <div class="gb-own"><div class="muted center" id="ga-own"></div><div class="gb-bar"><i id="ga-ownbar"></i></div></div>
     <button class="gbtn ticket" id="b-gat" hidden><b>はじめての無料ガチャ（1回）</b><small></small></button>
     <div class="gbtns">
       <button class="gbtn" id="b-ga1"><b>1回ひく</b><span class="cost" id="ga-cost1"></span></button>
       <button class="gbtn ten" id="b-ga10"><b>10回ひく</b><span class="cost" id="ga-cost10"></span></button>
     </div>
     <div class="muted center small" id="ga-pity" hidden></div>
-    <button class="linkbtn" id="b-rates">排出率</button>
   </section>
 
   <!-- 持っているキャラ -->
@@ -1652,35 +1660,30 @@
 
   <!-- ロビー -->
   <section id="s-lobby" hidden>
-    <div class="llogo"><img src="assets/title/logo.webp?v=T7" alt="コツンズ"></div>
-    <div class="kzcard lcard">
-      <div class="lband"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3.1-6 6.5-6s6.1 2.4 6.5 6z" fill="currentColor" stroke="none"/><path d="M16.5 11a3 3 0 1 0-.6-5.9M17.5 14c2.4.4 4 2.6 4.3 6h-3.6" /></svg><h2>バトル待機</h2></div>
-      <div class="lhead">
-        <div class="lcell code"><div class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5" fill="currentColor"/></svg>ルームコード</div><div class="roomcode" id="l-code"></div></div>
-        <div class="lcell cnt"><div class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3.1-6 6.5-6s6.1 2.4 6.5 6z" fill="currentColor" stroke="none"/><path d="M16.5 11a3 3 0 1 0-.6-5.9M17.5 14c2.4.4 4 2.6 4.3 6h-3.6" /></svg>参加者</div><div class="count" id="l-count"></div></div>
-        <button class="kz-ghost sm" id="b-invite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>招待する</span></button>
-      </div>
-      <h3 class="lsec">参加メンバー</h3>
-      <div class="pgrid" id="l-players"></div>
+    <div class="lbar">
+      <div class="lcode"><small>ルームコード</small><b class="roomcode" id="l-code"></b></div>
+      <div class="lcnt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3.1-6 6.5-6s6.1 2.4 6.5 6z" fill="currentColor" stroke="none"/><path d="M16.5 11a3 3 0 1 0-.6-5.9M17.5 14c2.4.4 4 2.6 4.3 6h-3.6"/></svg><b class="count" id="l-count"></b></div>
+      <button class="linv" id="b-invite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>招待</span></button>
     </div>
     <div class="onlinebn" id="l-online" hidden><b id="l-online-q">ランク戦</b><span>人数がそろったら自動で始まります</span></div>
-    <div class="bump" id="l-bump">
+    <div class="lstage"><h2 class="ltitle">バトル待機</h2><div class="pgrid" id="l-players"></div></div>
+    <div class="lpanel">
+      <div class="bump" id="l-bump">
       <div class="flash" id="l-flash"></div>
       <h3>近くの人とスマホを<em>コツン！</em><span data-info="近くの人とスマホを軽くコツンとぶつけます。センサーが使えないときは、2人で同時に「コツンした！」を押します。"></span></h3>
       <div class="bhero"><img src="assets/ui/lobby_hero.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><div class="phones"><div class="ph l"></div><div class="ph r"></div></div></div>
       <div class="ok" id="l-bumpok">まだコツンしていません</div>
-      <button class="btn small glossy" id="b-bump">✦ コツンした！ ✦</button>
+      <button class="btn small glossy" id="b-bump">コツンした！</button>
     </div>
-    <div class="kzcard lset">
-      <h3 class="lsec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5c2.8-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.2-1.2-8 0z" fill="currentColor"/><path d="M20 5.5c-2.8-1.2-5.4-1.2-8 0v14c2.6-1.2 5.2-1.2 8 0z" fill="currentColor"/></svg>遊ぶ設定</h3>
-      <div class="mine" id="l-me"></div>
-      <button class="setrow" id="l-set"><span class="sl">ジャンル・問題数</span><span class="sv" id="l-genre-text"></span><span class="chev" id="l-set-chev">›</span></button>
-    </div>
-    <div class="spacer"></div>
-    <div class="dock">
+      <div class="lrows">
+        <div class="mine" id="l-me"></div>
+        <button class="setrow" id="l-set"><span class="sl">ジャンル・問題数</span><span class="sv" id="l-genre-text"></span><span class="chev" id="l-set-chev">›</span></button>
+      </div>
+      <div class="dock">
       <div class="status" id="l-status"></div>
       <button class="btn ghost small" id="b-leave">出る</button>
       <button class="btn hot" id="b-start" hidden>スタート</button>
+    </div>
     </div>
   </section>
 
@@ -1910,7 +1913,8 @@
 
 <!-- ガチャの結果 -->
 <div class="gov" id="gacha-ov" hidden>
-  <div class="go-machine"><div class="gglobe big"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="gcap"></div></div>
+  <div class="go-machine"><div class="go-rays" aria-hidden="true"></div><div class="go-env" aria-hidden="true"><div class="go-back"></div><div class="go-flap"></div><div class="go-seal"><svg viewBox="0 0 40 28"><path d="M5 24 3 8l9 7 8-12 8 12 9-7-2 16z" fill="currentColor"/></svg></div><div class="go-label">入学通知</div></div><div class="go-tap">タップでひらく</div><div class="gglobe big" hidden><i></i></div><div class="gcap" hidden></div></div>
+  <div class="go-flash" aria-hidden="true"></div>
   <div class="go-res">
     <h2 id="go-title"></h2>
     <div class="gogrid" id="go-grid"></div>
@@ -5065,7 +5069,7 @@
       list.appendChild(row);
     }
     list.dataset.cols = (!L.demo && !L.online) ? 5 : Math.min(5, Math.max(4, L.players.length));
-    if(!L.demo && !L.online){ for(let k = L.players.length; k < MAX_PLAYERS; k++){ const e = el("div", "pc empty"); e.append(el("div", "pic"), el("b", "pn", "参加待ち")); list.appendChild(e); } }
+    if(!L.demo && !L.online){ for(let k = L.players.length; k < MAX_PLAYERS; k++){ const e = el("button", "pc empty"); e.type = "button"; e.setAttribute("aria-label", "友達を招待する"); e.addEventListener("click", () => openSheetEl("sh-invite")); e.append(el("div", "pic"), el("b", "pn", "参加待ち")); list.appendChild(e); } }
     const isHost = role === "host";
     $("b-start").hidden = !isHost;
     $("l-genre-text").textContent = (L.online ? L.genres.length + "ジャンル" : GMODES[L.gmode || "mix"] || "") + "・" + (L.count ? L.count + "問" : "KOまで") + (L.demo ? "・CPU" + ({ easy: "よわい", normal: "ふつう", hard: "つよい" })[L.cpuLv || "normal"] : "");
@@ -6066,6 +6070,9 @@
     $("ga-stone").innerHTML = STONE_SVG + "覚醒石 " + S.col.stones;
     const own = S.col.inst.length;
     $("ga-own").textContent = "集めたキャラ " + own + " / " + KIDS.length + "種";
+    $("ga-ownbar").style.width = Math.min(100, own / KIDS.length * 100) + "%";
+    { const box = $("ga-rar"), W = KCFG.gacha.weights, tot = KCFG.gacha.total; box.textContent = "";
+      for(const r of K_RARITIES.slice().reverse()){ const c = el("span", "gr " + (K_RARITY_K[r] || "g2")); c.append(el("b", null, R_LABEL[r]), el("small", null, pct(W[r] / tot, 1))); box.append(c); } }
   }
   const pct = (p, d) => (p * 100).toFixed(d == null ? 3 : d).replace(/0+$/, "").replace(/\.$/, "") + "%";
   function openRates(){
@@ -6100,7 +6107,7 @@
       const grid = $("go-grid"); grid.className = "gogrid" + (out.length === 1 ? " one" : "");
       out.forEach((x, i) => {
         const m = KMASTER[x.cid], card = el("div", "gcard " + K_RARITY_K[m.rarity]);
-        card.style.animationDelay = (i * .09) + "s";
+        card.style.animationDelay = (.15 + i * .12) + "s";
         const pic = el("div", "pic"); pic.innerHTML = kArt({ cid: x.cid, st: 1 }, "", out.length > 1);
         card.append(pic, el("b", null, m.name), rarityBadge(m.rarity));
         card.append(el("span", "nd " + (x.isNew ? "new" : "dup"), x.isNew ? "NEW" : "被り +1"));

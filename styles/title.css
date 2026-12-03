@@ -33,6 +33,11 @@
 /* 以下の位置は、すべて絵（941×1672）に対する％。絵と一緒に拡大縮小する */
 /* 2. 王冠ロゴ（もとの文字ロゴがあった空の位置に） */
 .kt-logo{position:absolute;z-index:3;margin:0;left:13.6%;top:7.3%;width:72.8%;line-height:0}
+/* 縦長のスマホ：絵を横いっぱいに広げ（左右の空白をなくす）、はみ出た分は上の空を少しだけ切る。ロゴは見えている範囲の上に合わせる */
+@media (max-aspect-ratio: 3/4){
+  .kt-canvas{width:min(max(100cqw,100cqh * 941 / 1672),118cqh * 941 / 1672,108cqw)}
+  .kt-logo{top:max(7.3%,calc(177.68cqw - 98cqh))}
+}
 .kt-logo img{width:100%;height:auto;-webkit-user-drag:none;filter:drop-shadow(0 .5cqw 0 rgba(36,35,69,.14)) drop-shadow(0 1.4cqw 2.4cqw rgba(60,40,140,.2))}
 
 /* 3. はじめる：絵に描かれたボタンの上に、同じ形の本物のボタン */

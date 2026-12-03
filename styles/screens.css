@@ -6,15 +6,15 @@
   --kz-brand:#6850C8; --kz-brand2:#7B63D6; --kz-brand-soft:#EEEAFB; --kz-action:#FFC83D; --kz-action-edge:#E0A91C;
   --kz-ink:#242345; --kz-ink2:#6A6888; --kz-base:#F4F2FA; --kz-card:#FFFFFF; --kz-ok:#29AD82; --kz-line:#ECE8F6;
 }
-html[data-scr="account"],html[data-scr="lobby"],html[data-scr="end"]{background:var(--kz-base)!important}
-html[data-scr="account"] body,html[data-scr="lobby"] body,html[data-scr="end"] body{background:transparent!important;color:var(--kz-ink)}
+html[data-scr="account"],html[data-scr="lobby"],html[data-scr="end"],html[data-scr="gacha"]{background:var(--kz-base)!important}
+html[data-scr="account"] body,html[data-scr="lobby"] body,html[data-scr="end"] body,html[data-scr="gacha"] body{background:transparent!important;color:var(--kz-ink)}
 
 /* 上の学園の絵（ページと一緒にスクロール。下はやわらかく消える） */
 .kz-scene{display:none;position:absolute;left:0;right:0;top:0;height:clamp(280px,44dvh,420px);z-index:0;pointer-events:none;
   background:url(../assets/ui/scene-academy.webp?v=S1) 50% 22%/cover no-repeat;
   -webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent);mask-image:linear-gradient(to bottom,#000 45%,transparent)}
-html[data-scr="account"] .kz-scene,html[data-scr="lobby"] .kz-scene,html[data-scr="end"] .kz-scene{display:block}
-html[data-scr="account"] main,html[data-scr="lobby"] main,html[data-scr="end"] main{position:relative;z-index:1}
+html[data-scr="account"] .kz-scene,html[data-scr="lobby"] .kz-scene,html[data-scr="end"] .kz-scene,html[data-scr="gacha"] .kz-scene{display:block}
+html[data-scr="account"] main,html[data-scr="lobby"] main,html[data-scr="end"] main,html[data-scr="gacha"] main{position:relative;z-index:1}
 
 /* 共通の部品 */
 html body .kzcard{background:var(--kz-card);border-radius:22px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 24px rgba(36,35,69,.08);border:1px solid var(--kz-line);padding:20px 18px}
@@ -68,94 +68,6 @@ html body #s-account .ac-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px
 html body #s-account .ac-sub .kz-ghost{width:100%;padding:0 10px;font-size:13px}
 html body #s-account .ac-note{margin:4px 8px 0;text-align:center;font-size:11px;line-height:1.7;color:var(--kz-ink2)}
 html body #s-account #ac-status:empty{display:none}
-
-/* ===================== バトル待機 ===================== */
-html body #s-lobby{gap:14px;padding-top:2px}
-html body #s-lobby .llogo{display:flex;justify-content:center;margin:2px 0 0;line-height:0}
-html body #s-lobby .llogo img{width:min(62%,270px);height:auto;filter:drop-shadow(0 3px 0 rgba(36,35,69,.12)) drop-shadow(0 6px 14px rgba(36,35,69,.16))}
-html body #s-lobby .lcard{padding:0 0 16px;overflow:hidden}
-html body #s-lobby .lband{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 16px 14px;color:#fff;
-  background:linear-gradient(#7660D6,#6850C8);box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
-html body #s-lobby .lband svg{width:28px;height:28px}
-html body #s-lobby .lband h2{margin:0;font-size:24px;font-weight:900;letter-spacing:.08em}
-html body #s-lobby .lhead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:14px 16px 14px;border-bottom:1.5px solid var(--kz-line);background:none;box-shadow:none}
-html body #s-lobby .lcell{display:flex;flex-direction:column;gap:4px;min-width:0}
-html body #s-lobby .lcell.cnt{padding-left:12px;border-left:1.5px solid var(--kz-line)}
-html body #s-lobby .lcell .cap{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:800;color:var(--kz-ink)}
-html body #s-lobby .lcell .cap svg{width:18px;height:18px;color:var(--kz-brand)}
-html body #s-lobby .lcell .roomcode{display:inline-block;align-self:flex-start;padding:2px 8px;border-radius:10px;background:var(--kz-base);font-size:clamp(19px,5.6vw,26px);font-weight:900;letter-spacing:.03em;max-width:100%;color:var(--kz-ink);line-height:1.25}
-html body #s-lobby .lcell .count{font-size:clamp(20px,6vw,26px);white-space:nowrap;font-weight:900;color:var(--kz-ink);line-height:1.25;letter-spacing:.02em}
-html body #s-lobby #b-invite svg{width:18px;height:18px}
-html body #s-lobby .lsec{display:flex;align-items:center;gap:8px;margin:14px 16px 10px;font-size:16px;font-weight:900;color:var(--kz-ink)}
-html body #s-lobby .lcard .lsec::before{content:"";width:4px;height:18px;border-radius:3px;background:var(--kz-brand)}
-html body #s-lobby .lset .lsec{margin:0 0 12px}
-html body #s-lobby .lset .lsec svg{width:22px;height:22px;color:var(--kz-brand)}
-
-/* メンバーのわく（5列×2段＝最大10人） */
-html body #s-lobby .pgrid{display:grid;gap:8px;margin:0 14px;padding:0}
-html body #s-lobby #l-players{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-html body #s-lobby #l-players[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-html body #s-lobby #l-players[data-cols="4"] .pc .pn{font-size:13px}
-html body #s-lobby #l-players[data-cols="4"] .pc .pic{max-width:64px}
-html body #s-lobby .pgrid .pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 3px 7px;border-radius:14px;
-  background:#fff;border:1.5px solid var(--kz-line);box-shadow:0 2px 0 var(--kz-line);color:var(--kz-ink)}
-html body #s-lobby .pgrid .pc.me{border:2px solid #FFC23A;box-shadow:0 2px 0 #F1D48A;background:#FFFCF2}
-html body #s-lobby .pgrid .pc .pic{width:100%;max-width:56px;aspect-ratio:1;border-radius:12px;background:var(--kz-brand-soft);display:grid;place-items:center;overflow:hidden}
-html body #s-lobby .pgrid .pc .pic svg,html body #s-lobby .pgrid .pc .pic img{width:92%;height:92%}
-html body #s-lobby .pgrid .pc .pn{display:block;max-width:100%;font-size:11.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-html body #s-lobby .pgrid .pc .pg{font-size:9.5px;font-weight:700;color:var(--kz-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html body #s-lobby .pgrid .pc .tagmini{position:static;order:0;margin:-14px 0 0;padding:1px 7px;border-radius:999px;background:var(--kz-brand);color:#fff;font-size:9.5px;font-weight:800;line-height:1.5;box-shadow:none;transform:none}
-html body #s-lobby .pgrid .pc .pst{position:absolute;top:-6px;right:-6px;z-index:2;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
-html body #s-lobby .pgrid .pc .pst.ok{background:var(--kz-ok)}
-html body #s-lobby .pgrid .pc .pst.ok::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
-html body #s-lobby .pgrid .pc .pst.wait{background:#B7B2CC}
-html body #s-lobby .pgrid .pc .pst.wait::after{content:"";width:9px;height:9px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#fff,#fff) 3.5px 1.5px/1.6px 4px no-repeat,linear-gradient(#fff,#fff) 3.5px 4px/3.5px 1.6px no-repeat}
-html body #s-lobby .pgrid .pc.empty{background:#F7F5FC;border-style:dashed;border-color:#E2DDF0;box-shadow:none}
-html body #s-lobby .pgrid .pc.empty .pic{background:none;position:relative}
-html body #s-lobby .pgrid .pc.empty .pic::before{content:"";position:absolute;left:50%;top:18%;width:32%;aspect-ratio:1;border-radius:50%;background:#D6D1E6;transform:translateX(-50%)}
-html body #s-lobby .pgrid .pc.empty .pic::after{content:"";position:absolute;left:50%;bottom:12%;width:58%;height:30%;border-radius:999px 999px 6px 6px;background:#D6D1E6;transform:translateX(-50%)}
-html body #s-lobby .pgrid .pc.empty .pn{color:#ABA6C2;font-weight:800;font-size:10.5px}
-@media (max-width:359px){ html body #s-lobby #l-players{grid-template-columns:repeat(4,minmax(0,1fr))!important} }
-
-/* コツン（コンパクトなカード） */
-html body #s-lobby .bump{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic h" "ic ok" "btn btn";column-gap:12px;row-gap:2px;align-items:center;
-  margin:0;padding:14px 16px;border-radius:22px;background:#fff;border:1px solid var(--kz-line);box-shadow:0 8px 24px rgba(36,35,69,.08);color:var(--kz-ink);overflow:hidden}
-html body #s-lobby .bump::before{content:"";grid-area:ic;width:46px;height:46px;border-radius:14px;background:var(--kz-brand-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='7' y='10' width='15' height='26' rx='4' transform='rotate(-14 14 23)' fill='%236850C8'/%3E%3Crect x='26' y='10' width='15' height='26' rx='4' transform='rotate(14 34 23)' fill='%23FFC23A'/%3E%3Cpath d='M24 4v5M18 6l2 4M30 6l-2 4' stroke='%23FFC23A' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center/34px no-repeat}
-html body #s-lobby .bump h3{grid-area:h;margin:0;font-size:15px;font-weight:900;color:var(--kz-ink);text-align:left;text-shadow:none;background:none;padding:0;line-height:1.4}
-html body #s-lobby .bump h3 em{font-style:normal;font-size:inherit;color:var(--kz-brand);-webkit-text-fill-color:currentColor;background:none}
-html body #s-lobby .bump .bhero{display:none}
-html body #s-lobby .bump .ok{grid-area:ok;margin:0;padding:0;font-size:12px;font-weight:700;color:var(--kz-ink2);text-align:left;background:none}
-html body #s-lobby .bump.done .ok{color:var(--kz-ok)}
-html body #s-lobby .bump #b-bump{grid-area:btn;margin:12px 0 0;width:100%;min-height:48px;border-radius:999px;border:0;background:linear-gradient(#8A74E0,#6850C8);color:#fff;
-  font-size:15px;font-weight:900;letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 3px 0 #4B379E;text-shadow:none}
-html body #s-lobby .bump.done #b-bump{background:#fff;color:var(--kz-brand);border:1.5px solid #E3DEF2;box-shadow:0 3px 0 #DDD7EF}
-html body #s-lobby .bump .flash{border-radius:22px}
-
-/* 遊ぶ設定 */
-html body #s-lobby .lset{padding:16px}
-html body #s-lobby .mine{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:8px 10px 8px 8px;border-radius:16px;background:var(--kz-base);border:0;box-shadow:none;color:var(--kz-ink);cursor:pointer}
-html body #s-lobby .mine .pic{width:52px;height:52px;flex:none;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
-html body #s-lobby .mine .pic svg,html body #s-lobby .mine .pic img{width:48px;height:48px}
-html body #s-lobby .mine .tx{flex:1;min-width:0}
-html body #s-lobby .mine .tx b{font-size:15px;font-weight:900}
-html body #s-lobby .mine .tx div{font-size:11.5px;color:var(--kz-ink2);line-height:1.5}
-html body #s-lobby .mine .pillbtn{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #E3DEF2;background:#fff;color:var(--kz-brand);font-weight:900;font-size:13px;box-shadow:0 2px 0 #DDD7EF}
-html body #s-lobby .setrow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:0 14px;border-radius:16px;border:1.5px solid var(--kz-line);background:#fff;color:var(--kz-ink);box-shadow:0 2px 0 var(--kz-line);text-align:left}
-html body #s-lobby .setrow .sl{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:var(--kz-ink);padding-right:12px;border-right:1.5px solid var(--kz-line)}
-html body #s-lobby .setrow .sl::before{content:"";width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2.5 8 12 13l9.5-5z' fill='%236850C8'/%3E%3Cpath d='M3 12l9 4.8 9-4.8M3 16l9 4.8 9-4.8' fill='none' stroke='%236850C8' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-html body #s-lobby .setrow .sv{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--kz-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-html body #s-lobby .setrow .chev{font-size:22px;color:var(--kz-ink)}
-
-/* ランク戦の帯 */
-html body #s-lobby .onlinebn{margin:0;border-radius:18px;background:#fff;border:1px solid var(--kz-line);color:var(--kz-ink);box-shadow:0 8px 24px rgba(36,35,69,.08)}
-
-/* 下のボタン：戻る ＋ スタート */
-html body #s-lobby .dock{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:0 -16px;padding:12px 16px calc(var(--sb,0px) + 12px);
-  background:linear-gradient(rgba(244,242,250,0),var(--kz-base) 28%);box-shadow:none;border:0}
-html body #s-lobby .dock .status{grid-column:1/-1;margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--kz-ink2)}
-html body #s-lobby .dock .status:empty{display:none}
-html body #s-lobby #b-start{grid-column:2}
-html body #s-lobby #b-start[hidden] ~ *,html body #s-lobby .dock:has(#b-start[hidden]) #b-leave{grid-column:1/-1}
 
 /* 戻る・部屋を出る（クラシック表示とワールド表示の両方で同じ見た目に） */
 html body #s-lobby #b-leave,html body #s-end #b-leave2{display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;min-height:58px!important;min-width:118px;padding:0 20px!important;
@@ -248,4 +160,211 @@ html body #s-end .wshare .wpacts .btn.ghost{background:#fff;color:var(--kz-ink);
 
 @media (prefers-reduced-motion: reduce){ html body #s-account .ac-kotsu img{animation:none} }
 html body #s-account .ac-field span small{font-size:11px;font-weight:700;color:var(--kz-ink2);margin-left:4px}
+
+/* 余白の調整：アカウントは縦の真ん中に、結果は下の大きな空白をなくす */
+html body #s-account{justify-content:center;padding-top:0;padding-bottom:8px}
+html body #s-end .spacer{display:none}
+html body #s-end #e-status:empty{display:none}
+html body #s-end .esave{margin-bottom:2px}
+
+/* ===================== バトル待機（闘技場の上にキャラが並ぶステージ＋下の操作パネル） ===================== */
+html[data-scr="lobby"] .kz-scene{position:fixed;inset:0;height:auto;-webkit-mask-image:none;mask-image:none;
+  background:url(../assets/world/art/arena-day.webp) 50% 28%/cover no-repeat;filter:saturate(.82) brightness(1.04)}
+html[data-scr="lobby"] .kz-scene::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(36,35,69,.28),rgba(36,35,69,0) 16%,rgba(244,242,250,0) 50%,rgba(244,242,250,.55) 72%,rgba(244,242,250,.9))}
+html body #s-lobby{gap:0;padding-top:0;min-height:calc(100dvh - 42px - var(--st,0px) - var(--sb,0px))}
+
+/* 上のバー：ルームコード・人数・招待 */
+html body #s-lobby .lbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+html body #s-lobby .lcode,html body #s-lobby .lcnt{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border-radius:14px;
+  background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(36,35,69,.14);color:var(--kz-ink)}
+html body #s-lobby .lcode{flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:4px 14px}
+html body #s-lobby .lcode small{font-size:10.5px;font-weight:800;color:var(--kz-ink2);line-height:1.2;white-space:nowrap}
+html body #s-lobby .lcode b{max-width:100%;font-size:19px;font-weight:900;letter-spacing:.08em;color:var(--kz-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;background:none;line-height:1.2}
+html body #s-lobby .lcnt svg{width:20px;height:20px;color:var(--kz-brand)}
+html body #s-lobby .lcnt b{font-size:18px;font-weight:900;white-space:nowrap;letter-spacing:.02em}
+html body #s-lobby .linv{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(#FFD969,#FFC23A);color:var(--kz-ink);font-size:14px;font-weight:900;box-shadow:0 3px 0 var(--kz-action-edge)}
+html body #s-lobby .linv svg{width:16px;height:16px}
+html body #s-lobby .linv:active{transform:translateY(2px);box-shadow:0 1px 0 var(--kz-action-edge)}
+html body #s-lobby .linv[hidden]{display:none}
+
+/* ステージ：キャラを闘技場の上に、箱に入れずにそのまま立たせる */
+html body #s-lobby .lstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 0 18px;min-height:250px}
+html body #s-lobby .ltitle{margin:0;padding:4px 16px;border-radius:999px;background:rgba(36,35,69,.55);color:#fff;font-size:13px;font-weight:800;letter-spacing:.14em;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body #s-lobby .pgrid{display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px 0;width:100%;margin:0;padding:0}
+html body #s-lobby .pgrid .pc{position:relative;flex:0 0 20%;display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;min-height:0;padding:0;margin:0;
+  background:none!important;border:0!important;box-shadow:none!important;color:var(--kz-ink);font:inherit}
+html body #s-lobby #l-players[data-cols="4"] .pc{flex-basis:25%}
+html body #s-lobby #l-players[data-cols="4"] .pc .pic{max-width:104px}
+html body #s-lobby #l-players[data-cols="4"] .pc .pn{font-size:12.5px}
+html body #s-lobby .pgrid .pc .pic{position:relative;width:86%;max-width:88px;height:auto;aspect-ratio:1;flex:none;display:grid;place-items:center;background:none;overflow:visible;border-radius:0}
+html body #s-lobby .pgrid .pc .pic::after{content:"";position:absolute;left:14%;right:14%;bottom:2%;height:12%;border-radius:50%;background:rgba(36,35,69,.28);filter:blur(2px);z-index:-1}
+html body #s-lobby .pgrid .pc .pic svg,html body #s-lobby .pgrid .pc .pic img{width:100%;height:100%}
+html body #s-lobby .pgrid .pc .pn{display:block;max-width:94%;margin-top:-4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.95);
+  box-shadow:0 1px 3px rgba(36,35,69,.2);font-size:11px;font-weight:900;color:var(--kz-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+html body #s-lobby .pgrid .pc.me .pn{background:#FFC83D;color:var(--kz-ink)}
+html body #s-lobby .pgrid .pc .pg{margin-top:2px;font-size:9.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(36,35,69,.7);white-space:nowrap}
+html body #s-lobby .pgrid .pc .tagmini{position:absolute;top:-2px;left:50%;transform:translateX(-50%);z-index:2;margin:0;padding:0 7px;border-radius:999px;background:var(--kz-brand);color:#fff;font-size:9px;font-weight:800;line-height:1.6;box-shadow:none}
+html body #s-lobby .pgrid .pc.me .tagmini{display:none}
+html body #s-lobby .pgrid .pc .pst{position:absolute;top:0;right:12%;z-index:2;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+html body #s-lobby .pgrid .pc .pst.ok{background:var(--kz-ok)}
+html body #s-lobby .pgrid .pc .pst.ok::after{content:"";width:8px;height:4.5px;border:solid #fff;border-width:0 0 2.4px 2.4px;transform:translateY(-1px) rotate(-45deg)}
+html body #s-lobby .pgrid .pc .pst.wait{background:#9C97B6}
+html body #s-lobby .pgrid .pc .pst.wait::after{content:"";width:8px;height:8px;border-radius:50%;border:1.8px solid #fff;background:linear-gradient(#fff,#fff) 3px 1px/1.4px 3.6px no-repeat,linear-gradient(#fff,#fff) 3px 3.4px/3px 1.4px no-repeat}
+html body #s-lobby .pgrid .pc.empty{cursor:pointer}
+html body #s-lobby .pgrid .pc.empty .pic{width:56%;max-width:56px;height:auto;margin:8% 0 6%;border-radius:50%;border:2px dashed rgba(255,255,255,.9);background:rgba(255,255,255,.28)!important}
+html body #s-lobby .pgrid .pc.empty .pic::before{content:"＋";position:static;width:auto;height:auto;background:none;transform:none;color:#fff;font-size:20px;font-weight:900;text-shadow:0 1px 2px rgba(36,35,69,.4)}
+html body #s-lobby .pgrid .pc.empty .pic::after{display:none}
+html body #s-lobby .pgrid .pc.empty .pn{background:rgba(255,255,255,.55);color:var(--kz-ink2);font-size:10px;box-shadow:none}
+html body #s-lobby .pgrid .pc.empty:active .pic{transform:scale(.94)}
+html body #s-lobby .onlinebn{margin:0 0 8px}
+
+/* 下の操作パネル */
+html body #s-lobby .lpanel{position:relative;margin:0 -16px calc(-24px - var(--sb,0px));padding:16px 16px calc(var(--sb,0px) + 14px);border-radius:24px 24px 0 0;
+  background:#fff;box-shadow:0 -8px 28px rgba(36,35,69,.14);display:flex;flex-direction:column;gap:12px}
+/* コツン：1行のカード */
+html body #s-lobby .bump{position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ic h btn" "ic ok btn";column-gap:12px;row-gap:1px;align-items:center;
+  margin:0;padding:10px 10px 10px 10px;border-radius:16px;background:var(--kz-base);border:0;box-shadow:none;color:var(--kz-ink);overflow:hidden}
+html body #s-lobby .bump::before{content:"";grid-area:ic;width:42px;height:42px;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='7' y='10' width='15' height='26' rx='4' transform='rotate(-14 14 23)' fill='%236850C8'/%3E%3Crect x='26' y='10' width='15' height='26' rx='4' transform='rotate(14 34 23)' fill='%23FFC23A'/%3E%3Cpath d='M24 4v5M18 6l2 4M30 6l-2 4' stroke='%23FFC23A' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center/30px no-repeat}
+html body #s-lobby .bump h3{grid-area:h;margin:0;padding:0;font-size:13px;white-space:nowrap;font-weight:900;color:var(--kz-ink);text-align:left;text-shadow:none;background:none;line-height:1.35}
+html body #s-lobby .bump h3 em{font-style:normal;font-size:inherit;color:var(--kz-brand);-webkit-text-fill-color:currentColor;background:none}
+html body #s-lobby .bump .bhero{display:none}
+html body #s-lobby .bump .ok{grid-area:ok;margin:0;padding:0;font-size:11.5px;font-weight:700;color:var(--kz-ink2);text-align:left;background:none}
+html body #s-lobby .bump.done .ok{color:var(--kz-ok)}
+html body #s-lobby .bump #b-bump{grid-area:btn;margin:0;min-height:44px;padding:0 12px;border-radius:12px;border:0;background:var(--kz-brand);color:#fff;
+  font-size:13px;font-weight:900;letter-spacing:.02em;box-shadow:0 3px 0 #4B379E;text-shadow:none;white-space:nowrap}
 html body #s-lobby .bump #b-bump::before,html body #s-lobby .bump #b-bump::after{display:none!important}
+html body #s-lobby .bump.done #b-bump{background:#fff;color:var(--kz-brand);box-shadow:0 2px 0 #DDD7EF;border:1.5px solid #E3DEF2}
+html body #s-lobby .bump .flash{border-radius:16px}
+/* キャラとジャンル：設定リストの2行 */
+html body #s-lobby .lrows{border-radius:16px;border:1.5px solid var(--kz-line);overflow:hidden}
+html body #s-lobby .mine{display:flex;align-items:center;gap:12px;margin:0;padding:8px 12px 8px 8px;border-radius:0;background:#fff;border:0;border-bottom:1.5px solid var(--kz-line);box-shadow:none;color:var(--kz-ink);cursor:pointer}
+html body #s-lobby .mine .pic{width:44px;height:44px;flex:none;border-radius:10px;background:var(--kz-base);display:grid;place-items:center;overflow:hidden}
+html body #s-lobby .mine .pic svg,html body #s-lobby .mine .pic img{width:42px;height:42px}
+html body #s-lobby .mine .tx{flex:1;min-width:0}
+html body #s-lobby .mine .tx b{font-size:14px;font-weight:900}
+html body #s-lobby .mine .tx div{font-size:11px;color:var(--kz-ink2);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #s-lobby .mine .tx div:last-child{display:none}
+html body #s-lobby .mine .pillbtn{min-height:36px;padding:0 14px;border-radius:10px;border:1.5px solid #E3DEF2;background:#fff;color:var(--kz-brand);font-weight:900;font-size:12.5px;box-shadow:none}
+html body #s-lobby .setrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:0 12px;border-radius:0;border:0;background:#fff;color:var(--kz-ink);box-shadow:none;text-align:left}
+html body #s-lobby .setrow .sl{flex:none;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900;color:var(--kz-ink);padding:0;border:0}
+html body #s-lobby .setrow .sl::before{content:"";width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2.5 8 12 13l9.5-5z' fill='%236850C8'/%3E%3Cpath d='M3 12l9 4.8 9-4.8M3 16l9 4.8 9-4.8' fill='none' stroke='%236850C8' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #s-lobby .setrow .sv{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--kz-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+html body #s-lobby .setrow .chev{font-size:20px;color:var(--kz-ink2)}
+/* ボタン */
+html body #s-lobby .dock{position:static;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin:0!important;padding:0!important;background:none!important;box-shadow:none;border:0}
+html body #s-lobby .dock .status{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:4px;margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--kz-ink2)}
+html body #s-lobby .dock .status:empty{display:none}
+html body #s-lobby #b-start{grid-column:2}
+html body #s-lobby .dock:has(#b-start[hidden]) #b-leave{grid-column:1/-1}
+html body #s-lobby .spacer{display:none}
+@media (min-width:600px){ html body #s-lobby .lpanel{margin-left:0;margin-right:0;border-radius:24px 24px 0 0} }
+
+/* ===================== ガチャ（画面） ===================== */
+html body #s-gacha{gap:14px}
+html body #s-gacha .hbar{margin:0}
+html body #s-gacha .hbar .back{background:rgba(255,255,255,.92);color:var(--kz-ink);border-radius:999px;box-shadow:0 2px 8px rgba(36,35,69,.14);font-weight:900}
+html body #s-gacha .hright > *{background:rgba(255,255,255,.92);border-radius:999px;box-shadow:0 2px 8px rgba(36,35,69,.14);color:var(--kz-ink)}
+html body #s-gacha .gbanner{position:relative;margin:0;padding:0;border-radius:24px;overflow:hidden;aspect-ratio:16/13;color:#fff;text-align:left;
+  background:radial-gradient(120% 80% at 50% 20%,#8C76E6 0%,#5A40BE 48%,#2E2169 100%);box-shadow:0 10px 28px rgba(60,40,140,.3);border:0}
+html body #s-gacha .gbanner::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.08) 0 8deg,transparent 8deg 22deg);animation:gb-spin 40s linear infinite}
+html body #s-gacha .gbanner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(46,33,105,0),rgba(46,33,105,.92) 60%)}
+@keyframes gb-spin{to{transform:rotate(360deg)}}
+html body #s-gacha .gb-art{position:absolute;inset:0;z-index:1}
+html body #s-gacha .gb-c{position:absolute;height:auto;filter:drop-shadow(0 8px 12px rgba(20,14,53,.45))}
+html body #s-gacha .gb-c.c1{left:50%;top:4%;width:50%;transform:translateX(-50%)}
+html body #s-gacha .gb-c.c2{left:2%;top:20%;width:36%;transform:rotate(-6deg)}
+html body #s-gacha .gb-c.c3{right:2%;top:22%;width:34%;transform:rotate(6deg)}
+html body #s-gacha .gb-tx{position:absolute;z-index:2;left:18px;right:18px;bottom:14px}
+html body #s-gacha .gb-kicker{display:inline-block;padding:2px 10px;border-radius:999px;background:#FFC83D;color:var(--kz-ink);font-size:11px;font-weight:900;letter-spacing:.06em}
+html body #s-gacha .gtitle{margin:4px 0 0;font-family:inherit;font-size:30px;font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 2px 0 #2E2169}
+html body #s-gacha .gb-sub{font-size:12px;font-weight:700;color:#E5DEFF}
+html body #s-gacha .gb-rates{position:absolute;z-index:3;right:12px;top:12px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:var(--kz-brand);font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgba(20,14,53,.25)}
+html body #s-gacha .gb-rarity{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+html body #s-gacha .gb-rarity .gr{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;background:#fff;border:1.5px solid var(--kz-line);color:var(--kz-ink)}
+html body #s-gacha .gb-rarity .gr b{font-size:10.5px;font-weight:900;white-space:nowrap}
+html body #s-gacha .gb-rarity .gr small{font-size:12px;font-weight:900;color:var(--kz-ink2)}
+html body #s-gacha .gb-rarity .gr.g5{border-color:#F2C230;background:linear-gradient(#FFF8DE,#fff)}
+html body #s-gacha .gb-rarity .gr.g5 b{color:#B07A00}
+html body #s-gacha .gb-rarity .gr.g4 b{color:#7A4FE0}
+html body #s-gacha .gb-rarity .gr.g3 b{color:#2E7BE0}
+html body #s-gacha .gb-own{display:flex;flex-direction:column;gap:6px;padding:0 4px}
+html body #s-gacha .gb-own .muted{font-size:12px;font-weight:800;color:var(--kz-ink2)}
+html body #s-gacha .gb-bar{height:8px;border-radius:999px;background:#E6E2F2;overflow:hidden}
+html body #s-gacha .gb-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8B74E4,#6850C8)}
+html body #s-gacha .gbtns{gap:10px}
+html body #s-gacha .gbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;border-radius:22px;border:0;color:var(--kz-ink);
+  background:#fff;box-shadow:0 4px 0 #DDD7EF,0 8px 18px rgba(36,35,69,.08);border:1.5px solid #E3DEF2}
+html body #s-gacha .gbtn b{font-family:inherit;font-size:19px;font-weight:900;letter-spacing:.04em}
+html body #s-gacha .gbtn .cost{font-size:14px;font-weight:900;color:var(--kz-ink2)}
+html body #s-gacha .gbtn.ten{background:linear-gradient(#FFD969,#FFC23A);border:0;color:var(--kz-ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--kz-action-edge),0 10px 20px rgba(224,169,28,.25)}
+html body #s-gacha .gbtn.ten .cost{color:#5B4300}
+html body #s-gacha .gbtn:active{transform:translateY(3px)}
+html body #s-gacha .gbtn:disabled{filter:none;opacity:1;background:#F1EFF7;color:#ABA6C2;box-shadow:none;border:1.5px solid #E6E2F2}
+html body #s-gacha .gbtn:disabled .cost{color:#ABA6C2}
+html body #s-gacha .gbtn.ticket{width:100%;min-height:64px;background:linear-gradient(#FFD969,#FFC23A);border:0;color:var(--kz-ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--kz-action-edge);animation:gb-pulse 2.4s ease-in-out infinite}
+html body #s-gacha .gbtn.ticket small{color:#5B4300}
+@keyframes gb-pulse{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.03)}}
+
+/* ===================== ガチャ（ひいたときの演出） ===================== */
+html body #gacha-ov{background:radial-gradient(circle at 50% 42%,#4A36A0 0%,#241A5E 48%,#0E0A26 100%);overflow:hidden;padding:calc(var(--st,0px) + 16px) 16px calc(var(--sb,0px) + 16px)}
+html body #gacha-ov.g4{background:radial-gradient(circle at 50% 42%,#7A4FE0 0%,#30207A 50%,#0E0A26 100%)}
+html body #gacha-ov.g5{background:radial-gradient(circle at 50% 42%,#C98A1B 0%,#5A2E80 45%,#0E0A26 100%)}
+/* 回る光の帯 */
+html body #gacha-ov .go-rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 6deg,transparent 6deg 18deg);animation:gb-spin 18s linear infinite}
+html body #gacha-ov.g4 .go-rays,html body #gacha-ov.g5 .go-rays{opacity:.9;animation-duration:9s}
+html body #gacha-ov .go-machine{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+/* 入学通知の封筒（封ろうの色がレア度のヒント） */
+html body #gacha-ov.show .go-machine{display:none}
+html body #gacha-ov .go-env{position:relative;width:min(64vw,250px);aspect-ratio:1.45;animation:go-shake .55s ease-in-out infinite;filter:drop-shadow(0 16px 30px rgba(0,0,0,.45))}
+html body #gacha-ov .go-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(#FFF9EC,#F2E6CC);box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}
+html body #gacha-ov .go-back::before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(to top right,transparent 49.5%,rgba(170,140,90,.25) 50%,transparent 50.5%),linear-gradient(to top left,transparent 49.5%,rgba(170,140,90,.25) 50%,transparent 50.5%)}
+html body #gacha-ov .go-flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#FFFDF6,#F6EBD3);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0;filter:drop-shadow(0 2px 0 rgba(170,140,90,.25))}
+html body #gacha-ov .go-seal{position:absolute;left:50%;top:58%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;color:#FFE7A3;
+  background:radial-gradient(circle at 35% 30%,#8C76E6,#5A40BE 60%,#3B2A86);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.18);animation:go-gem 1s ease-in-out infinite}
+html body #gacha-ov .go-seal svg{width:58%;height:auto}
+html body #gacha-ov .go-label{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;font-weight:900;letter-spacing:.3em;color:#8A6A3A}
+html body #gacha-ov.g3 .go-seal{background:radial-gradient(circle at 35% 30%,#7FC0FF,#2E7BE0 60%,#1B4F9A)}
+html body #gacha-ov.g4 .go-seal{background:radial-gradient(circle at 35% 30%,#D2BCFF,#8C5BF0 60%,#5A2FBE)}
+html body #gacha-ov.g5 .go-seal{background:radial-gradient(circle at 35% 30%,#FFF1B8,#FFC23A 55%,#C98A1B);color:#fff}
+html body #gacha-ov.g4 .go-env{filter:drop-shadow(0 0 26px rgba(160,120,255,.8)) drop-shadow(0 16px 30px rgba(0,0,0,.45))}
+html body #gacha-ov.g5 .go-env{filter:drop-shadow(0 0 36px rgba(255,200,61,.9)) drop-shadow(0 16px 30px rgba(0,0,0,.45));animation-duration:.34s}
+@keyframes go-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) translateY(-3px)}75%{transform:rotate(5deg) translateY(-3px)}}
+@keyframes go-gem{0%,100%{box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.18)}50%{box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.18),0 0 22px 8px rgba(255,255,255,.75)}}
+html body #gacha-ov .go-tap{color:rgba(255,255,255,.8);font-size:13px;font-weight:800;letter-spacing:.2em;animation:go-blink 1.4s ease-in-out infinite}
+@keyframes go-blink{50%{opacity:.35}}
+/* ひらく瞬間の白い光 */
+html body #gacha-ov .go-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+html body #gacha-ov.show .go-flash{animation:go-flash .7s ease-out}
+@keyframes go-flash{0%{opacity:.95}100%{opacity:0}}
+/* 結果 */
+html body #gacha-ov .go-res{position:relative;z-index:2;gap:14px}
+html body #gacha-ov h2{margin:0;color:#fff;font-size:24px;font-weight:900;letter-spacing:.1em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+html body #gacha-ov .gogrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;perspective:800px}
+html body #gacha-ov .gogrid.one{grid-template-columns:minmax(0,240px)}
+html body #gacha-ov .gcard{border-radius:14px;padding:5px 3px 7px;background:#fff;border:2.5px solid #D9D3EC;box-shadow:0 6px 14px rgba(0,0,0,.3);
+  animation:go-card .6s cubic-bezier(.2,.9,.3,1.25) both;backface-visibility:hidden;overflow:visible}
+@keyframes go-card{0%{opacity:0;transform:rotateY(100deg) scale(.8)}60%{opacity:1;transform:rotateY(-8deg) scale(1.06)}100%{opacity:1;transform:none}}
+html body #gacha-ov .gcard b{font-size:10px;font-weight:900;color:var(--kz-ink)}
+html body #gacha-ov .gcard.g3{border-color:#5AA2F0;background:linear-gradient(#EEF6FF,#fff)}
+html body #gacha-ov .gcard.g4{border-color:#9B7BFF;background:linear-gradient(#F3EDFF,#fff);box-shadow:0 0 18px rgba(155,123,255,.85),0 6px 14px rgba(0,0,0,.3)}
+html body #gacha-ov .gcard.g5{border-color:#F2C230;background:linear-gradient(#FFF6D6,#fff);box-shadow:0 0 22px rgba(255,200,61,.95),0 6px 14px rgba(0,0,0,.3)}
+html body #gacha-ov .gcard.g4::after,html body #gacha-ov .gcard.g5::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 60%) -200% 0/300% 100% no-repeat;animation:go-shine 2.6s ease-in-out 1s infinite}
+@keyframes go-shine{0%{background-position:-200% 0}40%,100%{background-position:200% 0}}
+html body #gacha-ov .gcard .nd{top:-8px;left:-6px;font-size:9px;padding:1px 7px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+html body #gacha-ov .gcard .nd.new{background:#FF5A7A}
+html body #gacha-ov .gogrid.one .gcard{padding:14px 12px 16px;border-radius:22px;border-width:3px}
+html body #gacha-ov .gogrid.one .gcard b{font-size:22px}
+html body #gacha-ov .gogrid.one .gcard .nd{font-size:12px;padding:2px 10px;top:-10px;left:-8px}
+html body #gacha-ov #b-go-ok{width:100%;max-width:320px;min-height:56px;border:0;border-radius:999px;background:linear-gradient(#FFD969,#FFC23A);color:var(--kz-ink);font-size:18px;font-weight:900;letter-spacing:.14em;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--kz-action-edge)}
+@media (prefers-reduced-motion: reduce){
+  html body #gacha-ov .go-rays,html body #gacha-ov .go-env,html body #gacha-ov .go-seal,html body #s-gacha .gbanner::before,html body #s-gacha .gbtn.ticket{animation:none}
+  html body #gacha-ov .gcard{animation-duration:.01s}
+}
+html body #s-gacha .gb-own{margin-bottom:auto}
+html body #s-gacha .gbtns{padding-bottom:6px}
