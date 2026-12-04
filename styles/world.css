@@ -717,3 +717,7 @@ html.world .ipop{background:#0e1738;box-shadow:0 0 0 1.5px var(--w-gold),0 8px 2
 .wmvbtn.del{color:#ffb4c4}
 .wmvbtn.del.arm{background:#e2245a;color:#fff}
 @media (max-width:360px){.wmemc b{font-size:15px}.wmemgrid,.wmemwk{gap:3px}.wnl{font-size:9px}}
+/* コツンズコール：通知を受け取るボタン・コツン依頼のお知らせ */
+.wnotif{appearance:none;border:0;width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(232,196,108,.4);color:#ffe9b0;font:inherit;font-size:12.5px;font-weight:800;text-align:left;cursor:pointer}
+.wbanner.k-wave{box-shadow:0 0 0 2px var(--w-gold),0 8px 24px rgba(0,0,0,.45)}
+.wpacts .btn{white-space:nowrap;padding-left:8px;padding-right:8px}.wpacts .btn svg{width:18px;height:18px;flex:none}

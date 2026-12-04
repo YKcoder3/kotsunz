@@ -200,10 +200,8 @@
       cacheFeed[f] = { name: nm(inner.name), at: Number(inner.at) || 0, ch: okCh(inner.ch), party: inner.party && inner.party.id ? { id: clean(inner.party.id), host: clean(inner.party.host) || f, at: Number(inner.party.at) || 0, n: Math.min(MAXP, Number(inner.party.n) || 1) } : null,
         posts: (Array.isArray(inner.posts) ? inner.posts : []).slice(0, 20).map(p => cleanPost(p, f)).filter(Boolean) };
       if(ST.friends[f]) ST.friends[f].name = cacheFeed[f].name;
-      // フレンドがコツンズコールに入ったらお知らせ
-      const np = cacheFeed[f].party;
-      if(np && (!prevP || prevP.id !== np.id) && now() - np.at < 3 * 60e3 && !(party && party.id === np.id) && booted + 8000 < now())
-        banner("📞 " + fname(f) + "がコツンズコールにいます（" + np.n + "人）", "入る", () => joinCall(f, np.id, np.host));
+      // フレンドがコツンズコールをはじめた・部屋に集まっている、をお知らせ
+      if(prevP || cacheFeed[f].party) roomCheck();
       refresh(); return;
     }
     if(rest[0] === "on"){
@@ -331,7 +329,7 @@
     const P = panel("フレンド", "wsoc"); view = { kind: "hub", P }; P.back.hidden = true; P.body.classList.add("whub");
     if(!ST.me){ P.body.append(el("div", "wempty", "じゅんび中です。少しまってね。")); return; }
     const opts = [
-      ["call", "コツンズコール", "10人まで集まれる通話", () => openCall()],
+      ["call", "コツンズコール", "コツン依頼で友達をさそう", () => openCall()],
       ["contact", "コツンズコンタクト", "DM・写真・電話", () => openContact()],
       ["sns", "コツンズポスト", "バトル結果・写真・学び", () => openSNS("friends")]
     ];
@@ -341,7 +339,7 @@
       const ic = el("span", "wbigi"); ic.innerHTML = ICON[k]; const tx = el("span", "wbigt"); tx.append(el("b", null, t), el("small", null, d));
       b.append(ic, tx);
       if(k === "contact"){ const n = unread(); if(n){ b.append(el("span", "wbigbad", String(n))); } }
-      if(k === "call" && (live.length || party)){ b.append(el("span", "wbigbad live", party ? "通話中" : live.length + "つの部屋にフレンド")); }
+      if(k === "call" && (live.length || party)){ b.append(el("span", "wbigbad live", party ? "通話中" : live.length + "つのルームに友達")); }
       if(k === "contact"){ const on = Object.keys(ST.friends).filter(isOn).length; if(on) tx.append(el("small", "wonline", "🟢 オンライン " + on + "人")); }
       b.addEventListener("click", go); P.body.append(b);
     }
@@ -525,12 +523,13 @@
     catch(e){ try{ return await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); }catch(e2){ return null; } }
   }
   function newParty(id, host, video){
-    return { id, host, members: [], names: {}, ch: {}, via: {}, video: !!video, vOn: {}, at: now(), pcs: new Map(), remote: new Map(), local: null, muted: false, early: new Map(), ice: new Map() };
+    return { id, host, members: [], names: {}, ch: {}, via: {}, dev: {}, today: {}, kot: new Set(), video: !!video, vOn: {}, at: now(), pcs: new Map(), remote: new Map(), local: null, muted: false, early: new Map(), ice: new Map() };
   }
   async function startCall(video, invite){
+    dropBanners();
     if(party){ if(invite && invite.length) wave(invite); openCall(); return; }
     party = newParty(rid(8), ST.me.id, video);
-    party.members = [ST.me.id]; party.names[ST.me.id] = myName(); party.ch[ST.me.id] = myCh();
+    party.members = [ST.me.id]; party.names[ST.me.id] = myName(); party.ch[ST.me.id] = myCh(); party.dev[ST.me.id] = myDev(); party.today[ST.me.id] = myToday();
     party.local = await getMedia(video); if(!party.local) toast("マイクが使えませんでした（設定で許可してね）");
     party.video = !!(party.local && party.local.getVideoTracks().length);
     publishFeed(); if(invite && invite.length) wave(invite); openCall();
@@ -542,13 +541,14 @@
   }
   // sponsor：入るときに橋わたしをしてくれるフレンド（ホストがフレンドなら直接）
   async function joinCall(sponsor, pid, host){
+    dropBanners();
     if(party){ if(party.id === pid){ openCall(); return; } leaveCall(); }
     if(!ST.friends[sponsor]){ toast("フレンドがいる部屋にだけ入れます"); return; }
     party = newParty(pid, host || sponsor, false);
     party.members = [ST.me.id]; party.names[ST.me.id] = myName(); party.ch[ST.me.id] = myCh();
     if(!ST.friends[party.host]) party.via[ST.me.id] = sponsor;
     party.local = await getMedia(false); if(!party.local) toast("マイクが使えませんでした");
-    route(party.host, { t: "join", n: myName(), ch: myCh() });
+    route(party.host, { t: "join", n: myName(), ch: myCh(), dev: myDev(), today: myToday() });
     openCall();
     setTimeout(() => { if(party && party.id === pid && party.members.length <= 1){ toast("部屋に入れませんでした（もう終わっているかも）"); leaveCall(); } }, 15000);
   }
@@ -590,7 +590,9 @@
       const sponsor = ST.friends[from] ? null : clean(m.via) || f;
       if(!ST.friends[from] && !(sponsor && party.members.includes(sponsor))) return;   // フレンドのいない人は入れない
       party.members.push(from); party.names[from] = nm(m.n); party.ch[from] = okCh(m.ch); if(sponsor) party.via[from] = sponsor;
-      sendRoster(); publishFeed(); handleRoster(); renderCall(); dockShow(); return;
+      party.dev[from] = cleanDev(m.dev); party.today[from] = (Array.isArray(m.today) ? m.today : []).slice(0, 60).map(cleanDev).filter(Boolean);
+      sendRoster(); publishFeed(); handleRoster(); renderCall(); dockShow();
+      kotsunJoin(from); return;
     }
     if(m.t === "full"){ toast("部屋がいっぱいです（" + MAXP + "人まで）"); party.members = [ST.me.id]; leaveCall(); return; }
     if(m.t === "roster" && from === party.host){
@@ -604,6 +606,8 @@
     }
     if(m.t === "leave"){ dropPeer(from); if(party.host === ST.me.id){ party.members = party.members.filter(x => x !== from); sendRoster(); publishFeed(); } renderCall(); dockShow(); return; }
     if(m.t === "end" && from === party.host){ toast("通話が終わりました"); party.host = null; const p = party; party = null; for(const pc of p.pcs.values()) try{ pc.close(); }catch(e){} if(p.local) p.local.getTracks().forEach(t => t.stop()); audios.textContent = ""; publishFeed(); dockShow(); if(view && view.kind === "call") renderCall(); return; }
+    if(m.t === "kot" && from === party.host){ kotGot(m); return; }
+    if(m.t === "kotdone" && from === party.host){ kotDone(nm(m.partner)); return; }
     if(m.t === "av"){ party.vOn[from] = !!m.v; renderCall(); if(party.host === ST.me.id && m.to === ST.me.id){ /* ホストあて：ほかの人にも知らせる */ for(const id of party.members) if(id !== ST.me.id && id !== from) route(id, { t: "av2", who: from, v: !!m.v }); } return; }
     if(m.t === "av2" && from === party.host){ party.vOn[clean(m.who)] = !!m.v; renderCall(); return; }
     if(m.t === "sdp" || m.t === "ice"){
@@ -611,6 +615,55 @@
       if(!party.members.includes(from)){ const q = party.early.get(from) || []; if(q.length < 80) q.push(m); party.early.set(from, q); return; }
       await onSignal(from, m); return;
     }
+  }
+  // ---------- 部屋に入ると、そのままコツン ----------
+  // 入った人と、部屋にいる1人ずつがコツンする。今日はじめての2人には、同じキャラ（S1）が1体ずつ生まれる
+  // 今までのコツンと同じく、同じ相手とは1日1回（バトルでコツンした相手もふくむ）。2回目は「また明日」で、通話はそのまま続く
+  const myDev = () => { const A = API(); return cleanDev(A && A.dev ? A.dev() : ""); };
+  const myToday = () => { const A = API(); try{ return A && A.kot ? A.kot.today().map(cleanDev).filter(Boolean).slice(0, 60) : []; }catch(e){ return []; } };
+  function cleanDev(v){ return String(v || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 16); }
+  function kotsunJoin(id){
+    const A = API(); if(!A || !A.kot || !party || party.host !== ST.me.id) return;
+    const dj = party.dev[id]; if(!dj) return;
+    party.today[ST.me.id] = [...new Set([...(party.today[ST.me.id] || []), ...myToday()])];   // 自分の今日のコツン（バトルの分もふくむ）
+    for(const x of party.members){
+      if(x === id) continue;
+      const dx = party.dev[x]; if(!dx || dx === dj) continue;
+      const key = [id, x].sort().join(":"), again = party.kot.has(key); party.kot.add(key);
+      const tj = party.today[id] || (party.today[id] = []), tx = party.today[x] || (party.today[x] = []);
+      if(again || tj.includes(dx) || tx.includes(dj)){
+        // 今日はもうコツンした2人：キャラは生まれない（まちがえないように、2人ともにお知らせ）
+        for(const [to, other] of [[id, x], [x, id]]){ const m = { t: "kotdone", partner: nm(party.names[other]) }; if(to === ST.me.id) kotDone(m.partner); else route(to, m); }
+        continue;
+      }
+      let cid = null; try{ cid = A.kot.draw(); }catch(e){} if(!cid) continue;
+      tj.push(dx); tx.push(dj);
+      for(const [to, other, od] of [[id, x, dx], [x, id, dj]]){
+        const m = { t: "kot", cid, iid: rid(10), partner: nm(party.names[other]), pdev: od };
+        if(to === ST.me.id) kotGot(m); else route(to, m);
+      }
+    }
+  }
+  // 生まれる演出は1体ずつ（前の画面を閉じてから次）
+  const kotQ = []; let kotBusy = false;
+  function kotGot(m){
+    const cid = String(m.cid || ""); if(!/^\d{3}_[a-z]+$/.test(cid)) return;
+    kotQ.push({ cid, iid: clean(m.iid) || rid(10), partner: nm(m.partner), pdev: cleanDev(m.pdev) }); kotRun();
+  }
+  function kotRun(){
+    if(kotBusy || !kotQ.length) return;
+    const bo = document.getElementById("birth");
+    if(bo && !bo.hidden){ setTimeout(kotRun, 600); return; }
+    const A = API(); if(!A || !A.kot){ kotQ.length = 0; return; }
+    kotBusy = true; const m = kotQ.shift();
+    try{ A.kot.born(m); }catch(e){}
+    setTimeout(() => { kotBusy = false; kotRun(); }, 900);
+  }
+  let kotDoneNames = [], kotDoneT = 0;
+  function kotDone(name){
+    if(!kotDoneNames.includes(name)) kotDoneNames.push(name);
+    clearTimeout(kotDoneT);
+    kotDoneT = setTimeout(() => { toast(kotDoneNames.slice(0, 3).join("・") + (kotDoneNames.length > 3 ? "ほか" : "") + "とは今日もうコツン済み。キャラはまた明日！"); kotDoneNames = []; }, 1200);
   }
   function handleRoster(){
     for(const id of party.members){ if(id === ST.me.id || party.pcs.has(id)) continue; if(ST.me.id < id) makePeer(id, true); }
@@ -696,25 +749,30 @@
     if(!view || view.kind !== "call") return; const P = view.P; P.body.textContent = "";
     if(!party){
       const start = el("div", "wcstart");
-      const v1 = el("button", "wcallb"); v1.type = "button"; v1.innerHTML = '<span class="wci">' + ICON.phone + '</span><span><b>部屋をひらく</b><small>音声で始めて、ビデオはあとからオン・オフできます</small></span>'; v1.addEventListener("click", () => startCall(false));
-      const v2 = el("button", "wcallb video"); v2.type = "button"; v2.innerHTML = '<span class="wci">' + ICON.video + '</span><span><b>ビデオで部屋をひらく</b><small>顔を見ながら話せます</small></span>'; v2.addEventListener("click", () => startCall(true));
+      const v1 = el("button", "wcallb"); v1.type = "button"; v1.innerHTML = '<span class="wci">' + ICON.phone + '</span><span><b>コツンルームをつくる</b><small>つくったら、コツン依頼で友達をさそおう</small></span>'; v1.addEventListener("click", () => startCall(false));
+      const v2 = el("button", "wcallb video"); v2.type = "button"; v2.innerHTML = '<span class="wci">' + ICON.video + '</span><span><b>ビデオでコツンルームをつくる</b><small>顔を見ながら話せます</small></span>'; v2.addEventListener("click", () => startCall(true));
       start.append(v1, v2); P.body.append(start);
       const live = liveParties();
-      P.body.append(el("div", "wsech", "フレンドがいる部屋"));
-      if(!live.length) P.body.append(el("div", "wempty", "いまはありません。フレンドが部屋にいると、ここから入れます（知らない人がいてもOK）。"));
+      if("Notification" in window && Notification.permission === "default"){
+        const nb = el("button", "wnotif"); nb.type = "button"; nb.textContent = "🔔 コツン依頼やお知らせを、スマホの通知でも受け取る";
+        nb.addEventListener("click", async () => { try{ await Notification.requestPermission(); }catch(e){} renderCall(); });
+        start.after(nb);
+      }
+      P.body.append(el("div", "wsech", "友達がいるコツンルーム"));
+      if(!live.length) P.body.append(el("div", "wempty", "いまはありません。友達がコツンルームにいると、ここから入れます。"));
       for(const p of live){
         const r = el("div", "wfrow wroom"); const fs = p.friends.map(fname);
         const av = el("div", "wravs"); for(const fid of p.friends.slice(0, 3)) av.append(charArt(cacheFeed[fid] && cacheFeed[fid].ch, fname(fid)));
-        const tx = el("div", "wftx"); tx.append(el("b", null, fs.slice(0, 2).join("・") + (fs.length > 2 ? " ほか" : "") + "がいる部屋"), el("small", null, p.n + "人" + (p.n > p.friends.length ? "（知らない人もいます）" : "")));
+        const tx = el("div", "wftx"); tx.append(el("b", null, fs.slice(0, 3).join("・") + (fs.length > 3 ? " ほか" : "") + "が参加中"), el("small", null, p.n + "人" + (p.n > p.friends.length ? "（まだ知らない人も" + (p.n - p.friends.length) + "人）" : "")));
         const j = el("button", "btn primary small", "入る"); j.type = "button"; j.disabled = p.n >= MAXP; if(p.n >= MAXP) j.textContent = "満員";
-        j.addEventListener("click", () => joinCall(p.friends.includes(p.host) ? p.host : p.friends[0], p.id, p.host));
+        j.addEventListener("click", () => joinCall(sponsorOf(p), p.id, p.host));
         r.append(av, tx, j); P.body.append(r);
       }
       P.body.append(el("div", "wsech", "フレンド"));
       const fids = Object.keys(ST.friends).sort((a, b) => (isOn(b) - isOn(a)) || fname(a).localeCompare(fname(b), "ja"));
       if(!fids.length) P.body.append(el("div", "wempty", "まだフレンドがいません。コツンズコンタクトでフレンドになろう。"));
       for(const fid of fids) P.body.append(friendRow(fid, true));
-      P.body.append(note("音声と映像は、スマホどうしで直接つながります（サーバーには流れません）。10人まで入れます。学校や会社のWi-Fiなど、つながらない場所もあります。"));
+      P.body.append(note("コツンルームに入ると、そこにいる人とコツンになり、今日はじめての相手とならキャラが生まれます（同じ相手とは1日1回。バトルでコツンした相手もふくむ）。友達のいる部屋なら、まだ知らない人がいても入れます。音声と映像はスマホどうしで直接つながります（サーバーには流れません）。10人まで。学校や会社のWi-Fiなど、つながらない場所もあります。"));
       return;
     }
     const n = party.members.length;
@@ -741,8 +799,8 @@
     const acts2 = el("div", "wpacts");
     if(party.host === ST.me.id){ const gm = el("button", "btn hot small", "みんなでコツンズ対戦"); gm.type = "button"; gm.addEventListener("click", hostGame); acts2.append(gm); }
     const lv = el("button", "btn small wleave", "切る"); lv.type = "button"; lv.addEventListener("click", leaveCall); acts2.append(lv);
-    const st = el("div", "wroomst", (party.host === ST.me.id ? "あなたの部屋" : nm(party.names[party.host]) + "の部屋") + "　" + n + " / " + MAXP + "人");
-    if(window.kzInfo) st.append(window.kzInfo.btn("フレンドのフレンドも入れます。ビデオがオフのときは相棒キャラが出ます。"));
+    const st = el("div", "wroomst", (party.host === ST.me.id ? "あなたのコツンルーム" : nm(party.names[party.host]) + "さんのコツンルーム") + "　" + n + " / " + MAXP + "人");
+    if(window.kzInfo) st.append(window.kzInfo.btn("入ってきた人とはコツンになり、今日はじめての相手ならキャラが生まれます。友達の友達も入れます。ずっと話していなくても大丈夫。ビデオがオフのときは相棒キャラが出ます。"));
     P.body.append(grid, acts, acts2, st);
   }
   function pickWave(){
@@ -763,14 +821,58 @@
       const t = setInterval(() => { const code = ($("l-code") || {}).textContent || ""; if(code.trim() || ++tries > 40){ clearInterval(t); if(code.trim() && party) for(const id of party.members) if(id !== ST.me.id) route(id, { t: "game", code: code.trim() }); } }, 250); }, 300);
   }
   // お知らせ
-  function banner(text, okLabel, ok){
-    const old = document.querySelector(".wbanner"); if(old) old.remove();
-    const b = el("div", "wbanner"); b.setAttribute("role", "alert");
+  function banner(text, okLabel, ok, kind){
+    const old = document.querySelector(".wbanner");
+    if(old && old.dataset.kind === "wave" && kind === "room") return;   // コツン依頼のお知らせを、部屋のお知らせで消さない
+    if(old) old.remove();
+    const b = el("div", "wbanner" + (kind ? " k-" + kind : "")); b.setAttribute("role", "alert"); b.dataset.kind = kind || "";
     const y = el("button", "btn primary small", okLabel); y.type = "button"; y.addEventListener("click", () => { b.remove(); ok(); });
     const n = el("button", "btn ghost small", "あとで"); n.type = "button"; n.addEventListener("click", () => b.remove());
-    b.append(el("span", null, text), y, n); document.body.append(b); setTimeout(() => b.remove(), 30000);
+    b.append(el("span", null, text), y, n); document.body.append(b); setTimeout(() => b.remove(), kind === "wave" ? 60000 : 30000);
+    try{ if(navigator.vibrate) navigator.vibrate(kind === "wave" ? [30, 70, 30, 70, 30] : [30, 60, 30]); }catch(e){}
+    notifyOS(text);
   }
-  function showWave(f, pid, host){ const m = { id: rid(10), me: false, at: now(), k: "wave" }; (ST.msgs[f] = ST.msgs[f] || []).push(m); save(); badge(); if(party && party.id === pid) return; banner("👋 " + fname(f) + "からコツン依頼！", "入る", () => joinCall(f, pid, host || f)); }
+  // アプリを開いていないとき（ほかのタブ・画面）は、スマホの通知でも知らせる（「通知を受け取る」をオンにした人だけ）
+  function notifyOS(text){
+    try{
+      if(!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
+      const n = new Notification("コツンズ", { body: text.replace(/^[^\p{L}\p{N}]+/u, ""), tag: "kz-call", icon: "apple-touch-icon.png" });
+      n.onclick = () => { try{ window.focus(); }catch(e){} n.close(); };
+    }catch(e){}
+  }
+  // 部屋に入ったら、部屋のお知らせ（とコツン依頼）は閉じる
+  function dropBanners(){ const b = document.querySelector(".wbanner"); if(b && (b.dataset.kind === "room" || b.dataset.kind === "wave")) b.remove(); }
+  const waveFor = new Map();   // コツン依頼が来ている部屋（その部屋の「集まっています」は出さない）
+  function showWave(f, pid, host){
+    const m = { id: rid(10), me: false, at: now(), k: "wave" }; (ST.msgs[f] = ST.msgs[f] || []).push(m); save(); badge();
+    if(party && party.id === pid) return;
+    waveFor.set(pid, now());
+    banner("👋 " + fname(f) + "さんがコツン依頼をしてきている！", "入る", () => joinCall(f, pid, host || f), "wave");
+  }
+  // ---------- 部屋のお知らせ：「〇〇さんがコツンズコールをはじめた！」「〇〇さんと〇〇さんがコツンルームにいます！」 ----------
+  // フレンドのフィードが変わったら、少し待ってまとめて見る（2人の更新が続けて来るので）。同じ部屋は、人がふえたときだけ。1分に1回まで
+  const roomNote = new Map(); let roomT = 0;
+  function roomCheck(){ clearTimeout(roomT); roomT = setTimeout(roomNotify, 1200); }
+  function roomText(p){
+    const names = p.friends.map(f => fname(f) + "さん"), others = Math.max(0, p.n - p.friends.length);
+    if(p.n <= 1) return "📞 " + names[0] + "がコツンズコールをはじめた！";
+    if(names.length >= 2){ const extra = names.length - 2 + others; return "📞 " + names.slice(0, 2).join("と") + (extra ? "、ほか" + extra + "人" : "") + "がコツンルームにいます！"; }
+    return "📞 " + names[0] + "たち" + p.n + "人がコツンルームにいます！";
+  }
+  function roomNotify(){
+    const quiet = booted + 8000 > now();   // 開いたときに残っていた部屋は、お知らせしない（一覧には出る）
+    for(const p of liveParties()){
+      const was = roomNote.get(p.id), size = p.n, fc = p.friends.length;
+      if(was && size <= was.n && fc <= was.f) continue;             // ふえたときだけ
+      const rec = { n: Math.max(size, was ? was.n : 0), f: Math.max(fc, was ? was.f : 0), at: was ? was.at : 0 };
+      if(quiet || (party && party.id === p.id)){ roomNote.set(p.id, rec); continue; }
+      const w = waveFor.get(p.id); if(w && now() - w < 5 * 60e3){ roomNote.set(p.id, rec); continue; }
+      if(rec.at && now() - rec.at < 20e3){ clearTimeout(roomT); roomT = setTimeout(roomNotify, 20e3 - (now() - rec.at) + 50); continue; }   // つづけて出しすぎない（あとでまとめて）
+      rec.at = now(); roomNote.set(p.id, rec);
+      banner(roomText(p), "入る", () => joinCall(sponsorOf(p), p.id, p.host), "room");
+    }
+  }
+  const sponsorOf = p => p.friends.includes(p.host) ? p.host : p.friends[0];
   function showGame(f, code){ banner("🎮 " + fname(f) + "が対戦の部屋をつくりました", "入る", () => { const A = API(); if(A) A.joinCode(code); }); }
 
   // ---------------------------------------------------------------- オンライン（フレンドにだけ見える）

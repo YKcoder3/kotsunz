@@ -256,7 +256,7 @@
   .tr.g4{border-color:#9b7bff}
 
   /* ---------- コツン演出 ---------- */
-  .ov.birth{background:rgba(17,17,17,.97);justify-content:flex-start;overflow-y:auto;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb))}
+  .ov.birth{z-index:90;background:rgba(17,17,17,.97);justify-content:flex-start;overflow-y:auto;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb))}
   .birth .bfrom{font-weight:900;font-size:15px;opacity:.9;margin-top:6vh;position:relative;z-index:2}
   .birth .egg{width:150px;height:180px;margin-top:5vh;border-radius:50% 50% 46% 46% / 58% 58% 42% 42%;background:radial-gradient(circle at 35% 30%,#fff,#ddd 60%,#aaa);display:flex;align-items:center;justify-content:center;position:relative;z-index:2;animation:egg .5s ease-in-out infinite}
   .birth .egg-in{font-size:56px;font-weight:900;color:rgba(0,0,0,.25)}
@@ -1468,7 +1468,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W15">
+<link rel="stylesheet" href="styles/world.css?v=W16">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
@@ -7210,7 +7210,9 @@
   // ワールド表示（world.js）が見た目だけに使う読み取り用の窓口
   window.KZ_API = { draw: drawCreature, name: nameOf, partner: myFighter, fid: () => S.fid, insts: () => (S.col ? S.col.inst.slice() : []), fighter: i => kFighter(i), detail: c => openDetail(c), game: () => (VS && VS.game) || null,
     uid: () => AC.cur || "", title: () => eqTitle(), div: () => { const p = P(); return divOf(p.rk.rp).name; }, divColor: () => { const p = P(); return DIV_COLOR[divOf(p.rk.rp).name] || "#999"; },
-    profile: () => openProfile(), titleNames: ids => ids.map(id => TITLE_BY[id] ? TITLE_BY[id].name : "").filter(Boolean), titleIds: () => Object.keys(P().titles), myName: () => { const a = curAcct(); return a ? a.name : (S.name || ""); }, brokers: () => brokers(), joinCode: code => { $("b-friend").click(); setTimeout(() => { const c = $("code"); if(c){ c.value = code; $("b-join").click(); } }, 250); }, coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null };
+    profile: () => openProfile(), titleNames: ids => ids.map(id => TITLE_BY[id] ? TITLE_BY[id].name : "").filter(Boolean), titleIds: () => Object.keys(P().titles), myName: () => { const a = curAcct(); return a ? a.name : (S.name || ""); }, brokers: () => brokers(), joinCode: code => { $("b-friend").click(); setTimeout(() => { const c = $("code"); if(c){ c.value = code; $("b-join").click(); } }, 250); }, coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null,
+    // コツンズコール：部屋に入るとコツン（同じ相手とは1日1回。今までのコツンと同じ記録を使う）
+    dev: () => S.deviceId || "", kot: { draw: () => drawOne(blankCol()), today: () => todayBumps(), born: m => onBornK(m) } };
   // 全員リセットのお知らせ（前の記録があった人にだけ、1回）
   (function resetNotice(){
     let f = null; try{ f = localStorage.getItem("kotsunz-reset-notice"); }catch(e){}
@@ -7236,6 +7238,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W15";document.body.appendChild(ms);ws.src="world.js?v=W15";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W15";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W16";document.body.appendChild(ms);ws.src="world.js?v=W16";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W16";document.body.appendChild(ss);}</script>
 </body>
 </html>
