@@ -1468,7 +1468,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W17">
+<link rel="stylesheet" href="styles/world.css?v=W18">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C3"></script>
@@ -7239,6 +7239,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W17";document.body.appendChild(ms);ws.src="world.js?v=W17";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W17";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W18";document.body.appendChild(ms);ws.src="world.js?v=W18";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W18";document.body.appendChild(ss);}</script>
 </body>
 </html>

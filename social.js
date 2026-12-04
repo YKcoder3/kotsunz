@@ -1,7 +1,7 @@
 /* コツン ソーシャル（ワールド表示のとき）
    ・コツンズコール：みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ
    ・コツンズコンタクト：フレンドとのDM（文字・写真・結果）と、電話
-   ・コツンズポスト：フレンドの写真・バトル結果・学び。「オールユーザー」には結果と称号だけ（本人が公開をえらんだときだけ）
+   ・コツンズポスト：フレンドの写真・バトル結果・学び。「友達の友達」には、本人が「フレンドの友達にも見せる」をえらんだ投稿だけ（フレンドのスマホが、そのフレンドの暗号でもう一度とどける）
    しくみ
    ・フレンドになるとき、たがいの公開かぎを交換し、メッセージ・写真・フレンド向けの投稿は暗号化してから送る（AES-GCM）
    ・送り先は対戦と同じ公開のMQTTサーバー。中身は暗号化されているので、ほかの人には読めない
@@ -119,8 +119,7 @@
   function subscribeAll(){
     const me = ST.me.id;
     for(const t of ["in/" + me, "rq/" + me + "/+", "ac/" + me + "/+", "mb/" + me + "/+"]) sub(TP + t);
-    for(const fid of Object.keys(ST.friends)){ sub(TP + "feed/" + fid); sub(TP + "on/" + fid); }
-    if(pubOn) sub(TP + "pub/+");
+    for(const fid of Object.keys(ST.friends)){ sub(TP + "feed/" + fid); sub(TP + "on/" + fid); sub(TP + "fof/" + fid); }
     ready = true;
     for(const id of Object.keys(ST.reqOut)) sendReq(id);
     publishOnline(document.visibilityState !== "hidden"); publishFeed(); for(const fid of Object.keys(ST.friends)){ if(!ST.friends[fid].sentAc) sendAc(fid); publishMailbox(fid); }
@@ -144,7 +143,7 @@
     const old = ST.friends[id];
     ST.friends[id] = Object.assign(old || { since: now() }, { name: nm(name), pub: pubk });
     delete ST.reqIn[id]; delete ST.reqOut[id]; pairCache.delete(id);
-    save(); sub(TP + "feed/" + id); sub(TP + "on/" + id);
+    save(); sub(TP + "feed/" + id); sub(TP + "on/" + id); sub(TP + "fof/" + id);
     pub(TP + "rq/" + ST.me.id + "/" + id, "", true);    // 自分あての申請の取り消し
     return true;
   }
@@ -157,14 +156,14 @@
   function block(id){
     const f = ST.friends[id] || ST.reqIn[id] || {};
     ST.blocked[id] = { name: f.name || "", at: now() }; delete ST.friends[id]; delete ST.reqIn[id]; delete ST.msgs[id]; delete cacheFeed[id];
-    save(); try{ mq && mq.unsubscribe(TP + "feed/" + id); }catch(e){}
+    save(); try{ mq && mq.unsubscribe(TP + "feed/" + id); mq && mq.unsubscribe(TP + "fof/" + id); }catch(e){} delete cacheFof[id];
     pub(TP + "rq/" + ST.me.id + "/" + id, "", true); toast("ブロックしました"); refresh();
   }
   const myName = () => { const A = API(); return nm(A ? A.myName() : ""); };
   const fname = id => (ST.friends[id] && ST.friends[id].name) || (party && party.names[id]) || "フレンド";
 
   // ---------------------------------------------------------------- 受信
-  const cacheFeed = {}, cachePub = {};
+  const cacheFeed = {}, cacheFof = {};   // cacheFof：フレンドがとどけてくれた「そのフレンドの友達」の投稿
   async function onMsg(topic, buf){
     const s = buf.toString(); if(!s) return;
     let m; try{ m = JSON.parse(s); }catch(e){ return; } if(!m || typeof m !== "object") return;
@@ -182,7 +181,7 @@
       if(!ST.friends[f]){ if(!await addFriend(f, m.n, m.pub)) return; toast(nm(m.n) + "とフレンドになりました"); }
       else ST.friends[f].name = nm(m.n);
       const inner = await unseal(await pairKey(f), m.fk);
-      if(inner && typeof inner.fk === "string"){ ST.friends[f].fk = inner.fk; fkCache.delete(f); save(); sub(TP + "feed/" + f); }
+      if(inner && typeof inner.fk === "string"){ ST.friends[f].fk = inner.fk; fkCache.delete(f); save(); sub(TP + "feed/" + f); sub(TP + "fof/" + f); }
       if(!ST.friends[f].sentAc) await sendAc(f);
       refresh(); return;
     }
@@ -202,7 +201,7 @@
       if(ST.friends[f]) ST.friends[f].name = cacheFeed[f].name;
       // フレンドがコツンズコールをはじめた・部屋に集まっている、をお知らせ
       if(prevP || cacheFeed[f].party) roomCheck();
-      refresh(); return;
+      fofSoon(); refresh(); return;
     }
     if(rest[0] === "on"){
       const f = clean(rest[1]); if(!ST.friends[f]) return;
@@ -211,10 +210,16 @@
       if(was !== isOn(f)){ refresh(); }
       return;
     }
-    if(rest[0] === "pub"){
-      const f = clean(rest[1]); if(!f || ST.blocked[f] || (ST.hide && ST.hide[f])) return;
-      cachePub[f] = { name: nm(m.name), posts: (Array.isArray(m.posts) ? m.posts : []).slice(0, 10).map(p => cleanPost(p, f, true)).filter(Boolean) };
-      refresh(); return;
+    if(rest[0] === "fof"){
+      const f = clean(rest[1]); if(!ST.friends[f]) return;
+      const inner = await unseal(await friendFk(f), m); if(!inner){ delete cacheFof[f]; return; }
+      const items = [];
+      for(const it of (Array.isArray(inner.items) ? inner.items : []).slice(0, 12)){
+        const a = clean(it && it.a); if(!a || a === ST.me.id) continue;
+        const posts = (Array.isArray(it.posts) ? it.posts : []).slice(0, 4).map(p => cleanPost(p, a)).filter(p => p && p.fof);
+        if(posts.length) items.push({ a, name: nm(it.n), ch: okCh(it.ch), posts });
+      }
+      cacheFof[f] = items; refresh(); return;
     }
     if(rest[0] === "in" && rest[1] === me){
       const f = clean(m.f); if(!ST.friends[f]) return;
@@ -232,12 +237,9 @@
     if(Array.isArray(c.titles)) o.titles = c.titles.slice(0, 5).map(x => txt(x).slice(0, 30));
     return o;
   }
-  function cleanPost(p, from, pubOnly){
+  function cleanPost(p, from){
     if(!p || typeof p !== "object" || !p.id) return null;
-    const o = { id: clean(p.id), f: from, at: Number(p.at) || 0, card: cleanCard(p.card) };
-    if(!pubOnly){ o.x = txt(p.x); o.img = okImg(p.img); }
-    if(pubOnly && !o.card) return null;
-    return o;
+    return { id: clean(p.id), f: from, at: Number(p.at) || 0, card: cleanCard(p.card), x: txt(p.x), img: okImg(p.img), fof: !!p.fof };
   }
   function mergeMsg(f, x){
     if(!x || !x.id) return false; const list = ST.msgs[f] = ST.msgs[f] || [];
@@ -273,17 +275,35 @@
   }
   async function publishFeed(){
     if(!ST.me) return;
-    let posts = ST.feed.slice(-15).reverse().map(p => ({ id: p.id, at: p.at, x: p.x || "", img: p.img || null, card: p.card || null }));
+    let posts = ST.feed.slice(-15).reverse().map(p => ({ id: p.id, at: p.at, x: p.x || "", img: p.img || null, card: p.card || null, fof: p.fof ? 1 : 0 }));
     let size = JSON.stringify(posts).length;
     for(let i = posts.length - 1; i >= 0 && size > 200000; i--) if(posts[i].img){ size -= posts[i].img.length; posts[i].img = null; }
     pub(TP + "feed/" + ST.me.id, await seal(myFk, { name: myName(), at: now(), posts, ch: myCh(), party: party && party.host && party.members.length >= 1 ? { id: party.id, host: party.host, at: now(), n: party.members.length } : null }), true);
-    const pubs = ST.feed.filter(p => p.pub && p.card).slice(-8).reverse().map(p => ({ id: p.id, at: p.at, card: p.card }));
-    pub(TP + "pub/" + ST.me.id, pubs.length ? { name: myName(), posts: pubs } : "", true);
+    if(!pubCleared){ pubCleared = true; pub(TP + "pub/" + ST.me.id, "", true); }   // 以前の「みんな」への公開は消す（もう出さない）
+  }
+  let pubCleared = false;
+  // 友達の友達へ：フレンドが「フレンドの友達にも見せる」にした投稿を、自分の暗号でもう一度とどける（自分のフレンドだけが読める）
+  let fofT = 0, fofLast = "";
+  function fofSoon(){ clearTimeout(fofT); fofT = setTimeout(publishFof, 3000); }
+  async function publishFof(){
+    if(!ST.me || !myFk) return;
+    const items = [];
+    for(const [f, c] of Object.entries(cacheFeed)){
+      if(!ST.friends[f] || ST.blocked[f]) continue;
+      const posts = c.posts.filter(p => p.fof).slice(0, 4).map(p => ({ id: p.id, at: p.at, x: p.x || "", img: p.img || null, card: p.card || null, fof: 1 }));
+      if(posts.length) items.push({ a: f, n: c.name, ch: c.ch, posts });
+    }
+    items.sort((x, y) => (y.posts[0].at || 0) - (x.posts[0].at || 0)); items.splice(12);
+    let size = JSON.stringify(items).length;
+    for(const it of items.slice().reverse()) for(const p of it.posts.slice().reverse()) if(size > 220000 && p.img){ size -= p.img.length; p.img = null; }
+    const key = JSON.stringify(items.map(it => [it.a, it.posts.map(p => p.id + (p.img ? 1 : 0))]));
+    if(key === fofLast) return; fofLast = key;
+    pub(TP + "fof/" + ST.me.id, items.length ? await seal(myFk, { at: now(), items }) : "", true);
   }
   function post(data){
     const p = Object.assign({ id: rid(10), at: now() }, data);
     ST.feed.push(p); if(ST.feed.length > 40) ST.feed.splice(0, ST.feed.length - 40); save(); publishFeed(); refresh();
-    toast(p.pub ? "コツンズポストに投稿しました（結果はオールユーザーにも公開）" : "コツンズポストに投稿しました（フレンドに公開）");
+    toast(p.fof ? "コツンズポストに投稿しました（フレンドの友達にも見えます）" : "コツンズポストに投稿しました（フレンドだけ）");
   }
   // カメラなど、ほかの画面から来た送りもの
   function flushOutbox(){
@@ -460,25 +480,26 @@
   }
 
   // ---------- コツンズポスト ----------
-  let pubOn = false;
   function openSNS(tab, keep){
-    tab = tab || "friends";
-    if(tab === "all" && !pubOn){ pubOn = true; sub(TP + "pub/+"); }
+    tab = tab === "fof" ? "fof" : "friends";
     const P = keep && view && view.kind === "sns" ? view.P : panel("コツンズポスト", "wsoc"); P.back.hidden = true;   // 下のメニューから開く
     view = { kind: "sns", tab, P }; P.body.textContent = "";
     const tabs = el("div", "seg small wtabs");
-    for(const [k, l] of [["friends", "フレンド"], ["all", "オールユーザー"]]){ const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", k === tab ? "true" : "false"); b.addEventListener("click", () => openSNS(k, true)); tabs.append(b); }
+    for(const [k, l] of [["friends", "友達"], ["fof", "友達の友達"]]){ const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", k === tab ? "true" : "false"); b.addEventListener("click", () => openSNS(k, true)); tabs.append(b); }
     const comp = el("div", "wcomp");
     const ta = el("textarea"); ta.maxLength = 300; ta.rows = 2; ta.placeholder = "フレンドに一言（写真や結果もつけられる）"; ta.setAttribute("aria-label", "投稿の文");
-    let img = null, card = null; const prev = el("div", "wcprev");
-    const showPrev = () => { prev.textContent = ""; if(img){ const im = el("img"); im.src = img; im.alt = ""; prev.append(im); } if(card) prev.append(cardEl(card)); };
+    let img = null, card = null, fofTouched = false; const prev = el("div", "wcprev");
+    // フレンドの友達にも見せるか（写真があるときは、はじめはオフ。自分で切りかえたらそのまま）
+    const fofRow = el("label", "wpubrow"); const fofCb = el("input"); fofCb.type = "checkbox"; fofCb.checked = true; fofRow.append(fofCb, el("span", null, "フレンドの友達にも見せる"));
+    fofCb.addEventListener("change", () => { fofTouched = true; });
+    const showPrev = () => { prev.textContent = ""; if(img){ const im = el("img"); im.src = img; im.alt = ""; prev.append(im); } if(card) prev.append(cardEl(card)); if(!fofTouched) fofCb.checked = !img; };
     const row = el("div", "wcrow");
     const ph = el("button", "btn ghost small", "写真"); ph.type = "button"; ph.addEventListener("click", () => pickPhoto(d => { img = d; showPrev(); }));
     const rs = el("button", "btn ghost small", "結果"); rs.type = "button"; rs.addEventListener("click", () => { if(!lastCard){ toast("まだバトル結果がありません"); return; } card = lastCard; showPrev(); });
     const lr = el("button", "btn ghost small", "学び"); lr.type = "button"; lr.addEventListener("click", () => { const L = learned[learned.length - 1]; if(!L){ toast("バトルで出た問題が、ここに入ります"); return; } card = { kind: "learn", q: L.q, a: L.a }; showPrev(); });
     const go = el("button", "btn primary small", "投稿"); go.type = "button";
-    go.addEventListener("click", () => { const x = ta.value.trim(); if(!x && !img && !card){ ta.focus(); return; } post({ x, img, card }); ta.value = ""; img = null; card = null; showPrev(); openSNS(tab, true); });
-    row.append(ph, rs, lr, go); comp.append(ta, prev, row);
+    go.addEventListener("click", () => { const x = ta.value.trim(); if(!x && !img && !card){ ta.focus(); return; } post({ x, img, card, fof: fofCb.checked }); ta.value = ""; img = null; card = null; showPrev(); openSNS(tab, true); });
+    row.append(ph, rs, lr, go); comp.append(ta, prev, fofRow, row);
     P.body.append(tabs);
     if(tab === "friends") P.body.append(comp);
     const list = el("div", "wfeed");
@@ -487,25 +508,40 @@
       for(const p of ST.feed) items.push(Object.assign({ me: true, name: myName() }, p));
       for(const [fid, c] of Object.entries(cacheFeed)) for(const p of c.posts) items.push(Object.assign({ name: c.name, fid }, p));
     }else{
-      for(const [fid, c] of Object.entries(cachePub)) if(fid !== ST.me.id) for(const p of c.posts) items.push(Object.assign({ name: c.name, fid, pubOnly: true }, p));
-      for(const p of ST.feed) if(p.pub && p.card) items.push(Object.assign({ me: true, name: myName(), pubOnly: true }, p));
+      // フレンドがとどけてくれた投稿。同じ投稿は1つに（だれの友達かはまとめて出す）。自分のフレンド・ブロック・非表示の人はのぞく
+      const seen = new Map();
+      for(const [via, its] of Object.entries(cacheFof)){
+        if(!ST.friends[via]) continue;
+        for(const it of its){
+          if(it.a === ST.me.id || ST.friends[it.a] || ST.blocked[it.a] || (ST.hide && ST.hide[it.a])) continue;
+          for(const p of it.posts){ const k = it.a + ":" + p.id; const o = seen.get(k); if(o){ if(!o.via.includes(via)) o.via.push(via); continue; } seen.set(k, Object.assign({ name: it.name, fid: it.a, ch: it.ch, via: [via], fofItem: true }, p)); }
+        }
+      }
+      items.push(...seen.values());
     }
     items.sort((a, b) => b.at - a.at);
-    if(!items.length) list.append(el("div", "wempty", tab === "friends" ? "まだ投稿がありません。写真やバトル結果を投稿してみよう。" : "まだ公開された結果がありません。結果をシェアするとき「オールユーザーにも公開」をえらぶと、ここに出ます。"));
+    if(!items.length) list.append(el("div", "wempty", tab === "friends" ? "まだ投稿がありません。写真やバトル結果を投稿してみよう。" : "まだありません。フレンドの友達が「フレンドの友達にも見せる」で投稿すると、ここに出ます。"));
     for(const p of items.slice(0, 60)){
       const c = el("article", "wpost");
-      const h = el("div", "wph2"); h.append(charArt(p.me ? myCh() : p.fid && cacheFeed[p.fid] ? cacheFeed[p.fid].ch : null, p.name), el("b", null, p.name + (p.me ? "（あなた）" : "")), el("small", null, time(p.at)));
+      const h = el("div", "wph2"); const nmEl = el("b", null, p.name + (p.me ? "（あなた）" : ""));
+      h.append(charArt(p.me ? myCh() : p.fofItem ? p.ch : p.fid && cacheFeed[p.fid] ? cacheFeed[p.fid].ch : null, p.name), nmEl, el("small", null, time(p.at)));
       c.append(h);
+      if(p.fofItem) c.append(el("div", "wviatag", p.via.slice(0, 2).map(v => fname(v) + "さん").join("・") + (p.via.length > 2 ? "ほか" : "") + "の友達"));
       if(p.img){ const im = el("img", "wpimg"); im.src = p.img; im.alt = p.name + "の写真"; im.loading = "lazy"; c.append(im); } else if(p.gone) c.append(el("span", "wgone", "（古い写真は消えました）"));
       if(p.card) c.append(cardEl(p.card));
-      if(p.x && !p.pubOnly) c.append(el("p", "wptx", p.x));
+      if(p.x) c.append(el("p", "wptx", p.x));
       const ft = el("div", "wpft");
-      if(p.me){ ft.append(el("span", "wlk", "❤ " + (ST.likes[p.id] || 0))); if(p.pub) ft.append(el("span", "wpubtag", "オールユーザーに公開")); }
+      if(p.me){ ft.append(el("span", "wlk", "❤ " + (ST.likes[p.id] || 0))); if(p.fof) ft.append(el("span", "wpubtag", "フレンドの友達にも公開")); }
       else if(p.fid && ST.friends[p.fid]){ const lk = el("button", "wlkb"); lk.type = "button"; lk.textContent = "❤ いいね"; lk.addEventListener("click", () => { liveTo(p.fid, { t: "like", post: p.id }); lk.disabled = true; lk.textContent = "❤ いいねした"; }); ft.append(lk); }
-      else if(p.fid){ const hd = el("button", "wlkb"); hd.type = "button"; hd.textContent = "この人を非表示"; hd.addEventListener("click", () => { ST.hide = ST.hide || {}; ST.hide[p.fid] = 1; delete cachePub[p.fid]; save(); openSNS(tab, true); }); ft.append(hd); }
+      else if(p.fofItem){
+        const rq = el("button", "wlkb", ST.reqOut[p.fid] ? "申請中" : "フレンド申請"); rq.type = "button"; rq.disabled = !!ST.reqOut[p.fid];
+        rq.addEventListener("click", () => { sendReq(p.fid); rq.disabled = true; rq.textContent = "申請中"; toast(p.name + "さんにフレンド申請しました"); });
+        const hd = el("button", "wlkb", "この人を非表示"); hd.type = "button"; hd.addEventListener("click", () => { ST.hide = ST.hide || {}; ST.hide[p.fid] = 1; save(); openSNS(tab, true); });
+        ft.append(rq, hd);
+      }
       c.append(ft); list.append(c);
     }
-    P.body.append(list, note(tab === "friends" ? "フレンド向けの投稿は暗号化され、フレンドにしか見えません。" : "「オールユーザー」には、本人が公開をえらんだバトル結果と称号だけが出ます（写真や文は出ません）。"));
+    P.body.append(list, note(tab === "friends" ? "投稿は暗号化され、フレンドにしか見えません。「フレンドの友達にも見せる」をオンにした投稿だけ、フレンドのフレンドにもとどきます（写真つきは、はじめはオフ）。" : "フレンドの友達が「フレンドの友達にも見せる」で投稿したものです。あなたのフレンドのスマホが、暗号をかけ直してとどけています。"));
   }
 
   // ---------------------------------------------------------------- コツンズコール（通話）
@@ -969,13 +1005,13 @@
     if(lastCard.titles && lastCard.titles.length) opts.push(["title", { kind: "title", titles: lastCard.titles }]);
     for(const L of learned.slice(-3).reverse()) opts.push(["learn:" + L.q, { kind: "learn", q: L.q, a: L.a }]);
     let chosen = opts[0][1];
-    for(const [k, c] of opts){ const b = el("button", "wspb" + (k === pick ? " on" : "")); b.type = "button"; b.append(cardEl(c)); b.addEventListener("click", () => { pick = k; chosen = c; for(const x of cards.children) x.classList.toggle("on", x === b); pubRow.hidden = kind !== "sns" || c.kind === "learn"; }); cards.append(b); }
+    for(const [k, c] of opts){ const b = el("button", "wspb" + (k === pick ? " on" : "")); b.type = "button"; b.append(cardEl(c)); b.addEventListener("click", () => { pick = k; chosen = c; for(const x of cards.children) x.classList.toggle("on", x === b); pubRow.hidden = kind !== "sns"; }); cards.append(b); }
     box.append(el("small", null, "えらんでください"), cards);
     const ta = el("input"); ta.type = "text"; ta.maxLength = 120; ta.placeholder = "一言（なくてもOK・フレンドだけに見えます）"; ta.setAttribute("aria-label", "一言"); box.append(ta);
-    const pubRow = el("label", "wpubrow"); const cb = el("input"); cb.type = "checkbox"; pubRow.append(cb, el("span", null, "オールユーザーにも公開する（結果と称号だけ。写真や一言は出ません）")); pubRow.hidden = kind !== "sns";
+    const pubRow = el("label", "wpubrow"); const cb = el("input"); cb.type = "checkbox"; cb.checked = true; pubRow.append(cb, el("span", null, "フレンドの友達にも見せる")); pubRow.hidden = kind !== "sns";
     box.append(pubRow);
     if(kind === "sns"){
-      const go = el("button", "btn primary", "投稿する"); go.type = "button"; go.addEventListener("click", () => { post({ x: ta.value.trim(), card: chosen, pub: cb.checked && chosen.kind !== "learn" }); bg.remove(); }); box.append(go);
+      const go = el("button", "btn primary", "投稿する"); go.type = "button"; go.addEventListener("click", () => { post({ x: ta.value.trim(), card: chosen, fof: cb.checked }); bg.remove(); }); box.append(go);
     }else{
       const fids = Object.keys(ST.friends);
       if(!fids.length) box.append(el("div", "wempty", "まだフレンドがいません。"));
