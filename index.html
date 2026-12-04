@@ -5967,7 +5967,7 @@
   const RANK = r => K_RARITIES.indexOf(r);
   const starterOpen = () => !!(S.col && !S.col.starter.gacha);   // はじめての無料ガチャがまだ
   // 期間限定：ガチャ引き放題（コインを使わない）。この時刻をすぎると自動で元の値段にもどる。やめるときは過去の時刻にする
-  const GACHA_FREE_UNTIL = Date.parse("2026-12-04T23:59:59+09:00");
+  const GACHA_FREE_UNTIL = 0;   // 引き放題は終了（2026-12-04 11:19）
   const gachaFree = () => Date.now() < GACHA_FREE_UNTIL;
   let gBusy = false;
   function pullGacha(n, free){
