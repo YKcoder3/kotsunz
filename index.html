@@ -5966,11 +5966,14 @@
   // ----- ガチャ（1回100コイン・10回1000コイン。10回はそれぞれ別の抽選。天井・確定はなし） -----
   const RANK = r => K_RARITIES.indexOf(r);
   const starterOpen = () => !!(S.col && !S.col.starter.gacha);   // はじめての無料ガチャがまだ
+  // 期間限定：ガチャ引き放題（コインを使わない）。この時刻をすぎると自動で元の値段にもどる。やめるときは過去の時刻にする
+  const GACHA_FREE_UNTIL = Date.parse("2026-12-04T23:59:59+09:00");
+  const gachaFree = () => Date.now() < GACHA_FREE_UNTIL;
   let gBusy = false;
   function pullGacha(n, free){
     if(gBusy || !S.col) return;
     n = free ? 1 : n;
-    const cost = free ? 0 : n === KCFG.gacha.tenN ? KCFG.gacha.ten : KCFG.gacha.single * n;
+    const cost = free || gachaFree() ? 0 : n === KCFG.gacha.tenN ? KCFG.gacha.ten : KCFG.gacha.single * n;
     if(free && !starterOpen()){ toast("無料ガチャはもう使いました"); renderGacha(); return; }
     if(S.col.coins < cost){ toast("コツcoinが足りません（あと" + (cost - S.col.coins) + "）。対戦でためよう！"); buzz([40, 30, 40]); return; }
     gBusy = true;
@@ -6081,7 +6084,9 @@
   function renderGacha(){
     if(!S.col) return;
     $("ga-coin").textContent = ""; $("ga-coin").append(coinChip());
-    $("b-ga1").disabled = S.col.coins < KCFG.gacha.single; $("b-ga10").disabled = S.col.coins < KCFG.gacha.ten;
+    const gf = gachaFree();
+    $("b-ga1").disabled = !gf && S.col.coins < KCFG.gacha.single; $("b-ga10").disabled = !gf && S.col.coins < KCFG.gacha.ten;
+    $("ga-cost1").innerHTML = gf ? "いまだけ無料" : COIN_SVG + coinFmt(KCFG.gacha.single); $("ga-cost10").innerHTML = gf ? "いまだけ無料" : COIN_SVG + coinFmt(KCFG.gacha.ten);
     const fb = $("b-gat"); fb.hidden = !starterOpen();
     fb.querySelector("b").textContent = "はじめての無料ガチャ（1回）";
     fb.querySelector("small").textContent = "1回だけ無料";
