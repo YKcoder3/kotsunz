@@ -223,7 +223,7 @@ html.land .saved-btns{grid-template-columns:1fr}
 <button class="chip lay" data-lay="zig" aria-pressed="false"><i class="l-zig"></i>コツン！</button>
 <button class="chip lay" data-lay="one" aria-pressed="false"><i class="l-one"></i>1枚</button>
         <button class="chip" id="swap">⇄ 入れかえ</button>
-        <button class="chip" id="sparkBtn" aria-pressed="true">💥 コツン</button>
+        <button class="chip" id="sparkBtn" aria-pressed="false">💥 コツン</button>
       </div>
       <div class="aspect" id="aspRow">
         <button class="chip" data-asp="34" aria-pressed="true"><i style="width:12px;height:16px"></i>たて</button>
@@ -294,6 +294,7 @@ html.land .saved-btns{grid-template-columns:1fr}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="memory.js?v=M1"></script>
 <script>
 "use strict";
 // 写真はこのページの中（スマホの中）だけで合成する。サーバーには送らない
@@ -325,7 +326,7 @@ const S = {
   photos: { user: null, environment: null },               // 回転・反転したあとの写真
   view: { user: blankView(), environment: blankView() },   // 写真の向き・大きさ・見える場所
   who: "user", lay: "wave", asp: "34", swap: false,
-  spark: { on: true, x: .5, y: .5, s: 1 },                 // 2枚がくっつく所の「コツン」
+  spark: { on: false, x: .5, y: .5, s: 1 },                // 2枚がくっつく所の「コツン」（はじめはなし。あとから入れられる）
   stickers: [], sel: null,                                  // sel: "logo" | "spark" | sticker
   logo: { style: "pop", color: "white", s: 1, x: .5, y: .1 },
   imgs: {}, logoImg: null,
@@ -336,7 +337,7 @@ const other = f => f === "user" ? "environment" : "user";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let toastT = 0;
 function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 2000); }
-function goHome(){ stopRec(true); stopCam(); location.href = "./index.html?notitle=1"; }
+async function goHome(){ stopRec(true); stopCam(); await memDone(); location.href = "./index.html?notitle=1"; }
 
 // =============== カメラ ===============
 function stopCam(){ if(S.stream){ S.stream.getTracks().forEach(t => t.stop()); S.stream = null; } video.srcObject = null; }
@@ -403,7 +404,7 @@ async function shoot(){
       const b = grab(); if(b){ flash(); S.raw[S.facing] = b; S.rot0[S.facing] = autoRot(b); }
       await sleep(250);
     }
-    openEditor();
+    S.src = "cam"; openEditor();
   }finally{ S.busy = false; $("shutter").disabled = false; }
 }
 async function fromFiles(files){
@@ -413,7 +414,7 @@ async function fromFiles(files){
     const cs = await Promise.all(list.map(toCanvas));
     S.raw = { user: null, environment: null }; S.rot0 = { user: 0, environment: 0 }; S.firstShot = cs[1] ? "user" : S.facing;
     if(cs[1]){ S.raw.user = cs[0]; S.raw.environment = cs[1]; } else S.raw[S.facing] = cs[0];
-    openEditor();
+    S.src = "album"; openEditor();
   }catch(e){ toast("写真を読みこめませんでした"); }
 }
 
@@ -429,15 +430,16 @@ function bake(k){
   S.photos[k] = c;
 }
 function openEditor(){
-  stopCam(); S.view = { user: blankView(), environment: blankView() }; S.swap = false; S.sel = null;
+  stopCam(); S.view = { user: blankView(), environment: blankView() }; S.swap = true; S.sel = null;   // はじめは外カメが上（左）、内カメが下（右）
   const r0 = S.rot0 || {}; for(const k of ["user", "environment"]) S.view[k].rot = r0[k] || 0;   // よこ持ちで撮った写真は自動でよこに
   bake("user"); bake("environment"); S.who = photoList()[0] || "user";
-  S.spark = { on: true, x: .5, y: .5, s: 1 };
+  S.spark = { on: false, x: .5, y: .5, s: 1 }; $("sparkBtn").setAttribute("aria-pressed", "false");
   // できあがりの形も、撮った向きに合わせる（よこ → よこ・左右、たて → たて・上下）。あとで自分で変えられる
   const fp = S.photos[S.firstShot] || S.photos[photoList()[0]];
   const land = !!fp && fp.width > fp.height;
-  S.asp = land ? "43" : "34"; document.querySelectorAll("[data-asp]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.asp === S.asp)));
-  setLay(two() ? (land ? "vcut" : "hcut") : "one", true); syncPhotoTab();
+  S.asp = two() ? "34" : land ? "43" : "34";   // 2枚はいつも たての枠に上下（半分ずつが横長なので、よこ持ちの写真もほぼそのまま入る） document.querySelectorAll("[data-asp]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.asp === S.asp)));
+  setLay(two() ? "hcut" : "one", true); syncPhotoTab();   // はじめは線だけのすっきりした上下の2分割（外カメが上）。コツンや波の形はあとから
+  memStart();
   $("scrCam").classList.add("hidden"); $("scrEdit").classList.remove("hidden"); render();
 }
 function setLay(lay, resetLogo){
@@ -586,7 +588,23 @@ function drawAll(g, forExport){
   g.save(); g.translate(b.cx, b.cy); g.rotate(b.rot); g.setLineDash([18, 12]); g.lineWidth = 5; g.strokeStyle = "#ffffff"; g.shadowColor = "#ff4f97"; g.shadowBlur = 10; rr(g, -b.w / 2 - 8, -b.h / 2 - 8, b.w + 16, b.h + 16, 22); g.stroke(); g.restore();
 }
 let raf = 0;
-function render(){ if(raf) return; raf = requestAnimationFrame(() => { raf = 0; drawAll(cx, false); }); }
+function render(){ if(raf) return; raf = requestAnimationFrame(() => { raf = 0; drawAll(cx, false); memSoon(); }); }
+// ----- コツンズメモリー：撮った写真は、仕上げの今の形でメモリーに入れる（なおすたびに上書き）。アルバムからえらんだ写真は入れない -----
+let memT = 0, memQ = Promise.resolve();
+const MEM = () => window.KZ_MEM && window.KZ_MEM.ok() ? window.KZ_MEM : null;
+function memTip(){ try{ if(!localStorage.getItem("kz-mem-tip")){ localStorage.setItem("kz-mem-tip", "1"); setTimeout(() => toast("撮ったものはコツンズメモリーに入ります"), 600); } }catch(e){} }
+function memStart(){ S.mem = S.src === "cam" && MEM() ? { id: "p" + MEM().id(), at: Date.now() } : null; if(S.mem){ memTip(); memSoon(); } }
+function memSoon(){ if(!S.mem) return; clearTimeout(memT); memT = setTimeout(memFlush, 1200); }
+function memFlush(){
+  clearTimeout(memT); const m = S.mem, M = MEM(); if(!m || !M) return memQ;
+  memQ = memQ.then(() => new Promise(res => {
+    const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; drawAll(c.getContext("2d"), true);
+    const th = M.thumb(c, 320);
+    c.toBlob(b => { if(!b) return res(); M.put({ id: m.id, at: m.at, kind: "photo", w: c.width, h: c.height, thumb: th }, b).then(res, res); }, "image/jpeg", .9);
+  }));
+  return memQ;
+}
+const memDone = () => Promise.race([memFlush(), sleep(1800)]);
 
 // ----- 指の操作：キャラ・ロゴ・コツンを動かす。何もないところは写真を動かす -----
 const pts = new Map(); let drag = null;
@@ -785,7 +803,7 @@ async function startRec(){
     const mime = pickMime(); let rec = null;
     for(const o of [mime ? { mimeType: mime, videoBitsPerSecond: 4e6 } : null, {}]){ if(!o) continue; try{ rec = new MediaRecorder(st, o); break; }catch(e){} }
     if(!rec){ stopMic(); st.getTracks().forEach(t => t.stop()); toast("動画をとれませんでした"); return; }
-    V.chunks = []; V.mime = rec.mimeType || mime || "video/webm"; V.rec = rec; V.discard = false;
+    V.chunks = []; V.mime = rec.mimeType || mime || "video/webm"; V.rec = rec; V.discard = false; V.posterOk = false;
     rec.ondataavailable = e => { if(e.data && e.data.size) V.chunks.push(e.data); };
     rec.onstop = () => finishRec(st);
     rec.start(500); V.t0 = performance.now();
@@ -793,7 +811,8 @@ async function startRec(){
     $("camPill").classList.add("hidden"); $("recPill").classList.remove("hidden"); $("recT").textContent = "0:00";
     $("mdP").disabled = $("mdV").disabled = $("vl1").disabled = $("vl0").disabled = true;
     try{ navigator.vibrate && navigator.vibrate(30); }catch(e){}
-    V.tick = setInterval(() => { const t = (performance.now() - V.t0) / 1000; $("recT").textContent = fmtT(Math.min(t, VMAX)); if(t >= VMAX) stopRec(); }, 200);
+    V.poster = MEM() ? MEM().thumb(vcv, 320) : "";
+    V.tick = setInterval(() => { const t = (performance.now() - V.t0) / 1000; if(!V.posterOk && t > .5 && MEM()){ V.poster = MEM().thumb(vcv, 320); V.posterOk = true; } $("recT").textContent = fmtT(Math.min(t, VMAX)); if(t >= VMAX) stopRec(); }, 200);
   }finally{ S.busy = false; $("shutter").disabled = false; }
 }
 function stopRec(discard){
@@ -813,6 +832,7 @@ function finishRec(st){
   const blob = new Blob(chunks, { type: V.mime.split(";")[0] });
   if(!blob.size || sec < .6){ toast("短すぎたので、もう一度とってね"); return; }
   showVideo(blob);
+  const M = MEM(); if(M){ memTip(); M.put({ id: "v" + M.id(), kind: "video", w: vcv.width, h: vcv.height, dur: Math.round(Math.min(sec, VMAX) * 10) / 10, thumb: V.poster || "" }, blob).catch(() => toast("メモリーに入れられませんでした（空きが足りないかも）")); }
 }
 function showVideo(blob){
   const name = "KOTSUNZ_" + stamp() + (/mp4/.test(blob.type) ? ".mp4" : ".webm");
@@ -832,12 +852,12 @@ $("shutter").addEventListener("click", () => { if(V.on){ if(V.rec) stopRec(); el
 $("scrCam").addEventListener("pointerdown", askTilt, { once: true });
 $("flip").addEventListener("click", () => { if(!S.busy) startCam(other(S.facing)); });
 $("homeCam").addEventListener("click", goHome); $("homeEdit").addEventListener("click", goHome);
-$("retake").addEventListener("click", () => { $("scrEdit").classList.add("hidden"); $("scrCam").classList.remove("hidden"); startCam(S.shots === 2 ? "user" : S.facing); });
+$("retake").addEventListener("click", () => { memFlush(); S.mem = null; $("scrEdit").classList.add("hidden"); $("scrCam").classList.remove("hidden"); startCam(S.shots === 2 ? "user" : S.facing); });
 $("pickBtn").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", e => { fromFiles(e.target.files || []); e.target.value = ""; });
 const setShots = n => { S.shots = n; $("m2").setAttribute("aria-pressed", String(n === 2)); $("m1").setAttribute("aria-pressed", String(n === 1)); toast(n === 2 ? "内カメ→外カメの順に2枚とるよ" : "1枚だけとるよ"); };
 $("m2").addEventListener("click", () => setShots(2)); $("m1").addEventListener("click", () => setShots(1));
-window.addEventListener("pagehide", () => { stopRec(true); stopCam(); });
+window.addEventListener("pagehide", () => { memFlush(); stopRec(true); stopCam(); });
 // ----- 送る：コツンズポストに投稿 / コツンズコンタクトでフレンドに送る -----
 // 写真はこのページで小さくして、コツンズのアプリにもどったときに暗号化して送る
 const TO = (new URLSearchParams(location.search).get("to") || "").replace(/[^a-z0-9]/g, "").slice(0, 16);
@@ -856,7 +876,7 @@ function sendTo(target){
   list.push({ to: target, img: smallJpeg(), at: Date.now() }); list = list.slice(-4);
   try{ localStorage.setItem(key, JSON.stringify(list)); }catch(e){ toast("いっぱいで送れませんでした"); return; }
   $("fpick").classList.add("hidden"); stopCam();
-  toast(target === "feed" ? "コツンズポストに投稿します" : "送ります");
+  toast(target === "feed" ? "コツンズポストに投稿します" : "送ります"); memFlush();
   const br = new URLSearchParams(location.search).get("broker");
   setTimeout(() => { location.href = "./index.html?notitle=1&ui=world" + (br ? "&broker=" + encodeURIComponent(br) : "") + (target === "feed" ? "#soc" : "#thread=" + target); }, 300);
 }

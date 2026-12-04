@@ -28,6 +28,7 @@
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>',
     wave: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5V3.5a1.5 1.5 0 0 1 3 0V10V4.5a1.5 1.5 0 0 1 3 0V11V7.5a1.5 1.5 0 0 1 3 0V14a8 8 0 0 1-14.6 4.5l-3-4.6a1.6 1.6 0 0 1 2.6-1.9z"/></svg>',
     video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>'
   };
 
@@ -84,13 +85,14 @@
     if(old){ const nb = old.cloneNode(true); nb.classList.add("wplus"); nb.setAttribute("aria-label", "コツcoinストア"); old.replaceWith(nb); nb.addEventListener("click", () => openStore()); }
   })();
 
-  // 下のナビ（ホーム / フレンド / ランク / コツンズカメラ / 設定）
+  // 下のナビ（ホーム / フレンド / マップ / コツンズカメラ / メモリー / 設定）
   const nav = el("nav", "wnav"); nav.setAttribute("aria-label", "メニュー");
   const NAV = [
     { k: "home", label: "ホーム", icon: SVG.home, go: () => { closeArena(); window.scrollTo(0, 0); } },
     { k: "friend", label: "フレンド", icon: SVG.friends, go: () => { if(window.KZ_SOC) window.KZ_SOC.open(); } },
     { k: "map", label: "マップ", icon: SVG.map, go: () => openMap() },
     { k: "cam", label: "カメラ", icon: SVG.camera, go: () => { const a = $("b-selfie"); location.href = a ? a.href : "./selfie.html"; } },
+    { k: "mem", label: "メモリー", icon: SVG.cal, go: () => openMemory() },
     { k: "set", label: "設定", icon: SVG.gear, go: () => $("b-acct").click() }
   ];
   for(const n of NAV){
@@ -321,6 +323,155 @@
     const list = el("div", "wstore");
     for(const [n, d] of items){ const r = el("div", "wsitem"); const t = el("div", "wst"); t.append(el("b", null, n), el("small", null, d)); const b = el("button", "wsbuy", "準備中"); b.type = "button"; b.disabled = true; r.append(el("span", "wsico"), t, b); list.append(r); }
     P.body.append(bal, list);
+  }
+
+  // ---------- コツンズメモリー（試合の記録・カメラの写真と動画をカレンダーで見返す） ----------
+  // 中身はこのスマホの中（memory.js の IndexedDB）。サーバーには送らない
+  const WD = ["月", "火", "水", "木", "金", "土", "日"];
+  const MODE_L = { pvp: "フレンド対戦", ranked: "ランク戦", cpu: "CPU対戦" };
+  const pad2 = n => String(n).padStart(2, "0");
+  const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+  const clk = t => { const d = new Date(t); return d.getHours() + ":" + pad2(d.getMinutes()); };
+  const charImg = me => me && /^[0-9a-z_]+$/.test(me.cid || "") ? "assets/characters/" + me.cid + "/S" + (me.st >= 1 && me.st <= 3 ? me.st : 1) + "-s.webp" : "";
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function openMemory(){
+    const M = window.KZ_MEM;
+    const P = panel("コツンズメモリー", SVG.cal);
+    if(!M || !M.ok()){ P.body.append(el("p", "wmemempty", "このブラウザではメモリーを使えません")); return; }
+    const now = new Date(); let ym = { y: now.getFullYear(), m: now.getMonth() }, items = [], urls = [];
+    const freeUrls = () => { for(const u of urls) URL.revokeObjectURL(u); urls = []; };
+    P.onClose = freeUrls;
+    function calendar(){
+      P.body.textContent = ""; P.title.textContent = "コツンズメモリー"; P.back.hidden = true; P.back.onclick = null;
+      const head = el("div", "wmemh");
+      const prev = el("button", "wmemnav", "‹"), next = el("button", "wmemnav", "›"), tt = el("b", "wmemym"), today = el("button", "wmemtoday", "今日");
+      prev.type = next.type = today.type = "button"; prev.setAttribute("aria-label", "前の月"); next.setAttribute("aria-label", "次の月");
+      head.append(prev, tt, next, today); if(window.kzInfo) head.append(window.kzInfo.btn("試合の記録と、コツンズカメラで撮った写真・動画が日にちごとに入ります。このスマホの中だけに残り、ほかの人には見えません。アプリのデータを消すと消えるので、大事なものは「保存」しておいてね。"));
+      const wk = el("div", "wmemwk"); WD.forEach((w, i) => wk.append(el("span", i === 5 ? "sat" : i === 6 ? "sun" : null, w)));
+      const grid = el("div", "wmemgrid"), sum = el("div", "wmemsum");
+      P.body.append(head, wk, grid, sum);
+      const go = d => { ym = { y: ym.y + Math.floor((ym.m + d) / 12), m: ((ym.m + d) % 12 + 12) % 12 }; draw(); };
+      prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+      today.addEventListener("click", () => { ym = { y: now.getFullYear(), m: now.getMonth() }; draw(); });
+      // 左右にスワイプで月をかえる
+      let sx = null, sy = 0;
+      grid.addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+      grid.addEventListener("touchend", e => { if(sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1); }, { passive: true });
+      let seq = 0;
+      async function draw(){
+        const my = seq += 1, first = new Date(ym.y, ym.m, 1), last = new Date(ym.y, ym.m + 1, 1);
+        tt.textContent = ym.y + "年" + (ym.m + 1) + "月";
+        const isNow = ym.y === now.getFullYear() && ym.m === now.getMonth(); today.hidden = isNow; next.disabled = isNow;
+        let list = []; try{ list = await M.list(first.getTime(), last.getTime() - 1); }catch(e){ list = []; }
+        if(my !== seq) return;
+        items = list;
+        const by = {}; for(const it of list){ (by[dayKey(it.at)] = by[dayKey(it.at)] || []).push(it); }
+        grid.textContent = "";
+        const lead = (first.getDay() + 6) % 7, days = new Date(ym.y, ym.m + 1, 0).getDate(), tk = dayKey(Date.now());
+        for(let i = 0; i < lead; i++) grid.append(el("span", "wmemc blank"));
+        for(let d = 1; d <= days; d++){
+          const k = ym.y + "-" + pad2(ym.m + 1) + "-" + pad2(d), its = by[k] || [];
+          const c = el("button", "wmemc" + (k === tk ? " today" : "") + (its.length ? " has" : "")); c.type = "button";
+          const media = its.find(x => x.kind !== "game" && x.thumb), game = its.find(x => x.kind === "game");
+          if(media){ c.style.backgroundImage = "url(" + JSON.stringify(media.thumb) + ")"; c.classList.add("pic"); }
+          else if(game){ const src = charImg(game.me); if(src){ const im = el("img", "wmemch"); im.src = src; im.alt = ""; im.loading = "lazy"; c.append(im); } c.classList.add("game"); }
+          c.append(el("b", null, String(d)));
+          const mk = el("span", "wmemmk");
+          if(its.some(x => x.kind === "game")) mk.append(el("i", "g" + (its.some(x => x.kind === "game" && x.place === 1) ? " win" : ""), its.some(x => x.kind === "game" && x.place === 1) ? "👑" : "⚔"));
+          if(its.some(x => x.kind === "video")) mk.append(el("i", "v", "▶"));
+          if(its.length > 1) mk.append(el("i", "n", String(its.length)));
+          if(mk.childElementCount) c.append(mk);
+          c.setAttribute("aria-label", (ym.m + 1) + "月" + d + "日" + (its.length ? "、記録" + its.length + "件" : ""));
+          if(its.length) c.addEventListener("click", () => dayView(k, its)); else c.disabled = true;
+          grid.append(c);
+        }
+        const g = list.filter(x => x.kind === "game"), w = g.filter(x => x.place === 1).length, ph = list.filter(x => x.kind === "photo").length, vd = list.filter(x => x.kind === "video").length;
+        sum.textContent = "";
+        if(!list.length){ sum.append(el("span", "wmemnone", "この月の記録はまだありません")); return; }
+        const chip = (t, b) => { const s = el("span", "wmemchip"); s.append(el("b", null, b), document.createTextNode(t)); return s; };
+        sum.append(chip("試合", String(g.length)), chip("1位", String(w)), chip("写真", String(ph)), chip("動画", String(vd)));
+      }
+      draw();
+    }
+    function dayView(k, its){
+      freeUrls();
+      const [y, mo, d] = k.split("-").map(Number), dt = new Date(y, mo - 1, d);
+      P.body.textContent = ""; P.title.textContent = (mo) + "月" + d + "日（" + "日月火水木金土"[dt.getDay()] + "）";
+      P.back.hidden = false; P.back.onclick = () => { freeUrls(); calendar(); };
+      const media = its.filter(x => x.kind !== "game").sort((a, b) => a.at - b.at), games = its.filter(x => x.kind === "game").sort((a, b) => a.at - b.at);
+      if(media.length){
+        P.body.append(el("div", "wmemsec", "写真・動画"));
+        const g = el("div", "wmemmedia");
+        media.forEach((it, i) => {
+          const b = el("button", "wmemth"); b.type = "button"; if(it.thumb) b.style.backgroundImage = "url(" + JSON.stringify(it.thumb) + ")";
+          if(it.kind === "video") b.append(el("span", "vd", "▶ " + Math.round(it.dur || 0) + "秒"));
+          b.append(el("small", null, clk(it.at)));
+          b.setAttribute("aria-label", (it.kind === "video" ? "動画 " : "写真 ") + clk(it.at));
+          b.addEventListener("click", () => viewer(media, i, k, its));
+          g.append(b);
+        });
+        P.body.append(g);
+      }
+      if(games.length){
+        P.body.append(el("div", "wmemsec", "試合"));
+        for(const it of games){
+          const c = el("div", "wmemgame" + (it.place === 1 ? " win" : ""));
+          const pic = el("div", "pic"); const src = charImg(it.me); if(src){ const im = el("img"); im.src = src; im.alt = ""; pic.append(im); }
+          const tx = el("div", "tx");
+          const t1 = el("div", "t1"); t1.append(el("b", "wmpl", it.place + "位"), el("span", null, " / " + it.n + "人"), el("span", "md", (it.br ? "バトルロイヤル" : MODE_L[it.mode] || "対戦")));
+          const t2 = el("div", "t2", (it.place === 1 ? "優勝！" : "優勝 " + (it.win || "")) + "・正解 " + (it.correct || 0) + "問" + (it.avg ? "・平均 " + (it.avg / 1000).toFixed(1) + "秒" : ""));
+          const ppl = (it.others || []).filter(o => !o.cpu).map(o => o.n).filter(Boolean);
+          tx.append(t1, t2); if(ppl.length) tx.append(el("div", "t3", "いっしょに：" + ppl.join("、")));
+          c.append(pic, tx, el("small", "tm", clk(it.at)));
+          P.body.append(c);
+        }
+      }
+    }
+    // 写真・動画を大きく見る（左右スワイプでとなり、保存、消す）
+    function viewer(media, idx, k, its){
+      const box = el("div", "wmv"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "写真・動画");
+      const stage = el("div", "wmvs"), bar = el("div", "wmvb"), cnt = el("span", "wmvn");
+      const bClose = el("button", "wmvbtn", "とじる"), bSave = el("button", "wmvbtn p", isIOS() ? "共有・保存" : "保存"), bDel = el("button", "wmvbtn del", "消す");
+      [bClose, bSave, bDel].forEach(b => { b.type = "button"; });
+      bar.append(bClose, bDel, bSave); box.append(stage, cnt, bar); P.bg.append(box);
+      let cur = null, url = null, armed = 0;
+      const close = () => { if(url) URL.revokeObjectURL(url); url = null; box.remove(); P.back.onclick = () => { freeUrls(); calendar(); }; };
+      P.back.onclick = close;   // スマホの「戻る」でも閉じる
+      bClose.addEventListener("click", close);
+      async function show(i){
+        idx = (i + media.length) % media.length; const it = media[idx]; armed = 0; bDel.textContent = "消す"; bDel.classList.remove("arm");
+        cnt.textContent = (idx + 1) + " / " + media.length + "　" + clk(it.at);
+        stage.textContent = ""; if(url){ URL.revokeObjectURL(url); url = null; }
+        let b = null; try{ b = await M.blob(it.id); }catch(e){}
+        if(media[idx] !== it) return;
+        cur = { it, b };
+        if(!b){ stage.append(el("p", "wmemempty", "読みこめませんでした")); return; }
+        url = URL.createObjectURL(b);
+        if(it.kind === "video"){ const v = el("video"); v.src = url; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.loop = true; stage.append(v); v.play().catch(() => {}); }
+        else { const im = el("img"); im.src = url; im.alt = "写真"; stage.append(im); }
+      }
+      let sx = null, sy = 0;
+      stage.addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+      stage.addEventListener("touchend", e => { if(sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if(media.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) show(idx + (dx < 0 ? 1 : -1)); }, { passive: true });
+      bSave.addEventListener("click", async () => {
+        if(!cur || !cur.b) return;
+        const d = new Date(cur.it.at), name = "KOTSUNZ_" + d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "_" + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()) + (cur.b.type.includes("mp4") ? ".mp4" : cur.b.type.includes("webm") ? ".webm" : ".jpg");
+        const f = new File([cur.b], name, { type: cur.b.type });
+        if(isIOS() && navigator.canShare && navigator.canShare({ files: [f] })){ try{ await navigator.share({ files: [f], title: "コツンズ" }); }catch(e){} return; }
+        const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      });
+      // 消す：もう一度押すと消える（まちがえて消さないように）
+      bDel.addEventListener("click", async () => {
+        if(!cur) return;
+        if(!armed){ armed = 1; bDel.textContent = "もう一度で消す"; bDel.classList.add("arm"); setTimeout(() => { if(armed){ armed = 0; bDel.textContent = "消す"; bDel.classList.remove("arm"); } }, 3000); return; }
+        try{ await M.remove(cur.it.id); }catch(e){ return; }
+        const gone = cur.it; media.splice(idx, 1); const j = its.indexOf(gone); if(j >= 0) its.splice(j, 1);
+        if(!media.length){ close(); if(its.length) dayView(k, its); else calendar(); return; }
+        dayView(k, its); P.bg.append(box); P.back.onclick = close; show(idx);
+      });
+      show(idx);
+    }
+    calendar();
   }
 
   // ---------- マップ（位置情報 → コツンズの世界の地図に） ----------

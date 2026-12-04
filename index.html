@@ -1468,10 +1468,11 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W14">
+<link rel="stylesheet" href="styles/world.css?v=W15">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C2"></script>
+<script src="memory.js?v=M1"></script>
 </head>
 <body>
 <div class="kz-scene" aria-hidden="true"></div>
@@ -1610,7 +1611,7 @@
       <button class="tile dex" id="b-dex"><span class="tic">📖</span><b>図鑑</b><small id="t-dex"></small></button>
       <button class="tile prof" id="b-prof"><span class="tic">🏅</span><b>称号</b><small id="t-prof"></small></button>
     </div>
-    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261204v"><span class="ai">📸</span><span class="at"><b>コツンズカメラ</b><small>写真と動画をとる</small></span></a>
+    <a class="act photo" id="b-selfie" href="./selfie.html?v=20261204m"><span class="ai">📸</span><span class="at"><b>コツンズカメラ</b><small>写真と動画をとる</small></span></a>
     <div class="status" id="home-status"></div>
     <div class="homefoot"><span id="home-rec"></span><button class="linkbtn" id="b-about">このアプリについて</button></div>
   </section>
@@ -5783,6 +5784,16 @@
       save();
     }catch(e){}
   }
+  // コツンズメモリー：試合ごとに日時つきで残す（このスマホの中だけ。同じ試合は1回）
+  function memGame(mode, mine, m){
+    try{
+      if(!window.KZ_MEM || !mine) return;
+      const G = VS.game || {}, f = myFighter(), win = m.ranking[0] || {};
+      const others = m.ranking.filter(x => x.id !== myId).slice(0, 9).map(x => { const gp = G.players && G.players.get(x.id); return { n: String(x.name || "").slice(0, 10), p: x.place, cpu: !!(gp && gp.cpu) }; });
+      window.KZ_MEM.put({ kind: "game", id: "g" + (m.id || window.KZ_MEM.id()), mode, br: !!G.br, place: mine.place, n: m.ranking.length, win: String(win.name || "").slice(0, 10),
+        me: f && f.cid ? { cid: f.cid, st: f.st || 1, name: nameOf(f) } : null, correct: mine.correct || 0, avg: mine.avg || null, q: (G.r || 0) + 1, others }).catch(() => {});
+    }catch(e){}
+  }
   function onEnd(m){
     if(m.id && VS.endedId === m.id){ if(screen !== "end") show("end"); return; }   // 送り直しでEXPを二重にもらわない
     VS.endedId = m.id || null;
@@ -5809,7 +5820,7 @@
         if(mine.place === 1 && rounds >= 5 && G.myCorrect >= rounds) pp.perfect++;
         if(mine.place === 1 && G.minHp != null && G.minHp <= .15) pp.comeback++;
       }
-      recGame(mode, mine, m);
+      recGame(mode, mine, m); memGame(mode, mine, m);
       if(mode === "ranked") rank = rankUpdate(mine.place, N, VS.lobby.queue || "all");
       const rw = giveRewards(mine.place, N, mode);
       if(rw){
@@ -7225,6 +7236,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W14";document.body.appendChild(ms);ws.src="world.js?v=W14";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W14";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W15";document.body.appendChild(ms);ws.src="world.js?v=W15";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W15";document.body.appendChild(ss);}</script>
 </body>
 </html>

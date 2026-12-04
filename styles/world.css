@@ -113,7 +113,7 @@ html.world #home-status{position:absolute;left:12px;right:12px;bottom:calc(84px 
 html.world #home-status:empty{display:none}
 
 /* 下のナビ */
-.wnav{position:absolute;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + var(--sb,0px));
+.wnav{position:absolute;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px 6px calc(6px + var(--sb,0px));
   background:linear-gradient(180deg,#22336f,#0e1738);box-shadow:0 -2px 0 #c99a3c,0 -3px 0 #3d2a0c,0 -8px 20px rgba(0,0,0,.35)}
 .wnb{appearance:none;border:0;background:none;color:#e9e3cf;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wni svg{width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
@@ -662,3 +662,58 @@ html.world .ipop{background:#0e1738;box-shadow:0 0 0 1.5px var(--w-gold),0 8px 2
 .wroomst{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:800;color:#dfe6ff}
 @media (max-height:640px){.wpbody.whub > .wbig{flex-direction:row;text-align:left;justify-content:flex-start}.wpbody.whub .wbigi{width:56px;height:56px}}
 @media (max-width:360px){.wpbody.whub .wbigt b{font-size:19px;letter-spacing:.02em}.wpbody.whub .wbigt small{font-size:11px}}
+
+/* ===== コツンズメモリー（カレンダー） ===== */
+.wmemh{display:flex;align-items:center;gap:6px}
+.wmemym{flex:1;text-align:center;font-size:19px;font-weight:900;color:var(--w-goldl);letter-spacing:.04em}
+.wmemnav{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.55);color:var(--w-goldl);font-size:24px;font-weight:900;line-height:1;cursor:pointer}
+.wmemnav:disabled{opacity:.3}
+.wmemtoday{height:30px;padding:0 12px;border-radius:999px;border:0;background:var(--w-goldg);color:#3a2408;font-size:12px;font-weight:900}
+.wmemtoday[hidden]{display:none}
+.wmemwk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:12px;font-weight:900;color:#c9d2f5;letter-spacing:.06em;margin-top:2px}
+.wmemwk .sat{color:#8fc3ff}.wmemwk .sun{color:#ff9fb4}
+.wmemgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;touch-action:pan-y}
+.wmemc{position:relative;aspect-ratio:3/4;border:0;border-radius:10px;background:transparent center/cover no-repeat;color:#fff;font:inherit;padding:0;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.wmemc.blank{visibility:hidden}
+.wmemc b{position:relative;z-index:2;font-size:clamp(15px,4.6vw,21px);font-weight:800;color:#e9eeff;font-variant-numeric:tabular-nums}
+.wmemc:disabled{cursor:default}
+.wmemc.has b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 1px #000}
+.wmemc.pic{box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.wmemc.game{background:radial-gradient(circle at 50% 30%,#5b3fa8,#2a1d5a)}
+.wmemch{position:absolute;inset:6% 4% 0;width:92%;height:94%;object-fit:contain;object-position:50% 100%;opacity:.95}
+.wmemc.today{box-shadow:0 0 0 2.5px var(--w-gold),0 0 10px rgba(255,210,110,.5)}
+.wmemc.today:not(.has) b{color:var(--w-goldl)}
+.wmemc:not(:disabled):active{transform:scale(.95)}
+.wmemmk{position:absolute;right:2px;bottom:2px;z-index:3;display:flex;gap:2px}
+.wmemmk i{font-style:normal;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:rgba(8,12,34,.78);color:#fff;font-size:9px;font-weight:900;line-height:15px;text-align:center}
+.wmemmk i.g.win{background:rgba(120,80,10,.85)}
+.wmemsum{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px}
+.wmemchip{display:inline-flex;align-items:baseline;gap:4px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(232,196,108,.35);font-size:12px;font-weight:800;color:#dfe6ff}
+.wmemchip b{font-size:16px;color:var(--w-goldl)}
+.wmemnone,.wmemempty{font-size:13px;color:#aab4dc;text-align:center;padding:6px}
+.wmemsec{font-size:13px;font-weight:900;color:var(--w-goldl);letter-spacing:.08em;margin-top:2px}
+.wmemmedia{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wmemth{position:relative;aspect-ratio:3/4;border:0;border-radius:12px;background:#1a2450 center/cover no-repeat;cursor:pointer;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.wmemth small{position:absolute;left:5px;bottom:4px;font-size:10.5px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.wmemth .vd{position:absolute;right:5px;top:5px;padding:2px 7px;border-radius:999px;background:rgba(8,12,34,.75);font-size:10.5px;font-weight:900;color:#fff}
+.wmemgame{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(232,196,108,.3)}
+.wmemgame.win{background:linear-gradient(90deg,rgba(240,205,115,.2),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.7)}
+.wmemgame .pic{width:46px;height:46px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 30%,#5b3fa8,#2a1d5a);overflow:hidden}
+.wmemgame .pic img{width:100%;height:100%;object-fit:contain}
+.wmemgame .tx{flex:1;min-width:0}
+.wmemgame .t1{display:flex;align-items:baseline;gap:2px;font-size:13px;color:#dfe6ff}
+.wmemgame .t1 .wmpl{font-size:20px;color:var(--w-goldl)}
+.wmemgame .t1 .md{margin-left:auto;font-size:11px;font-weight:800;color:#aab4dc}
+.wmemgame .t2{font-size:12px;font-weight:800;color:#fff}
+.wmemgame .t3{font-size:11px;color:#aab4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wmemgame .tm{flex:none;font-size:11px;color:#aab4dc;align-self:flex-start}
+.wmv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#05081a;padding:calc(10px + var(--st,0px)) 10px calc(12px + var(--sb,0px))}
+.wmvs{flex:1;min-height:0;display:grid;place-items:center;touch-action:pan-y}
+.wmvs img,.wmvs video{max-width:100%;max-height:100%;border-radius:12px;display:block;background:#000}
+.wmvn{text-align:center;font-size:12px;font-weight:800;color:#aab4dc;padding:8px 0}
+.wmvb{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.wmvbtn{height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-weight:900;font-size:14px}
+.wmvbtn.p{background:var(--w-goldg);color:#3a2408}
+.wmvbtn.del{color:#ffb4c4}
+.wmvbtn.del.arm{background:#e2245a;color:#fff}
+@media (max-width:360px){.wmemc b{font-size:15px}.wmemgrid,.wmemwk{gap:3px}.wnl{font-size:9px}}
