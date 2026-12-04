@@ -1969,8 +1969,11 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- 通信と QR の部品は、このサイトに置いたもの（vendor/、出典と利用条件は vendor/LICENSES.md）。読めなかったときだけ外の配信元から -->
+<script src="vendor/mqtt-5.16.1.min.js"></script>
+<script>if(typeof mqtt === "undefined") document.write('<script src="https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"><\/script>');</script>
+<script src="vendor/qrcode-generator-1.4.4.js"></script>
+<script>if(typeof qrcode === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
 <script>
 (() => {
   "use strict";
@@ -4129,7 +4132,7 @@
   let joinT = null, hostWaitToast = false;
 
   const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
-  const brokers = () => Q.get("broker") ? [Q.get("broker")] : BROKERS;
+  const brokers = () => Q.get("broker") ? Q.get("broker").split("|").filter(Boolean).slice(0, 4) : BROKERS;   // テスト用：| で区切って複数
   const TOPIC = "kotsunz-hb/v2/";   // v7：リセット前の古いアプリとは、同じ部屋に入れない
   const tRoom = c => TOPIC + c + "/room", tHost = c => TOPIC + c + "/h", tCli = (c, id) => TOPIC + c + "/c/" + id;
   const randId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join("");
@@ -4145,20 +4148,62 @@
       c.on("error", () => {});
     });
   }
-  function pub(topic, m, retain){
-    if(!mq) return;
-    try{ mq.publish(topic, typeof m === "string" ? m : JSON.stringify(m), { qos: m && LIGHT[m.t] ? 0 : 1, retain: !!retain }); }catch(e){}
+  function pubOn(c, topic, m, retain){
+    if(!c) return;
+    try{ c.publish(topic, typeof m === "string" ? m : JSON.stringify(m), { qos: m && LIGHT[m.t] ? 0 : 1, retain: !!retain }); }catch(e){}
+  }
+  function pub(topic, m, retain){ pubOn(mq, topic, m, retain); }
+  // ホストは、つながった通信サーバー全部に同じ部屋を出す（1つが止まったり遅かったりしても、ほかのサーバーで入れる）
+  let hostCls = [], hostTok = null;
+  // いくつかのサーバーに同時につなぐ。最初につながったものを返し、あとからつながったものは onLater にわたす
+  function openFirst(list, will, onLater){
+    return new Promise(res => {
+      let left = list.length, first = null;
+      list.forEach((u, i) => mqOpen(u, will).then(c => {
+        left--;
+        if(c && !first){ first = { c, i }; res(first); }
+        else if(c){ if(!onLater || onLater(c, i) === false){ try{ c.end(true); }catch(e){} } }
+        if(left === 0 && !first) res(null);
+      }));
+    });
+  }
+  // 部屋の目印（保存されたメッセージ）が来るのを待つ。来なければ、取り直しを2回まで（電波が悪いときのため）
+  function waitRoom(c, code){
+    return new Promise(res => {
+      let n = 0, done = false, t = 0;
+      const fin = v => { if(done) return; done = true; clearTimeout(t); res(v); };
+      const again = () => { if(done) return; if(++n > 2) return fin(false); try{ c.unsubscribe(tRoom(code), () => c.subscribe(tRoom(code), { qos: 1 })); }catch(e){} t = setTimeout(again, 1800); };
+      t = setTimeout(again, 1800);
+      c.on("message", (topic, buf) => { if(topic === tRoom(code)){ const d = parse(buf); if(d && d.v) fin(true); } });
+      c.subscribe(tRoom(code), { qos: 1 });
+    });
+  }
+  // 全部のサーバーで同時に部屋をさがし、最初に見つかったサーバーで入る
+  function findRoom(list, code){
+    return new Promise(res => {
+      let left = list.length, reached = false, win = null;
+      const drop = c => { try{ c.end(true); }catch(e){} };
+      const one = () => { if(--left === 0 && !win) res({ c: null, reached }); };
+      list.forEach((u, i) => mqOpen(u).then(c => {
+        if(!c) return one();
+        reached = true;
+        if(win){ drop(c); return one(); }
+        waitRoom(c, code).then(ok => { if(ok && !win){ win = c; res({ c, i, reached: true }); } else drop(c); one(); });
+      }));
+    });
   }
   function parse(buf){ try{ const s = buf.toString(); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
   function closeMq(clearRoom){
-    const c = mq; if(!c) return;
-    if(clearRoom) pub(tRoom(roomCode), "", true);
-    mq = null;
-    setTimeout(() => { try{ c.end(false); }catch(e){} }, 400);
+    const cs = hostCls.length ? hostCls.slice() : mq ? [mq] : []; if(!cs.length) return;
+    const room = roomCode;
+    for(const c of cs) if(clearRoom && room) pubOn(c, tRoom(room), "", true);
+    mq = null; hostCls = []; hostTok = null;
+    setTimeout(() => { for(const c of cs){ try{ c.end(false); }catch(e){} } }, 400);
   }
   // 画面に戻ってきたら、すぐにつなぎ直す（iPhoneは裏に回すと通信を止めるため）
   document.addEventListener("visibilitychange", () => {
-    if(document.visibilityState === "visible" && mq && !mq.connected){ try{ mq.reconnect(); }catch(e){} }
+    if(document.visibilityState !== "visible") return;
+    for(const c of hostCls.length ? hostCls : mq ? [mq] : []) if(!c.connected){ try{ c.reconnect(); }catch(e){} }
   });
 
   function homeStatus(t, err){ const s = $("home-status"); s.textContent = t || ""; s.classList.toggle("err", !!err); }
@@ -4193,33 +4238,36 @@
     await enableMotion();
     homeStatus("部屋を作っています…");
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
-    const list = brokers(), order = [...list.keys()];
-    if(opts.broker != null && opts.broker < list.length){ order.splice(order.indexOf(opts.broker), 1); order.unshift(opts.broker); }
-    let c = null;
-    for(const i of order){
-      if(c) break;
-      c = await mqOpen(list[i], { topic: tRoom(code), payload: "", retain: true, qos: 1 });
-      if(c) brokerIx = i;
-    }
+    const list = brokers(), tok = {};
+    const attachLater = c => { if(hostTok !== tok || role !== "host") return false; hostAttach(c, code); };
+    const got = await openFirst(list, { topic: tRoom(code), payload: "", retain: true, qos: 1 }, attachLater);
+    const c = got ? got.c : null; if(got) brokerIx = got.i;
     busy = false;
     if(!c){ homeStatus("通信サーバーにつながりません。電波を確認して、もう一度ためしてね。", true); if(opts.online) leave("通信サーバーにつながりません。"); return null; }
-    mq = c; role = "host"; myId = "host";
-    const announce = () => pub(tRoom(code), { v: 1, at: Date.now() }, true);
-    mq.on("message", (topic, buf) => {
-      if(topic !== tHost(code)) return;
-      const d = parse(buf); if(!d || !d.m) return;
-      const f = String(d.f || "").replace(/[^a-z0-9]/g, "").slice(0, 16);
-      if(!f) return;
-      if(!conns.has(f)) conns.set(f, { open: true, send: m => pub(tCli(code, f), m), close(){} });
-      hostHandle(f, d.m);
-    });
-    mq.on("connect", announce);   // つなぎ直したら、部屋があることを知らせ直す
-    mq.subscribe(tHost(code), { qos: 1 });
-    announce();
+    mq = c; role = "host"; myId = "host"; hostCls = []; hostTok = tok;
+    hostAttach(c, code);
     homeStatus(""); startHost(code, false, opts);
     return code;
   }
 
+  // ホスト：1つのサーバーの接続に、部屋の目印と受け口をつける。返事は、その人が来たサーバーで返す
+  function hostAttach(c, code){
+    hostCls.push(c);
+    const announce = () => pubOn(c, tRoom(code), { v: 1, at: Date.now() }, true);
+    c.on("message", (topic, buf) => {
+      if(topic !== tHost(code) || role !== "host") return;
+      const d = parse(buf); if(!d || !d.m) return;
+      const f = String(d.f || "").replace(/[^a-z0-9]/g, "").slice(0, 16);
+      if(!f) return;
+      let cn = conns.get(f);
+      if(!cn){ cn = { open: true, cl: c, send: m => pubOn(cn.cl, tCli(code, f), m), close(){} }; conns.set(f, cn); }
+      else if(cn.cl) cn.cl = c;   // 別のサーバーからつなぎ直してきたら、そちらで返す
+      hostHandle(f, d.m);
+    });
+    c.on("connect", announce);   // つなぎ直したら、部屋があることを知らせ直す
+    c.subscribe(tHost(code), { qos: 1 });
+    announce();
+  }
   function guestId(code){
     const k = "kotsunz-gid-" + code;
     try{ let v = sessionStorage.getItem(k); if(!v){ v = "g" + randId(9); sessionStorage.setItem(k, v); } return v; }
@@ -4233,26 +4281,8 @@
     busy = true;
     await enableMotion();
     homeStatus("部屋をさがしています…");
-    const list = brokers(), order = [...list.keys()];
-    const bq = opts.online ? opts.b : parseInt(Q.get("b"), 10);
-    if((code === ROOM_Q || opts.online) && bq >= 0 && bq < list.length){ order.splice(order.indexOf(bq), 1); order.unshift(bq); }
-    let found = null, reached = false;
-    for(const i of order){
-      const c = await mqOpen(list[i]);
-      if(!c) continue;
-      reached = true;
-      // 部屋の目印（保存されたメッセージ）が来るのを待つ。来なければ、取り直しを2回まで（電波が悪いときのため）
-      const ok = await new Promise(res => {
-        let n = 0, done = false;
-        const fin = v => { if(done) return; done = true; clearTimeout(t); res(v); };
-        const again = () => { if(done) return; if(++n > 2) return fin(false); try{ c.unsubscribe(tRoom(code), () => c.subscribe(tRoom(code), { qos: 1 })); }catch(e){} t = setTimeout(again, 1800); };
-        let t = setTimeout(again, 1800);
-        c.on("message", (topic, buf) => { if(topic === tRoom(code)){ const d = parse(buf); if(d && d.v) fin(true); } });
-        c.subscribe(tRoom(code), { qos: 1 });
-      });
-      if(ok){ found = c; brokerIx = i; break; }
-      try{ c.end(true); }catch(e){}
-    }
+    const r = await findRoom(brokers(), code);
+    const found = r.c, reached = r.reached; if(found) brokerIx = r.i;
     busy = false;
     if(!found){
       if(opts.online){ leave("相手の部屋に入れませんでした。もう一度さがしてね"); return; }
