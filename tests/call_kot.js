@@ -11,8 +11,8 @@ const ok = (n, v, x) => { if(!v) fails++; console.log((v ? 'PASS ' : 'FAIL ') + 
     await p.goto(BASE); await p.evaluate(n => { window.__hb.quickLogin(n); }, name); await p.goto(BASE); await p.waitForFunction(() => window.KZ_SOC && window.KZ_SOC.id(), null, { timeout: 15000 }); await sleep(800);
     p.id = await p.evaluate(() => window.KZ_SOC.id()); p.nm = name; return p; };
   const close = p => p.evaluate(() => { const x = document.querySelector('.wpanel.wsoc .wx'); if(x) x.click(); });
-  const friends = async (X, Y) => { await Y.evaluate(() => window.KZ_SOC.contact()); await sleep(200); await Y.fill('.waddf input', X.id); await Y.click('.waddf .btn'); await sleep(1200);
-    await X.evaluate(() => window.KZ_SOC.contact()); await sleep(500); await X.click('.wfrow .btn.primary'); await sleep(2000); await close(X); await close(Y); };
+  const friends = async (X, Y) => { await Y.evaluate(() => window.KZ_SOC.friends()); await sleep(200); await Y.fill('.waddf input', X.id); await Y.click('.waddf .btn'); await sleep(1200);
+    await X.evaluate(() => window.KZ_SOC.friends()); await sleep(500); await X.click('.wfrow .btn.primary'); await sleep(2000); await close(X); await close(Y); };
   const ban = p => p.evaluate(() => { const b = document.querySelector('.wbanner'); return b ? { t: b.querySelector('span').textContent, k: b.dataset.kind } : null; });
   const waitBan = async (p, re, ms) => { const t0 = Date.now(); while(Date.now() - t0 < ms){ const x = await ban(p); if(x && re.test(x.t)) return x; await sleep(400); } return await ban(p); };
   const n = p => p.evaluate(() => window.KZ_API.insts().filter(i => i.src === 'bump').length);

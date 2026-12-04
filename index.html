@@ -1468,10 +1468,10 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W16">
+<link rel="stylesheet" href="styles/world.css?v=W17">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
-<script src="data/kz-gacha-rates.js?v=C2"></script>
+<script src="data/kz-gacha-rates.js?v=C3"></script>
 <script src="memory.js?v=M1"></script>
 </head>
 <body>
@@ -1492,7 +1492,7 @@
     <button class="kt-mi" id="m-play" type="button" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-1.2 5.4-1.2 8 0v14c-2.6-1.2-5.2-1.2-8 0z"/><path d="M20 5.5c-2.8-1.2-5.4-1.2-8 0v14c2.6-1.2 5.2-1.2 8 0z"/></svg></i><span>あそびかた</span></button>
     <button class="kt-mi" id="m-xfer" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7.5" height="13" rx="1.8"/><rect x="13.5" y="7" width="7.5" height="13" rx="1.8"/><path d="M8 20.5h5M15.5 2.5 18 4.8 15.5 7"/></svg></i><span>引き継ぎ</span></button>
     <button class="kt-mi" id="m-sound" type="button" aria-pressed="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></i><span>サウンド</span></button>
-    <button class="kt-mi" id="m-sns" type="button" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/></svg></i><span>公式SNS</span></button>
+    <button class="kt-mi" id="m-sns" type="button" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.5h3"/><path d="M12 14.2s-3.6-2.1-3.6-4.6a1.9 1.9 0 0 1 3.6-.9 1.9 1.9 0 0 1 3.6.9c0 2.5-3.6 4.6-3.6 4.6z"/></svg></i><span>公式SNS</span></button>
   </nav>
 </div>
 
@@ -4021,7 +4021,8 @@
     battle: { guardWhenCorrectButSlower: 0.5 },                    // 正解したけど攻撃権がない人は、受けるダメージ半分（今までと同じ）
     starter: { coins: 0, stones: RATES.initialStones },
     level: { max: 30, dailyExpCap: 1000, need: lv => Math.floor(50 * Math.pow(lv, 1.4)) },
-    evolve: { s2: RATES.awakening.S1_to_S2, s3: RATES.awakening.S2_to_S3 },
+    evolve: { s2: RATES.awakening.S1_to_S2, s3: RATES.awakening.S2_to_S3 },      // 被りで覚醒（2体・5体）
+    evolveStone: { s2: (RATES.awakeningStones || RATES.awakening).S1_to_S2, s3: (RATES.awakeningStones || RATES.awakening).S2_to_S3 },   // 覚醒石で覚醒（5個・10個）
     tselMs: RATES.targetSelectMs || 3000,
   };
   const KMASTER = {}, KFORMS = {};
@@ -6039,26 +6040,26 @@
     showGachaResult(r.out, () => { gBusy = false; renderGacha(); afterProgress(); });   // 保存ずみの結果を演出する
   }
 
-  // ----- 覚醒（S1→S2：覚醒石2個 または 被り2体／S2→S3：覚醒石5個 または 被り5体） -----
+  // ----- 覚醒（S1→S2：覚醒石5個 または 被り2体／S2→S3：覚醒石10個 または 被り5体） -----
   //   どちらか一方だけで払う（まぜない）。えらんだ素材だけへらし、残りはそのまま。確率の失敗はない。飛び級なし
   function evoState(t){
     if(!t || t.st >= 3) return { max: true, ok: false, ways: [], routes: [] };
-    const need = t.st === 1 ? KCFG.evolve.s2 : KCFG.evolve.s3;
-    const stone = { key: "stone", need, have: S.col.stones, ok: S.col.stones >= need };
+    const need = t.st === 1 ? KCFG.evolve.s2 : KCFG.evolve.s3, sneed = t.st === 1 ? KCFG.evolveStone.s2 : KCFG.evolveStone.s3;
+    const stone = { key: "stone", need: sneed, have: S.col.stones, ok: S.col.stones >= sneed };
     const dup = { key: "dup", need, have: t.dup, ok: t.dup >= need };
-    return { max: false, to: t.st + 1, need, routes: [stone, dup], ways: [stone, dup].filter(w => w.ok).map(w => w.key), ok: stone.ok || dup.ok };
+    return { max: false, to: t.st + 1, need, sneed, routes: [stone, dup], ways: [stone, dup].filter(w => w.ok).map(w => w.key), ok: stone.ok || dup.ok };
   }
   function evolve(targetIid, tx, way){
     return txRun("evolve", tx, draft => {
       const t = draft.inst.find(i => i.iid === targetIid);
       if(!t || t.st >= 3) return { ok: false, err: "target" };
-      const need = t.st === 1 ? KCFG.evolve.s2 : KCFG.evolve.s3;
-      if(way === "stone"){ if(draft.stones < need) return { ok: false, err: "cond" }; draft.stones -= need; }
+      const need = t.st === 1 ? KCFG.evolve.s2 : KCFG.evolve.s3, sneed = t.st === 1 ? KCFG.evolveStone.s2 : KCFG.evolveStone.s3;
+      if(way === "stone"){ if(draft.stones < sneed) return { ok: false, err: "cond" }; draft.stones -= sneed; }
       else if(way === "dup"){ if(t.dup < need) return { ok: false, err: "cond" }; t.dup -= need; }
       else return { ok: false, err: "way" };
       t.st++;
       if(!draft.found[t.cid + "-S" + t.st]) draft.found[t.cid + "-S" + t.st] = Date.now();
-      return { ok: true, info: { target: t.iid, cid: t.cid, to: t.st, way, used: need } };
+      return { ok: true, info: { target: t.iid, cid: t.cid, to: t.st, way, used: way === "stone" ? sneed : need } };
     });
   }
   const evoReadyCount = () => S.col ? S.col.inst.filter(i => evoState(i).ok).length : 0;
@@ -6299,7 +6300,7 @@
     }
     const cost = el("div", "evocost");
     if(way === "dup") cost.append(el("b", null, "被り × " + es.need), el("span", null, "（いま" + i.dup + "体 → " + (i.dup - es.need) + "体。覚醒石は " + S.col.stones + "個のまま）"));
-    else{ cost.innerHTML = STONE_SVG; cost.append(el("b", null, "× " + es.need), el("span", null, "（いま" + S.col.stones + "個 → " + (S.col.stones - es.need) + "個。被りは " + i.dup + "体のまま）")); }
+    else{ cost.innerHTML = STONE_SVG; cost.append(el("b", null, "× " + es.sneed), el("span", null, "（いま" + S.col.stones + "個 → " + (S.col.stones - es.sneed) + "個。被りは " + i.dup + "体のまま）")); }
     const m = KMASTER[i.cid];
     box.append(pv, el("p", "lbl center", m.name + " " + STAGE_LABEL[i.st] + " → " + STAGE_LABEL[es.to]), sw, cost,
       el("p", "muted center small", "「" + ABIL[m.ab].name + "」" + abEffect(m.ab, es.to)));
@@ -7238,6 +7239,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W16";document.body.appendChild(ms);ws.src="world.js?v=W16";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W16";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");var ms=document.createElement("script");ms.src="kzmap.js?v=W17";document.body.appendChild(ms);ws.src="world.js?v=W17";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W17";document.body.appendChild(ss);}</script>
 </body>
 </html>

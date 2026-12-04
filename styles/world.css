@@ -721,3 +721,18 @@ html.world .ipop{background:#0e1738;box-shadow:0 0 0 1.5px var(--w-gold),0 8px 2
 .wnotif{appearance:none;border:0;width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(232,196,108,.4);color:#ffe9b0;font:inherit;font-size:12.5px;font-weight:800;text-align:left;cursor:pointer}
 .wbanner.k-wave{box-shadow:0 0 0 2px var(--w-gold),0 8px 24px rgba(0,0,0,.45)}
 .wpacts .btn{white-space:nowrap;padding-left:8px;padding-right:8px}.wpacts .btn svg{width:18px;height:18px;flex:none}
+
+/* ===== コインの横の小さなマップ ===== */
+html.world #s-home .wmapbtn{appearance:none;flex:none;width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--w-panel);box-shadow:inset 0 0 0 1.5px var(--w-gold),0 2px 6px rgba(0,0,0,.35)}
+html.world #s-home .wmapbtn svg{width:19px;height:19px;fill:var(--w-goldl)}
+html.world #s-home .wmapbtn:active{transform:scale(.94)}
+/* ===== フレンド：3つ（フレンドリスト・コール・コンタクト）。すき間なくうめる ===== */
+.wbig-list{background:linear-gradient(135deg,#f0a531,#e2245a)}
+.wpbody.whub{padding-bottom:calc(12px + var(--sb,0px))}
+.wfrow .wfi{flex:none;width:42px;padding:0!important;display:grid;place-items:center}
+.wfrow .wfi svg{width:20px;height:20px;fill:currentColor}
+.wreqlink{appearance:none;border:0;width:100%;padding:11px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(240,165,49,.3),rgba(226,36,90,.25));box-shadow:inset 0 0 0 1.5px rgba(240,165,49,.7);color:#fff;font:inherit;font-size:13.5px;font-weight:900;text-align:left;cursor:pointer}
+/* ===== レッスン/エンタメ：リンクで下までうめる ===== */
+.wpbody > .wlinks{flex:1 0 auto}
+.wpbody > .wlinks > .wlink2{flex:1 1 0;min-height:58px}
+@media (max-width:360px){html.world #s-home .achip .nm,html.world #s-home .achip .chev{display:none}html.world #s-home .achip{padding:0 3px!important}}

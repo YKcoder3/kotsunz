@@ -1,7 +1,7 @@
 /* コツン ソーシャル（ワールド表示のとき）
    ・コツンズコール：みんなで集まれる通話の部屋（10人まで）。フレンドに「コツン依頼」を送って呼ぶ
    ・コツンズコンタクト：フレンドとのDM（文字・写真・結果）と、電話
-   ・コツンズポスト：フレンドの写真・バトル結果・学び。「みんな」には結果と称号だけ（本人が公開をえらんだときだけ）
+   ・コツンズポスト：フレンドの写真・バトル結果・学び。「オールユーザー」には結果と称号だけ（本人が公開をえらんだときだけ）
    しくみ
    ・フレンドになるとき、たがいの公開かぎを交換し、メッセージ・写真・フレンド向けの投稿は暗号化してから送る（AES-GCM）
    ・送り先は対戦と同じ公開のMQTTサーバー。中身は暗号化されているので、ほかの人には読めない
@@ -283,7 +283,7 @@
   function post(data){
     const p = Object.assign({ id: rid(10), at: now() }, data);
     ST.feed.push(p); if(ST.feed.length > 40) ST.feed.splice(0, ST.feed.length - 40); save(); publishFeed(); refresh();
-    toast(p.pub ? "コツンズポストに投稿しました（結果はみんなにも公開）" : "コツンズポストに投稿しました（フレンドに公開）");
+    toast(p.pub ? "コツンズポストに投稿しました（結果はオールユーザーにも公開）" : "コツンズポストに投稿しました（フレンドに公開）");
   }
   // カメラなど、ほかの画面から来た送りもの
   function flushOutbox(){
@@ -320,8 +320,9 @@
   document.addEventListener("keydown", e => { if(e.key === "Escape" && view) closePanel(); });
   const note = t => { const w = el("div", "wnoteI"); if(window.kzInfo) w.append(window.kzInfo.btn(t)); return w; };   // 説明はℹの中
   function avatar(name, big){ const a = el("span", "wfav" + (big ? " big" : ""), (name || "?").slice(0, 1)); return a; }
-  function refresh(){ if(!view) return; if(view.kind === "hub") openHub(); else if(view.kind === "contact") openContact(); else if(view.kind === "thread") openThread(view.fid, true); else if(view.kind === "sns") openSNS(view.tab, true); else if(view.kind === "call") renderCall(); }
-  function unread(){ let n = Object.keys(ST.reqIn).length; for(const [fid, list] of Object.entries(ST.msgs)){ const s = ST.seen[fid] || 0; n += list.filter(m => !m.me && m.at > s).length; } return n; }
+  function refresh(){ if(!view) return; if(view.kind === "hub") openHub(); else if(view.kind === "friends") openFriends(); else if(view.kind === "contact") openContact(); else if(view.kind === "thread") openThread(view.fid, true); else if(view.kind === "sns") openSNS(view.tab, true); else if(view.kind === "call") renderCall(); }
+  function unreadMsgs(){ let n = 0; for(const [fid, list] of Object.entries(ST.msgs)){ const s = ST.seen[fid] || 0; n += list.filter(m => !m.me && m.at > s).length; } return n; }
+  function unread(){ return Object.keys(ST.reqIn).length + unreadMsgs(); }
   function badge(){ const b = document.querySelector(".wnb-friend"); if(!b) return; let d = b.querySelector(".wnbad"); const n = ST ? unread() : 0; if(!d){ d = el("span", "wnbad"); b.append(d); } d.textContent = n > 99 ? "99+" : String(n); d.hidden = !n; }
 
   // ---------- フレンドのトップ：3つの大きなえらぶもの ----------
@@ -329,33 +330,32 @@
     const P = panel("フレンド", "wsoc"); view = { kind: "hub", P }; P.back.hidden = true; P.body.classList.add("whub");
     if(!ST.me){ P.body.append(el("div", "wempty", "じゅんび中です。少しまってね。")); return; }
     const opts = [
+      ["list", "コツンズフレンドリスト", "フレンドの追加・申請・一覧", () => openFriends()],
       ["call", "コツンズコール", "コツン依頼で友達をさそう", () => openCall()],
-      ["contact", "コツンズコンタクト", "DM・写真・電話", () => openContact()],
-      ["sns", "コツンズポスト", "バトル結果・写真・学び", () => openSNS("friends")]
+      ["contact", "コツンズコンタクト", "DM・写真・電話", () => openContact()]
     ];
-    const live = liveParties();
+    const live = liveParties(), nf = Object.keys(ST.friends).length, nq = Object.keys(ST.reqIn).length, on = Object.keys(ST.friends).filter(isOn).length;
     for(const [k, t, d, go] of opts){
       const b = el("button", "wbig wbig-" + k); b.type = "button";
       const ic = el("span", "wbigi"); ic.innerHTML = ICON[k]; const tx = el("span", "wbigt"); tx.append(el("b", null, t), el("small", null, d));
       b.append(ic, tx);
-      if(k === "contact"){ const n = unread(); if(n){ b.append(el("span", "wbigbad", String(n))); } }
+      if(k === "list"){ if(nq) b.append(el("span", "wbigbad", "申請 " + nq)); if(nf) tx.append(el("small", "wonline", "フレンド " + nf + "人" + (on ? "・🟢 オンライン " + on + "人" : ""))); }
+      if(k === "contact"){ const n = unreadMsgs(); if(n) b.append(el("span", "wbigbad", String(n))); }
       if(k === "call" && (live.length || party)){ b.append(el("span", "wbigbad live", party ? "通話中" : live.length + "つのルームに友達")); }
-      if(k === "contact"){ const on = Object.keys(ST.friends).filter(isOn).length; if(on) tx.append(el("small", "wonline", "🟢 オンライン " + on + "人")); }
       b.addEventListener("click", go); P.body.append(b);
     }
-    P.body.append(note("フレンドは、たがいにフレンドコードを入れるか、バトルの結果画面の「フレンド申請」でなれます。メッセージと写真は暗号化して送り、フレンドにしか読めません。"));
   }
 
-  // ---------- コツンズコンタクト（インスタのDMのような一覧） ----------
-  function openContact(){
-    const P = panel("コツンズコンタクト", "wsoc"); view = { kind: "contact", P };
+  // ---------- コツンズフレンドリスト（コード・申請・フレンドの一覧） ----------
+  function openFriends(){
+    const P = panel("コツンズフレンドリスト", "wsoc"); view = { kind: "friends", P };
     const top = el("div", "wcodebox");
     const my = el("div", "wmycode"); my.append(el("small", null, "あなたのフレンドコード"), el("b", null, ST.me.id.replace(/(.{4})/, "$1-")));
     const cp = el("button", "btn ghost small", "コピー"); cp.type = "button"; cp.addEventListener("click", async () => { try{ await navigator.clipboard.writeText(ST.me.id); toast("コピーしました"); }catch(e){} });
     my.append(cp);
     const form = el("form", "waddf"); const inp = el("input"); inp.placeholder = "フレンドコードを入れる"; inp.setAttribute("aria-label", "フレンドコード"); inp.autocapitalize = "off"; inp.maxLength = 9;
     const go = el("button", "btn primary small", "申請"); go.type = "submit"; form.append(inp, go);
-    form.addEventListener("submit", e => { e.preventDefault(); const v = clean(inp.value.toLowerCase().replace(/-/g, "")); if(v.length !== 8){ toast("8文字のコードを入れてね"); return; } if(v === ST.me.id){ toast("自分のコードです"); return; } sendReq(v); inp.value = ""; toast("フレンド申請を送りました"); refresh(); });
+    form.addEventListener("submit", e => { e.preventDefault(); const v = clean(inp.value.toLowerCase().replace(/-/g, "")); if(v.length !== 8){ toast("8文字のコードを入れてね"); return; } if(v === ST.me.id){ toast("自分のコードです"); return; } sendReq(v); inp.value = ""; toast("申請しました"); });
     top.append(my, form); P.body.append(top);
     const reqs = Object.entries(ST.reqIn);
     if(reqs.length){
@@ -366,9 +366,26 @@
         row.append(avatar(r.name), tx, ok, no); P.body.append(row); }
     }
     const outs = Object.keys(ST.reqOut); if(outs.length) P.body.append(el("div", "wsub2", "申請中 " + outs.length + "人（相手がOKするとフレンドになります）"));
+    const fids = Object.keys(ST.friends).sort((a, b) => (isOn(b) - isOn(a)) || fname(a).localeCompare(fname(b), "ja"));
+    P.body.append(el("div", "wsech", "フレンド " + fids.length + "人"));
+    if(!fids.length) P.body.append(el("div", "wempty", "まだフレンドがいません。上のコードを友達と交換するか、バトルの結果画面から申請してね。"));
+    for(const fid of fids){
+      const r = friendRow(fid, false);
+      const dm = el("button", "btn ghost small wfi", ""); dm.type = "button"; dm.innerHTML = ICON.contact; dm.setAttribute("aria-label", fname(fid) + "にメッセージ"); dm.addEventListener("click", () => openThread(fid));
+      const kc = el("button", "btn primary small wfi", ""); kc.type = "button"; kc.innerHTML = ICON.wave; kc.setAttribute("aria-label", fname(fid) + "にコツン依頼"); kc.addEventListener("click", async () => { if(!party) await startCall(false, [fid]); else { wave([fid]); openCall(); } });
+      r.append(dm, kc); P.body.append(r);
+    }
+    P.body.append(note("フレンドは、たがいにフレンドコードを入れるか、バトルの結果画面の「フレンド申請」でなれます。メッセージと写真は暗号化して送り、フレンドにしか読めません。"));
+  }
+
+  // ---------- コツンズコンタクト（インスタのDMのような一覧） ----------
+  function openContact(){
+    const P = panel("コツンズコンタクト", "wsoc"); view = { kind: "contact", P };
+    const nq = Object.keys(ST.reqIn).length;
+    if(nq){ const r = el("button", "wreqlink"); r.type = "button"; r.textContent = "フレンド申請が " + nq + "件 来ています ›"; r.addEventListener("click", () => openFriends()); P.body.append(r); }
     P.body.append(el("div", "wsech", "メッセージ"));
     const fids = Object.keys(ST.friends).sort((a, b) => lastAt(b) - lastAt(a));
-    if(!fids.length) P.body.append(el("div", "wempty", "まだフレンドがいません。上のコードを友達と交換するか、バトルの結果画面から申請してね。"));
+    if(!fids.length){ P.body.append(el("div", "wempty", "まだフレンドがいません。")); const g = el("button", "btn primary small", "コツンズフレンドリストでフレンドを追加"); g.type = "button"; g.addEventListener("click", () => openFriends()); P.body.append(g); }
     for(const fid of fids){
       const f = ST.friends[fid]; const list = ST.msgs[fid] || []; const last = list[list.length - 1];
       const un = list.filter(m => !m.me && m.at > (ST.seen[fid] || 0)).length;
@@ -381,7 +398,7 @@
     }
   }
   const lastAt = fid => { const l = ST.msgs[fid] || []; return l.length ? l[l.length - 1].at : (ST.friends[fid] && ST.friends[fid].since) || 0; };
-  const preview = m => (m.me ? "あなた：" : "") + (m.k === "wave" ? "👋 コツン依頼" : m.k === "call" ? "📞 電話" : m.k === "like" ? "❤ いいね" : m.x ? m.x.slice(0, 26) : m.img ? "📷 写真" : m.card ? "🏆 " + cardLine(m.card) : "");
+  const preview = m => (m.me ? "あなた：" : "") + (m.k === "wave" ? "💥 コツン依頼" : m.k === "call" ? "📞 電話" : m.k === "like" ? "❤ いいね" : m.x ? m.x.slice(0, 26) : m.img ? "📷 写真" : m.card ? "🏆 " + cardLine(m.card) : "");
   function cardLine(c){
     if(!c) return "";
     if(c.kind === "learn") return "学び：" + (c.q || "").slice(0, 30);
@@ -430,7 +447,7 @@
     if(!list.length) P.log.append(el("div", "wempty", "まだメッセージはありません。"));
     for(const m of list){
       const b = el("div", "wmsg" + (m.me ? " me" : "") + (m.k ? " sys" : ""));
-      if(m.k === "wave") b.append(el("span", null, m.me ? "👋 コツン依頼を送りました" : "👋 コツン依頼が来ました"));
+      if(m.k === "wave") b.append(el("span", null, m.me ? "💥 コツン依頼を送りました" : "💥 コツン依頼が来ました"));
       else if(m.k === "call") b.append(el("span", null, m.me ? "📞 電話をかけました" : "📞 電話がありました"));
       if(m.img){ const im = el("img"); im.src = m.img; im.alt = "写真"; im.loading = "lazy"; b.append(im); } else if(m.gone) b.append(el("span", "wgone", "（古い写真は消えました）"));
       if(m.card) b.append(cardEl(m.card));
@@ -447,10 +464,10 @@
   function openSNS(tab, keep){
     tab = tab || "friends";
     if(tab === "all" && !pubOn){ pubOn = true; sub(TP + "pub/+"); }
-    const P = keep && view && view.kind === "sns" ? view.P : panel("コツンズポスト", "wsoc");
+    const P = keep && view && view.kind === "sns" ? view.P : panel("コツンズポスト", "wsoc"); P.back.hidden = true;   // 下のメニューから開く
     view = { kind: "sns", tab, P }; P.body.textContent = "";
     const tabs = el("div", "seg small wtabs");
-    for(const [k, l] of [["friends", "フレンド"], ["all", "みんな"]]){ const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", k === tab ? "true" : "false"); b.addEventListener("click", () => openSNS(k, true)); tabs.append(b); }
+    for(const [k, l] of [["friends", "フレンド"], ["all", "オールユーザー"]]){ const b = el("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", k === tab ? "true" : "false"); b.addEventListener("click", () => openSNS(k, true)); tabs.append(b); }
     const comp = el("div", "wcomp");
     const ta = el("textarea"); ta.maxLength = 300; ta.rows = 2; ta.placeholder = "フレンドに一言（写真や結果もつけられる）"; ta.setAttribute("aria-label", "投稿の文");
     let img = null, card = null; const prev = el("div", "wcprev");
@@ -474,7 +491,7 @@
       for(const p of ST.feed) if(p.pub && p.card) items.push(Object.assign({ me: true, name: myName(), pubOnly: true }, p));
     }
     items.sort((a, b) => b.at - a.at);
-    if(!items.length) list.append(el("div", "wempty", tab === "friends" ? "まだ投稿がありません。写真やバトル結果を投稿してみよう。" : "まだ公開された結果がありません。結果をシェアするとき「みんなにも公開」をえらぶと、ここに出ます。"));
+    if(!items.length) list.append(el("div", "wempty", tab === "friends" ? "まだ投稿がありません。写真やバトル結果を投稿してみよう。" : "まだ公開された結果がありません。結果をシェアするとき「オールユーザーにも公開」をえらぶと、ここに出ます。"));
     for(const p of items.slice(0, 60)){
       const c = el("article", "wpost");
       const h = el("div", "wph2"); h.append(charArt(p.me ? myCh() : p.fid && cacheFeed[p.fid] ? cacheFeed[p.fid].ch : null, p.name), el("b", null, p.name + (p.me ? "（あなた）" : "")), el("small", null, time(p.at)));
@@ -483,12 +500,12 @@
       if(p.card) c.append(cardEl(p.card));
       if(p.x && !p.pubOnly) c.append(el("p", "wptx", p.x));
       const ft = el("div", "wpft");
-      if(p.me){ ft.append(el("span", "wlk", "❤ " + (ST.likes[p.id] || 0))); if(p.pub) ft.append(el("span", "wpubtag", "みんなに公開")); }
+      if(p.me){ ft.append(el("span", "wlk", "❤ " + (ST.likes[p.id] || 0))); if(p.pub) ft.append(el("span", "wpubtag", "オールユーザーに公開")); }
       else if(p.fid && ST.friends[p.fid]){ const lk = el("button", "wlkb"); lk.type = "button"; lk.textContent = "❤ いいね"; lk.addEventListener("click", () => { liveTo(p.fid, { t: "like", post: p.id }); lk.disabled = true; lk.textContent = "❤ いいねした"; }); ft.append(lk); }
       else if(p.fid){ const hd = el("button", "wlkb"); hd.type = "button"; hd.textContent = "この人を非表示"; hd.addEventListener("click", () => { ST.hide = ST.hide || {}; ST.hide[p.fid] = 1; delete cachePub[p.fid]; save(); openSNS(tab, true); }); ft.append(hd); }
       c.append(ft); list.append(c);
     }
-    P.body.append(list, note(tab === "friends" ? "フレンド向けの投稿は暗号化され、フレンドにしか見えません。" : "「みんな」には、本人が公開をえらんだバトル結果と称号だけが出ます（写真や文は出ません）。"));
+    P.body.append(list, note(tab === "friends" ? "フレンド向けの投稿は暗号化され、フレンドにしか見えません。" : "「オールユーザー」には、本人が公開をえらんだバトル結果と称号だけが出ます（写真や文は出ません）。"));
   }
 
   // ---------------------------------------------------------------- コツンズコール（通話）
@@ -537,7 +554,7 @@
   function wave(fids){
     if(!party) return;
     for(const fid of fids){ if(!ST.friends[fid]) continue; liveTo(fid, { t: "wave", party: party.id, host: party.host }); const m = { id: rid(10), me: true, at: now(), k: "wave" }; (ST.msgs[fid] = ST.msgs[fid] || []).push(m); publishMailbox(fid); }
-    save(); toast("👋 コツン依頼を送りました");
+    save(); toast("💥 コツン依頼を送りました");
   }
   // sponsor：入るときに橋わたしをしてくれるフレンド（ホストがフレンドなら直接）
   async function joinCall(sponsor, pid, host){
@@ -847,7 +864,7 @@
     const m = { id: rid(10), me: false, at: now(), k: "wave" }; (ST.msgs[f] = ST.msgs[f] || []).push(m); save(); badge();
     if(party && party.id === pid) return;
     waveFor.set(pid, now());
-    banner("👋 " + fname(f) + "さんがコツン依頼をしてきている！", "入る", () => joinCall(f, pid, host || f), "wave");
+    banner("💥 " + fname(f) + "さんがコツン依頼をしてきている！", "入る", () => joinCall(f, pid, host || f), "wave");
   }
   // ---------- 部屋のお知らせ：「〇〇さんがコツンズコールをはじめた！」「〇〇さんと〇〇さんがコツンルームにいます！」 ----------
   // フレンドのフィードが変わったら、少し待ってまとめて見る（2人の更新が続けて来るので）。同じ部屋は、人がふえたときだけ。1分に1回まで
@@ -955,7 +972,7 @@
     for(const [k, c] of opts){ const b = el("button", "wspb" + (k === pick ? " on" : "")); b.type = "button"; b.append(cardEl(c)); b.addEventListener("click", () => { pick = k; chosen = c; for(const x of cards.children) x.classList.toggle("on", x === b); pubRow.hidden = kind !== "sns" || c.kind === "learn"; }); cards.append(b); }
     box.append(el("small", null, "えらんでください"), cards);
     const ta = el("input"); ta.type = "text"; ta.maxLength = 120; ta.placeholder = "一言（なくてもOK・フレンドだけに見えます）"; ta.setAttribute("aria-label", "一言"); box.append(ta);
-    const pubRow = el("label", "wpubrow"); const cb = el("input"); cb.type = "checkbox"; pubRow.append(cb, el("span", null, "みんなにも公開する（結果と称号だけ。写真や一言は出ません）")); pubRow.hidden = kind !== "sns";
+    const pubRow = el("label", "wpubrow"); const cb = el("input"); cb.type = "checkbox"; pubRow.append(cb, el("span", null, "オールユーザーにも公開する（結果と称号だけ。写真や一言は出ません）")); pubRow.hidden = kind !== "sns";
     box.append(pubRow);
     if(kind === "sns"){
       const go = el("button", "btn primary", "投稿する"); go.type = "button"; go.addEventListener("click", () => { post({ x: ta.value.trim(), card: chosen, pub: cb.checked && chosen.kind !== "learn" }); bg.remove(); }); box.append(go);
@@ -975,11 +992,12 @@
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>',
     video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
     camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1.6 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.4zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/></svg>',
-    wave: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5V3.5a1.5 1.5 0 0 1 3 0V10V4.5a1.5 1.5 0 0 1 3 0V11V7.5a1.5 1.5 0 0 1 3 0V14a8 8 0 0 1-14.6 4.5l-3-4.6a1.6 1.6 0 0 1 2.6-1.9z"/></svg>'
+    wave: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.2" cy="14" r="4.6"/><circle cx="16.8" cy="14" r="4.6"/><path d="M12 2.6l1 3.2-2 0zM6.4 4.6l2.6 2.4-1.6 1.1zM17.6 4.6l-2.6 2.4 1.6 1.1z"/></svg>',
+    list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm-6 15.5C3 16 5.7 13 9 13s6 3 6 6.5V20H3zM16.5 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm.5 7.2c2.6.3 4.5 2.8 4.5 5.8V20h-4.8v-.5c0-2.4-.8-4.6-2.1-6.1.7-.2 1.6-.3 2.4-.2z"/></svg>',
   };
 
   // ---------------------------------------------------------------- はじめる
-  window.KZ_SOC = { open: () => openHub(), contact: () => openContact(), sns: () => openSNS("friends"), call: () => openCall(), thread: id => openThread(clean(id)), id: () => ST && ST.me ? ST.me.id : "" };
+  window.KZ_SOC = { open: () => openHub(), friends: () => openFriends(), contact: () => openContact(), sns: () => openSNS("friends"), call: () => openCall(), thread: id => openThread(clean(id)), id: () => ST && ST.me ? ST.me.id : "" };
   async function boot(){
     const A = API(); if(!A || !A.uid()){ setTimeout(boot, 800); return; }
     if(!(window.crypto && crypto.subtle)){ return; }

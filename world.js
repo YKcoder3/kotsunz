@@ -28,6 +28,7 @@
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>',
     wave: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5V3.5a1.5 1.5 0 0 1 3 0V10V4.5a1.5 1.5 0 0 1 3 0V11V7.5a1.5 1.5 0 0 1 3 0V14a8 8 0 0 1-14.6 4.5l-3-4.6a1.6 1.6 0 0 1 2.6-1.9z"/></svg>',
     video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
+    post: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v9l4-4 4 4 2-2 4 4V5zm11 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>',
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zm2 2h3v3H7zm5 0h3v3h-3z"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>'
   };
@@ -83,14 +84,17 @@
     const hr = home.querySelector(".hright"); if(!hr) return;
     const old = $("h-coin");
     if(old){ const nb = old.cloneNode(true); nb.classList.add("wplus"); nb.setAttribute("aria-label", "コツcoinストア"); old.replaceWith(nb); nb.addEventListener("click", () => openStore()); }
+    // コインの横に小さなマップ（押すとコツンズマップ）
+    const mb = el("button", "wmapbtn"); mb.type = "button"; mb.setAttribute("aria-label", "コツンズマップ"); mb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7zm0 4.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></svg>';
+    mb.addEventListener("click", () => openMap()); hr.prepend(mb);
   })();
 
-  // 下のナビ（ホーム / フレンド / マップ / コツンズカメラ / メモリー / 設定）
+  // 下のナビ（ホーム / フレンド / コツンズポスト / コツンズカメラ / メモリー / 設定）。マップは上のコインの横
   const nav = el("nav", "wnav"); nav.setAttribute("aria-label", "メニュー");
   const NAV = [
     { k: "home", label: "ホーム", icon: SVG.home, go: () => { closeArena(); window.scrollTo(0, 0); } },
     { k: "friend", label: "フレンド", icon: SVG.friends, go: () => { if(window.KZ_SOC) window.KZ_SOC.open(); } },
-    { k: "map", label: "マップ", icon: SVG.map, go: () => openMap() },
+    { k: "post", label: "ポスト", icon: SVG.post, go: () => { if(window.KZ_SOC) window.KZ_SOC.sns(); } },
     { k: "cam", label: "カメラ", icon: SVG.camera, go: () => { const a = $("b-selfie"); location.href = a ? a.href : "./selfie.html"; } },
     { k: "mem", label: "メモリー", icon: SVG.cal, go: () => openMemory() },
     { k: "set", label: "設定", icon: SVG.gear, go: () => $("b-acct").click() }
