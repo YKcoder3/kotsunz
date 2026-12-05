@@ -6888,7 +6888,7 @@
     a.ph = await pinHash(a.salt, p);
     try{ localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(name))); }catch(e){ toast("保存できませんでした"); return; }
     AC.list.push(a); saveAccts(); if($("ac-name")) $("ac-name").value = ""; enterAs(a);
-    openGacha(); toast("ようこそ、" + name + "さん！ まずは無料の10連ガチャを引こう！");
+    openGacha(); toast("ようこそ、" + name + "さん！ まずは無料ガチャを1回引こう！");
   }
   function logout(){ AC.cur = null; saveAccts(); S = blankS(); showAccounts(); }
   async function renameAccount(){
