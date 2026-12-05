@@ -5369,6 +5369,7 @@
           buzz(25);
           $("g-stat").textContent = (ms / 1000).toFixed(2) + "秒で回答！ みんなを待っています…";
           if(G.peekBtn) G.peekBtn.disabled = true;
+          G.myPick = { r: m.r, c: i };   // 自分がえらんだ答え（KO中の答えは結果にのらないので、ここで覚えておく）
           sendAns(G, { t:"ans", r: m.r, c: i, ms, k: G.att || 1 });
         });
         ch.appendChild(b);
@@ -5471,7 +5472,7 @@
     }
     $("g-sp").hidden = true; $("g-card").classList.remove("aff-favorite", "aff-weak", "aff-favorite-q", "aff-weak-q");
     G.sealedSet = new Set();
-    const myAns = m.answers[myId];
+    const myAns = myId in m.answers ? m.answers[myId] : (G.myPick && G.myPick.r === m.r ? G.myPick.c : undefined);   // KO中に答えた人は、自分のえらんだ答え
     const myRank = m.ranking.findIndex(x => x.id === myId) + 1;
     const prev = {}; for(const [id, p] of G.players) prev[id] = { hp: p.hp, max: p.max, alive: p.alive };
     // 1) 数字はすぐに反映する（このあと演出が止まっても、HPがずれない）
@@ -5506,9 +5507,10 @@
     const card = $("g-card"); card.textContent = "";
     const ansBox = el("div", "ansbox"); ansBox.append(el("div", "al", "正解"), el("div", "at", m.atext || choices[m.answer] || ""));
     card.append(el("div", "qsmall", m.prompt || (G.q && G.q.prompt) || ""), ansBox);
-    sfx(myRank ? "ok" : "ng");
-    $("g-stat").textContent = myRank === 1 ? "1位！ " + (m.ranking[0].ms / 1000).toFixed(2) + "秒" : myRank ? "正解！ 🛡" : (myAns == null || myAns < 0 ? "時間切れ…" : "不正解…");
-    $("g-stat").className = "gstat " + (myRank ? "ok" : "ng");
+    sfx(myRank || (!(myId in m.answers) && myAns === m.answer) ? "ok" : "ng");
+    const ghostOk = !myRank && !(myId in m.answers) && myAns === m.answer;   // KO中に正解
+    $("g-stat").textContent = myRank === 1 ? "1位！ " + (m.ranking[0].ms / 1000).toFixed(2) + "秒" : myRank ? "正解！ 🛡" : ghostOk ? (m.revive === myId ? "正解！ 敗者復活！" : "正解！ でも一番じゃなかった…") : (myAns == null || myAns < 0 ? "時間切れ…" : "不正解…");
+    $("g-stat").className = "gstat " + (myRank || ghostOk ? "ok" : "ng");
     // 3) 演出：いちばん速かった人の攻撃 → ダメージ
     const top = m.ranking[0];
     const atk = m.atk || (top ? [{ id: top.id, rank: 1 }] : []);
