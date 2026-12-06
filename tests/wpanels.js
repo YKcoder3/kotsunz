@@ -1,10 +1,9 @@
-const { chromium, devices } = require('playwright'); const path = require('path'); const NM = path.join(__dirname, 'node_modules'); const gen = require('./mapgen');
+const { chromium, devices } = require('playwright'); const path = require('path'); const NM = path.join(__dirname, 'node_modules');
 const BASE = 'http://127.0.0.1:8082/index.html?debug=1&broker=ws://127.0.0.1:9001/mqtt';
 const O = '/home/claude/report/world/p-'; const sleep = ms => new Promise(r => setTimeout(r, ms));
-(async () => { const b = await chromium.launch(); const c = await b.newContext({ ...devices['iPhone 13'], geolocation: { latitude: 35.6812, longitude: 139.7671 }, permissions: ['geolocation'] });
+(async () => { const b = await chromium.launch(); const c = await b.newContext({ ...devices['iPhone 13'] });
   await c.route('https://unpkg.com/**', r => r.fulfill({ path: path.join(NM, 'mqtt/dist/mqtt.min.js'), contentType:'application/javascript' }));
   await c.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: path.join(NM, 'qrcode-generator/qrcode.js'), contentType:'application/javascript' }));
-  await c.route(/overpass/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(gen(35.6812, 139.7671)) }));
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const shot = async n => { await sleep(500); await p.screenshot({ path: O + n + '.png' }); };
   const ok = (n, v, x) => console.log((v ? 'PASS ' : 'FAIL ') + n, x === undefined ? '' : JSON.stringify(x));
@@ -28,9 +27,7 @@ const O = '/home/claude/report/world/p-'; const sleep = ms => new Promise(r => s
   await p.click('#h-coin'); await sleep(400); await shot('04-store');
   ok('コ＋でストア（購入ボタンは押せない）', await p.evaluate(() => !!document.querySelector('.wpanel .wstore') && [...document.querySelectorAll('.wsbuy')].every(b => b.disabled)));
   ok('ガチャ画面には行かない', await p.evaluate(() => document.documentElement.dataset.scr === 'home'));
-  await p.click('.wpanel .wx'); await p.click('.wnb-map'); await sleep(300); await shot('05-map0');
-  await p.click('.wmapask .btn'); await sleep(1500); await shot('05-map');
-  ok('マップに自分と試しのスポット', await p.evaluate(() => !!document.querySelector('.kzm-me') && document.querySelectorAll('.kzm-spot').length >= 3));
+  ok('マップはない（最初のリリースから外した）', await p.evaluate(() => !document.querySelector('.wmapbtn') && !document.querySelector('.wnb-map') && !window.KZMAP));
   await p.click('.wpanel .wx'); await p.click('.wfac-fun'); await sleep(300); await shot('06-fun');
   ok('レッスン/エンタメに6つ（X・Facebookは準備中）', await p.evaluate(() => document.querySelectorAll('.wlink2').length === 6 && document.querySelectorAll('.wlink2.soon').length === 2));
   await p.click('.wpanel .wx'); await p.click('.wnb-friend'); await sleep(300); await shot('07-friends');

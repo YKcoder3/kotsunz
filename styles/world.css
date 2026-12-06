@@ -100,11 +100,6 @@ html.world #home-me.empty .egg{width:40px;height:40px}
 .wrec-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .wrec-t{font-size:12px;font-weight:900;color:var(--w-goldl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrec-d{align-self:flex-start;font-size:10.5px;font-weight:900;line-height:15px;padding:0 7px;border-radius:999px;color:#fff;background:var(--dc,#888);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);white-space:nowrap}
-/* マップ と コ＋ */
-.wmapbtn{appearance:none;border:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:44px;height:40px;border-radius:12px;cursor:pointer;color:#fff3c4;
-  background:var(--w-panel);box-shadow:0 0 0 1.5px var(--w-gold),0 0 0 2.5px #3d2a0c,0 3px 8px rgba(0,0,0,.4)}
-.wmapbtn svg{width:18px;height:18px;fill:currentColor}
-.wmapbtn span{font-size:9px;font-weight:900;line-height:1}
 html.world #s-home .coinbtn.wplus{display:inline-flex!important;align-items:center;gap:6px;padding:0 5px 0 8px!important}
 html.world #s-home .coinbtn.wplus .coin{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 html.world #s-home .coinbtn.wplus::after{content:"+";position:static;flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;color:#3a2408;background:var(--w-goldg);box-shadow:0 0 0 1px #5a3a10}
@@ -311,14 +306,6 @@ html:not(.world) .wdexwalk{display:none}
 .wsico{width:36px;height:36px;border-radius:50%;flex:none;background:var(--w-goldg);box-shadow:0 0 0 1.5px #5a3a10}
 .wst{flex:1;min-width:0}.wst b{display:block;font-size:15px}.wst small{font-size:11px;color:#5b4a2a}
 .wsbuy{appearance:none;border:0;font:inherit;font-weight:900;font-size:12px;padding:8px 12px;border-radius:10px;background:#cfc6b3;color:#5b4a2a}
-/* マップ */
-.wmapv{position:relative;height:min(58vh,480px);border-radius:16px;overflow:hidden;background:#dbe7bd;box-shadow:0 0 0 2px var(--w-gold),0 0 0 3.5px #3d2a0c}
-.wmapask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(14,22,56,.55),rgba(14,22,56,.85)),url(../assets/world/art/home-day-blur.webp) center/cover}
-.wmapask b{font-size:17px;color:var(--w-goldl)}.wmapask p{font-size:12px;line-height:1.6;margin:0 0 6px}
-.wmapcards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.wmc{position:relative;padding:10px 8px;border-radius:12px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(232,196,108,.5);display:flex;flex-direction:column;gap:3px;min-height:86px}
-.wmc b{font-size:12.5px;color:var(--w-goldl)}.wmc small{font-size:10.5px;line-height:1.4;color:#dfe6ff}
-.wmc .soon{align-self:flex-start;margin-top:auto;font-size:9.5px;font-weight:900;padding:0 6px;border-radius:999px;background:#4a5578;color:#fff}
 /* フレンド */
 .wcall{display:grid;gap:8px}
 .wcallb{appearance:none;border:0;font:inherit;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2fbf86,#1b7f9e);box-shadow:0 0 0 2px var(--w-gold),0 4px 0 #0b3d3a}
@@ -573,35 +560,6 @@ html.world .skev .pkline{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 html.world .qcard .gby{color:#cfd6f5}
 html.world .qcard .revq{background:rgba(47,191,134,.2);color:#7ff0bf}
 
-/* コツンズマップ（OpenStreetMapの形をコツンズの絵で描く） */
-.kzm-host,.kzm-stage{position:absolute;inset:0}
-.kzm-stage{overflow:hidden;touch-action:none;cursor:grab}
-.kzm-stage.drag{cursor:grabbing}
-.kzm-layer{position:absolute;left:0;top:0;will-change:transform}
-.kzm-stage:not(.drag) .kzm-layer{transition:transform .25s ease}
-.kzm-cv{display:block;user-select:none}
-.kzm-fx{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,226,244,.16),rgba(255,255,255,0) 30%,rgba(160,200,255,.12));box-shadow:inset 0 0 40px rgba(40,24,80,.35)}
-.kzm-tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:#3a2408;background:linear-gradient(180deg,#fff8e4,#f2dca8);border:1.5px solid #b98b3a;padding:1px 7px 1px 4px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 4px rgba(60,40,10,.3);pointer-events:none}
-.kzm-tag i{width:12px;height:12px;border-radius:50%;background:#7fbf5a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
-.kzm-tag.k-st i{background:#6b7fd6}.kzm-tag.k-sc i{background:#e48a5a}
-.kzm-spot{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:kzmFloat 2.6s ease-in-out infinite}
-.kzm-spot i{width:20px;height:28px;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(160deg,#fff 0,#c9b6ff 30%,#8a5cff 65%,#ff8fc8);filter:drop-shadow(0 0 6px rgba(190,150,255,.9))}
-.kzm-spot::before{content:"";position:absolute;bottom:14px;width:26px;height:8px;border-radius:50%;background:radial-gradient(rgba(150,110,255,.5),rgba(150,110,255,0));z-index:-1}
-.kzm-spot b{margin-top:3px;font-size:9.5px;color:#fff;background:linear-gradient(180deg,#6a4fc8,#3c2a86);border:1px solid #c9b6ff;padding:0 6px;border-radius:999px;white-space:nowrap}
-@keyframes kzmFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
-.kzm-me{position:absolute;width:58px;height:58px;transform:translate(-50%,-88%);pointer-events:none}
-.kzm-me .pic{position:absolute;inset:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
-.kzm-me .pic svg,.kzm-me .pic img{width:100%;height:100%}
-.kzm-me .ring{position:absolute;left:50%;top:92%;width:46px;height:16px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffd76a;box-shadow:0 0 10px #ffd76a;animation:kzmPulse 1.8s ease-out infinite}
-@keyframes kzmPulse{0%{opacity:1;scale:.6}100%{opacity:0;scale:1.6}}
-.kzm-me b{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#3a2408;background:var(--w-goldg);padding:0 7px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 1.5px #3d2a0c}
-.kzm-ui{position:absolute;left:8px;bottom:22px;display:flex;flex-direction:column;gap:6px}
-.kzm-ui button{width:34px;height:34px;border-radius:10px;border:2px solid #3d2a0c;background:var(--w-goldg);color:#3a2408;font-size:17px;font-weight:900;line-height:1;box-shadow:0 2px 4px rgba(0,0,0,.35);cursor:pointer}
-.kzm-attr{position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(255,255,255,.85);color:#333;padding:0 4px;border-radius:4px}
-.kzm-attr a{color:#225}
-.wmapask.loading::after{content:"";width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:var(--w-goldl);animation:kzmSpin .8s linear infinite}
-@keyframes kzmSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.kzm-spot,.kzm-me .ring{animation:none}}
 /* 音楽イントロの問題：円と「もう一度きく」を小さくして、スクロールなしで入るように */
 html.world #g-card .disc{width:44px;height:44px;border-width:5px;margin:4px auto 2px}
 html.world #g-card .disc + .btn{min-height:0;padding:4px 14px;font-size:12px;margin-top:2px}
@@ -644,12 +602,6 @@ html.world .ipop{background:#0e1738;box-shadow:0 0 0 1.5px var(--w-gold),0 8px 2
 .wsplay{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55)}
 .wsplay::after{content:"";position:absolute;left:10px;top:7px;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .wshort:active{transform:scale(.97)}
-/* マップ：2つのオプション */
-.wmapcards{grid-template-columns:repeat(2,1fr);gap:8px}
-.wmc{padding:12px 10px;min-height:0}
-.wmc b{font-size:14px}.wmc small{font-size:11.5px}
-.wmapask b{display:flex;align-items:center;justify-content:center}
-.wmapmsg:empty{display:none}
 /* フレンド：3つの大きなボタンで画面をうめる（すきまを作らない） */
 .wpbody.whub{gap:12px}
 .wpbody.whub > .wbig{flex:1 1 0;min-height:118px;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:14px 16px}
@@ -722,10 +674,6 @@ html.world .ipop{background:#0e1738;box-shadow:0 0 0 1.5px var(--w-gold),0 8px 2
 .wbanner.k-wave{box-shadow:0 0 0 2px var(--w-gold),0 8px 24px rgba(0,0,0,.45)}
 .wpacts .btn{white-space:nowrap;padding-left:8px;padding-right:8px}.wpacts .btn svg{width:18px;height:18px;flex:none}
 
-/* ===== コインの横の小さなマップ ===== */
-html.world #s-home .wmapbtn{appearance:none;flex:none;width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--w-panel);box-shadow:inset 0 0 0 1.5px var(--w-gold),0 2px 6px rgba(0,0,0,.35)}
-html.world #s-home .wmapbtn svg{width:19px;height:19px;fill:var(--w-goldl)}
-html.world #s-home .wmapbtn:active{transform:scale(.94)}
 /* ===== フレンド：3つ（フレンドリスト・コール・コンタクト）。すき間なくうめる ===== */
 .wbig-list{background:linear-gradient(135deg,#f0a531,#e2245a)}
 .wpbody.whub{padding-bottom:calc(12px + var(--sb,0px))}

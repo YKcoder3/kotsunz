@@ -22,7 +22,6 @@
     friends: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm8 0a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zM1 20c0-3.9 3.1-7 7-7s7 3.1 7 7v1H1zm15.5-6.9c3.6.3 6.5 2.9 6.5 6.4V21h-6v-1c0-2.6-1-5-2.6-6.6.7-.2 1.4-.3 2.1-.3z"/></svg>',
     trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v3a5 5 0 0 1-4.6 5A5 5 0 0 1 13 16v2h3v3H8v-3h3v-2a5 5 0 0 1-3.4-3A5 5 0 0 1 3 8V5h4zm0 4H5v1a3 3 0 0 0 2 2.8zm10 0v3.8A3 3 0 0 0 19 8V7z"/></svg>',
     camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1.6 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.4zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/></svg>',
-    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l6 2 6-2v16l-6 2-6-2-6 2V5zm0 2.2v13.6l6 2V7.2z"/></svg>',
     fun: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8h22v16H5z" fill="#fff3cf" stroke="#5a3a10" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 12l7 4-7 4z" fill="#e2245a"/><path d="M9 4l4 4M23 4l-4 4" stroke="#5a3a10" stroke-width="1.4" stroke-linecap="round"/></svg>',
     msg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>',
@@ -79,17 +78,14 @@
   rec.addEventListener("click", () => { const A = API(); if(A) A.profile(); });
   home.append(rec);
 
-  // 上の帯：マップ と コ＋（ストア）
+  // 上の帯：コ＋（ストア）
   (function(){
     const hr = home.querySelector(".hright"); if(!hr) return;
     const old = $("h-coin");
     if(old){ const nb = old.cloneNode(true); nb.classList.add("wplus"); nb.setAttribute("aria-label", "コツcoinストア"); old.replaceWith(nb); nb.addEventListener("click", () => openStore()); }
-    // コインの横に小さなマップ（押すとコツンズマップ）
-    const mb = el("button", "wmapbtn"); mb.type = "button"; mb.setAttribute("aria-label", "コツンズマップ"); mb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7zm0 4.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></svg>';
-    mb.addEventListener("click", () => openMap()); hr.prepend(mb);
   })();
 
-  // 下のナビ（ホーム / フレンド / コツンズポスト / コツンズカメラ / メモリー / 設定）。マップは上のコインの横
+  // 下のナビ（ホーム / フレンド / コツンズポスト / コツンズカメラ / メモリー / 設定）
   const nav = el("nav", "wnav"); nav.setAttribute("aria-label", "メニュー");
   const NAV = [
     { k: "home", label: "ホーム", icon: SVG.home, go: () => { closeArena(); window.scrollTo(0, 0); } },
@@ -241,7 +237,7 @@
   homeRefresh();
 
   // =====================================================================
-  // 大きなパネル（レッスン/エンタメ・ストア・マップ・フレンド）
+  // 大きなパネル（レッスン/エンタメ・ストア・フレンド）
   // =====================================================================
   let panelOpen = null;
   function panel(title, icon){
@@ -476,51 +472,6 @@
       show(idx);
     }
     calendar();
-  }
-
-  // ---------- マップ（位置情報 → コツンズの世界の地図に） ----------
-  let geoWatch = null;
-  function openMap(){
-    const P = panel("コツンズマップ", SVG.map);
-    const wrap = el("div", "wmapv kzm"); const host = el("div", "kzm-host");
-    wrap.append(host);
-    const ask = el("div", "wmapask");
-    const go = el("button", "btn primary", "位置情報をつかって地図を出す"); go.type = "button";
-    const msg = el("p", "wmapmsg", "");
-    const hd = el("b", null, "いる場所が、コツンズの世界に");
-    if(window.kzInfo) hd.append(window.kzInfo.btn("まわり約500mの道や公園の形を OpenStreetMap からもらって、コツンズの絵にして描きます。そのとき地図サーバーには、だいたいの範囲が伝わります。ほかのプレイヤーには送りません。"));
-    ask.append(hd, go, msg);
-    wrap.append(ask);
-    const cards = el("div", "wmapcards");
-    for(const [t, d] of [["場所でコツン", "決まった場所でコツンして、その地の限定キャラゲット"], ["出会いコツン", "近くにいるコツンプレーヤーとコツンしてマッチング"]]){ const c = el("div", "wmc"); c.append(el("b", null, t), el("small", null, d), el("span", "soon", "準備中")); cards.append(c); }
-    P.body.append(wrap, cards);
-    let alive = true;
-    const draw = async (lat, lon) => {
-      ask.classList.add("loading"); go.disabled = true; go.textContent = "世界をつくっています…";
-      try{
-        if(!window.KZMAP) throw new Error("nomap");
-        const data = await window.KZMAP.fetchData(lat, lon);
-        if(!alive) return;
-        const A = API(); const f = A && A.partner();
-        window.KZMAP.render(host, { lat, lon, data, partnerHtml: f ? A.draw(f) : "" });
-        ask.remove(); wrap.classList.add("ready");
-      }catch(e){
-        if(!alive) return;
-        ask.classList.remove("loading"); go.disabled = false; go.textContent = "もう一度ためす";
-        msg.textContent = "地図のデータをもらえませんでした。電波のいい場所で、少しあとにもう一度ためしてください。";
-        wrap.classList.add("notile");
-      }
-    };
-    const start = () => {
-      if(!navigator.geolocation){ msg.textContent = "このブラウザでは位置情報が使えません。"; return; }
-      go.disabled = true; go.textContent = "さがしています…";
-      navigator.geolocation.getCurrentPosition(pos => draw(pos.coords.latitude, pos.coords.longitude), err => {
-        go.disabled = false; go.textContent = "もう一度ためす";
-        msg.textContent = err && err.code === 1 ? "位置情報が許可されませんでした。設定で許可すると地図が出ます。" : "いまの場所がわかりませんでした。";
-      }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
-    };
-    go.addEventListener("click", start);
-    P.onClose = () => { alive = false; if(geoWatch != null){ navigator.geolocation.clearWatch(geoWatch); geoWatch = null; } };
   }
 
   // ---------- パソコンの左右の広告（サンプル） ----------
