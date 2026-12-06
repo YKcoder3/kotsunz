@@ -1995,7 +1995,7 @@
   const SOLO_MUL = 1.5, FINAL_MUL = 2, DMG_CAP = 60;    // 自分だけ正解1.5倍・最終問題2倍・1回のダメージの上限
   // 「コツン技」（だれでも3連続で使えた狙い撃ち・封印・選択肢ふやし）はなくなり、キャラの能力（v2）になった
   const PICK_MS = 4500;                                 // 最下位がジャンルをえらぶ時間
-  const REVIVE_HP = 1, REVIVE_MAX = 20, REVIVE_STEP = 5, REVIVE_SAFE = 10, REVIVE_PER = 1;   // 敗者復活：HP1から、正解ごとに+5で20まで。10になるまではダメージを受けない。1人1バトル1回まで
+  const REVIVE_HP = 1, REVIVE_MAX = 20, REVIVE_STEP = 10, REVIVE_PER = 1;   // 敗者復活：HP1でもどる（最大20）。ダメージはほかの人と同じに受ける。攻撃する側（1位など）になったら、攻撃と同時にHP+10（20まで）。1人1バトル1回まで
   const GMODES = { mix: "みんなのジャンル＋ランダム", random: "完全ランダム", all: "全ジャンル" };
   const SP_CLOSE = 400;                               // 問題が出る400ミリ秒前で、技の宣言をしめきる
   const JAM_MS = 2000;                                // KOされた人の「おじゃま」：選択肢が2秒見えなくなる
@@ -4212,6 +4212,16 @@
   function sendToHost(m){ if(role === "host") hostHandle(myId, m); else if(hostConn && hostConn.open) try{ hostConn.send(m); }catch(e){} }
   function sendTo(id, m){ if(id === myId) clientHandle(m); else { const c = conns.get(id); if(c && c.open) try{ c.send(m); }catch(e){} } }
   function bcast(m){ clientHandle(m); for(const c of conns.values()) if(c.open) try{ c.send(m); }catch(e){} }
+  // 結果は大事なので、0.8秒後と2秒後にもう一度だけ送る（受けとった人は同じ結果を無視する。受けとりもれた人もすぐ追いつく）
+  // 問題も、カウントダウンのあいだに2回送り直す（問題が始まる前に、受けとりもれた人も間に合う）
+  function resendQ(G){
+    const m = G.lastQ, again = () => { if(role !== "host" || H.game !== G || G.lastQ !== m || !G.q) return; for(const c of conns.values()) if(c.open) try{ c.send(m); }catch(e){} };
+    setTimeout(again, 600); setTimeout(again, 1500);
+  }
+  function resendRes(G){
+    const m = G.lastRes, again = () => { if(role !== "host" || H.game !== G || G.lastRes !== m) return; for(const c of conns.values()) if(c.open) try{ c.send(m); }catch(e){} };
+    setTimeout(again, 800); setTimeout(again, 2000);
+  }
 
   function needName(){
     const a = curAcct();
@@ -4588,7 +4598,7 @@
     // 正解の番号は送らない（答え合わせで送る）
     G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, br: !!G.br, final: G.final ? 1 : 0, genre, gname: GENRES[genre] || "", gby: G.gby || null, prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: 0, lock, extra, sealed: [], peek, retry };
     G.gby = null;
-    bcast(G.lastQ);
+    bcast(G.lastQ); resendQ(G);
     for(const [id, i] of Object.entries(cut)) sendTo(id, { t:"qcut", id: G.id, r: G.r, i });     // 消す選択肢は本人にだけ送る
     G.timer = setTimeout(resolveQ, COUNTDOWN + BASE_LIMIT + 1500);
     const CL = CPU_LV[H.cpuLv] || CPU_LV.normal;
@@ -4716,7 +4726,7 @@
     const q = G.q; G.q = null;
     G.lastRes = { t:"res", id: G.id, r: G.r, skip: 1, genre: q.genre, prompt: q.prompt, choices: q.choices, answer: -1, atext: "", ranking: [], answers: {}, taken: {}, dealt: {}, why: {}, heal: {}, self: {}, out: [], guard: {}, weak: {}, skillEvents: [], sealedNext: [],
             hp: Object.fromEntries([...H.players.values()].map(p => [p.id, p.hp])) };
-    bcast(G.lastRes);
+    bcast(G.lastRes); resendRes(G);
     G.timer = setTimeout(nextQ, 2200);
   }
   function abState(f){
@@ -4820,7 +4830,6 @@
         if(atkSet.has(T.id)) continue;
         let d = pw.d * mult * abMul;
         if(rankOf.has(T.id)){ d *= KCFG.battle.guardWhenCorrectButSlower; guard[T.id] = true; }
-        if(T.revived && T.hp < REVIVE_SAFE){ d = 0; guard[T.id] = true; }   // 復活したばかりは、HP10まではダメージなし
         d = Math.min(DMG_CAP, Math.round(d));
         if(d > 0) taken[T.id] = d;
       }
@@ -4828,7 +4837,7 @@
       if(snipe && !atkSet.has(snipe)){
         const tot = Object.values(taken).reduce((a, b) => a + b, 0), T = H.players.get(snipe);
         for(const k of Object.keys(taken)) delete taken[k];
-        const d = T.revived && T.hp < REVIVE_SAFE ? 0 : Math.min(DMG_CAP, tot);
+        const d = Math.min(DMG_CAP, tot);
         if(d > 0) taken[snipe] = d;
       }
       // 防御：前の問題までにたまった分を、最初に受ける攻撃で1回だけ使う
@@ -4848,8 +4857,8 @@
       }
       for(const X of atk) dealt[X.id] = Object.keys(taken).length;
     }
-    // 復活した人は、正解するたびに少しずつ回復（20まで）
-    for(const p of alive) if(p.revived && rankOf.has(p.id) && p.hp < REVIVE_MAX){ const h = Math.min(REVIVE_STEP, REVIVE_MAX - p.hp); p.hp += h; heal[p.id] = h; }
+    // 復活した人が攻撃する側（1位、人数によっては2位・3位）になったら、攻撃と同時にHP+10（20まで）
+    for(const p of atk) if(p.revived && p.hp < REVIVE_MAX){ const h = Math.min(REVIVE_STEP, REVIVE_MAX - p.hp); p.hp += h; heal[p.id] = h; }
     const out = [];
     for(const p of alive){
       if(taken[p.id]) p.hp -= taken[p.id];
@@ -4875,7 +4884,7 @@
             answers, taken, dealt, why, heal, self: {}, out, guard, weak: {}, skillEvents: [], sealedNext: [],
             atk: atk.map((p, i) => ({ id: p.id, rank: i + 1 })), solo, final: G.final ? 1 : 0, mult: Math.round(mult * 100) / 100, streak, revive, ab: ev, snipe,
             hp: Object.fromEntries([...H.players.values()].map(p => [p.id, p.hp])), max: Object.fromEntries([...H.players.values()].map(p => [p.id, p.max])) };
-    bcast(G.lastRes);
+    bcast(G.lastRes); resendRes(G);
     G.timer = setTimeout(afterRes, RESULT_MS + (revive ? 900 : 0) + (solo ? 500 : 0));
   }
   // 答え合わせのあと：最下位が次のジャンルをえらぶ（えらび終わるか時間切れで次の問題）
