@@ -1468,7 +1468,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W19">
+<link rel="stylesheet" href="styles/world.css?v=W20">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C3"></script>
@@ -7221,7 +7221,12 @@
   // ワールド表示（world.js）が見た目だけに使う読み取り用の窓口
   window.KZ_API = { draw: drawCreature, name: nameOf, partner: myFighter, fid: () => S.fid, insts: () => (S.col ? S.col.inst.slice() : []), fighter: i => kFighter(i), detail: c => openDetail(c), game: () => (VS && VS.game) || null,
     uid: () => AC.cur || "", title: () => eqTitle(), div: () => { const p = P(); return divOf(p.rk.rp).name; }, divColor: () => { const p = P(); return DIV_COLOR[divOf(p.rk.rp).name] || "#999"; },
-    profile: () => openProfile(), titleNames: ids => ids.map(id => TITLE_BY[id] ? TITLE_BY[id].name : "").filter(Boolean), titleIds: () => Object.keys(P().titles), myName: () => { const a = curAcct(); return a ? a.name : (S.name || ""); }, brokers: () => brokers(), joinCode: code => { $("b-friend").click(); setTimeout(() => { const c = $("code"); if(c){ c.value = code; $("b-join").click(); } }, 250); }, coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null,
+    profile: () => openProfile(), titleNames: ids => ids.map(id => TITLE_BY[id] ? TITLE_BY[id].name : "").filter(Boolean), titleIds: () => Object.keys(P().titles), myName: () => { const a = curAcct(); return a ? a.name : (S.name || ""); }, brokers: () => brokers(), duelRoom: async () => {   // フレンドとすぐ対戦：いまホストで待っている部屋があればそのコード、なければ部屋をつくる
+      if(screen === "lobby" && role === "host" && !demo && H && H.phase === "lobby" && !H.online && roomCode) return roomCode;
+      if(screen !== "home"){ toast("いまの対戦が終わってから、さそってね"); return null; }
+      if(!myFighter()){ toast("まずはガチャでキャラを手に入れよう！"); openGacha(); return null; }
+      closeSheets(); return await createRoom();
+    }, busyGame: () => screen !== "home", joinCode: code => { $("b-friend").click(); setTimeout(() => { const c = $("code"); if(c){ c.value = code; $("b-join").click(); } }, 250); }, coins: () => (S.col ? S.col.coins : 0), toast: t => toast(t), rec: () => REC(), games: () => [S.games || 0, S.wins || 0], cid: f => (f && f.cid) || null,
     // コツンズコール：部屋に入るとコツン（同じ相手とは1日1回。今までのコツンと同じ記録を使う）
     dev: () => S.deviceId || "", kot: { draw: () => drawOne(blankCol()), today: () => todayBumps(), born: m => onBornK(m) } };
   // 全員リセットのお知らせ（前の記録があった人にだけ、1回）
@@ -7249,6 +7254,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");ws.src="world.js?v=W19";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W19";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");ws.src="world.js?v=W20";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W20";document.body.appendChild(ss);}</script>
 </body>
 </html>

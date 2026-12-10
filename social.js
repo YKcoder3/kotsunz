@@ -244,14 +244,16 @@
   function mergeMsg(f, x){
     if(!x || !x.id) return false; const list = ST.msgs[f] = ST.msgs[f] || [];
     const id = clean(x.id); if(list.some(m => m.id === id)) return false;
-    const m = { id, me: false, at: Number(x.at) || now(), x: txt(x.x), img: okImg(x.img), card: cleanCard(x.card), k: ["wave", "call", "like"].includes(x.k) ? x.k : null };
+    const m = { id, me: false, at: Number(x.at) || now(), x: txt(x.x), img: okImg(x.img), card: cleanCard(x.card), k: ["wave", "call", "like", "game"].includes(x.k) ? x.k : null };
+    if(m.k === "game" && /^\d{6}$/.test(String(x.code || ""))) m.code = String(x.code);
     list.push(m); list.sort((a, b) => a.at - b.at); if(list.length > 300) list.splice(0, list.length - 300);
     return true;
   }
   function onLive(f, m){
     if(m.t === "msg" && m.m){ if(mergeMsg(f, m.m)){ save(); refresh(); badge(); if(!(view && view.kind === "thread" && view.fid === f)) toast("💬 " + fname(f) + "：" + (m.m.x || (m.m.img ? "写真" : m.m.card ? "結果" : "")).slice(0, 20)); } return; }
     if(m.t === "like" && m.post){ const id = clean(m.post); ST.likes[id] = (ST.likes[id] || 0) + 1; save(); refresh(); return; }
-    if(m.t === "wave" && m.party){ showWave(f, clean(m.party), clean(m.host)); return; }
+    if(m.t === "wave" && m.party){ showWave(f, clean(m.party), clean(m.host), m.mid); return; }
+    if(m.t === "duel"){ gotDuel(f, m); return; }
     if(m.t === "game" && m.code && party && party.id === clean(m.party) && (m.relay ? clean(m.from) : f) === party.host){ showGame(party.host, String(m.code).replace(/[^0-9a-z]/gi, "").slice(0, 8)); return; }
     callMsg(f, m);
   }
@@ -260,7 +262,7 @@
   async function liveTo(fid, obj){ const k = await pairKey(fid); if(!k) return; pub(TP + "in/" + fid, { f: ST.me.id, e: await seal(k, obj) }); }
   async function publishMailbox(fid){
     const k = await pairKey(fid); if(!k) return;
-    let mine = (ST.msgs[fid] || []).filter(m => m.me).slice(-40).map(m => ({ id: m.id, at: m.at, x: m.x || "", img: m.img || null, card: m.card || null, k: m.k || null }));
+    let mine = (ST.msgs[fid] || []).filter(m => m.me).slice(-40).map(m => ({ id: m.id, at: m.at, x: m.x || "", img: m.img || null, card: m.card || null, k: m.k || null, code: m.code || null }));
     // 大きすぎるときは古い写真から外す（だいたい 200KB まで）
     let size = JSON.stringify(mine).length;
     for(const m of mine){ if(size < 200000) break; if(m.img){ size -= m.img.length; m.img = null; } }
@@ -393,7 +395,7 @@
       const r = friendRow(fid, false);
       const dm = el("button", "btn ghost small wfi", ""); dm.type = "button"; dm.innerHTML = ICON.contact; dm.setAttribute("aria-label", fname(fid) + "にメッセージ"); dm.addEventListener("click", () => openThread(fid));
       const kc = el("button", "btn primary small wfi", ""); kc.type = "button"; kc.innerHTML = ICON.wave; kc.setAttribute("aria-label", fname(fid) + "にコツン依頼"); kc.addEventListener("click", async () => { if(!party) await startCall(false, [fid]); else { wave([fid]); openCall(); } });
-      r.append(dm, kc); P.body.append(r);
+      r.append(dm, kc, duelBtn(fid)); P.body.append(r);
     }
     P.body.append(note("フレンドは、たがいにフレンドコードを入れるか、バトルの結果画面の「フレンド申請」でなれます。メッセージと写真は暗号化して送り、フレンドにしか読めません。"));
   }
@@ -414,11 +416,12 @@
       const av = el("span", "wavw"); av.append(charArt(cacheFeed[fid] && cacheFeed[fid].ch, f.name)); if(isOn(fid)) av.append(el("i", "wondot"));
       row.append(av, tx, el("span", "wtime", last ? time(last.at) : ""));
       if(un) row.append(el("span", "wdot", String(un)));
-      row.addEventListener("click", () => openThread(fid)); P.body.append(row);
+      row.addEventListener("click", () => openThread(fid));
+      const w = el("div", "wdmw"); w.append(row, duelBtn(fid)); P.body.append(w);
     }
   }
   const lastAt = fid => { const l = ST.msgs[fid] || []; return l.length ? l[l.length - 1].at : (ST.friends[fid] && ST.friends[fid].since) || 0; };
-  const preview = m => (m.me ? "あなた：" : "") + (m.k === "wave" ? "💥 コツン依頼" : m.k === "call" ? "📞 電話" : m.k === "like" ? "❤ いいね" : m.x ? m.x.slice(0, 26) : m.img ? "📷 写真" : m.card ? "🏆 " + cardLine(m.card) : "");
+  const preview = m => (m.me ? "あなた：" : "") + (m.k === "wave" ? "💥 コツン依頼" : m.k === "game" ? "🎮 対戦のさそい" : m.k === "call" ? "📞 電話" : m.k === "like" ? "❤ いいね" : m.x ? m.x.slice(0, 26) : m.img ? "📷 写真" : m.card ? "🏆 " + cardLine(m.card) : "");
   function cardLine(c){
     if(!c) return "";
     if(c.kind === "learn") return "学び：" + (c.q || "").slice(0, 30);
@@ -457,7 +460,8 @@
       const share = el("div", "wqshare");
       const s1 = el("button", "btn ghost small", "結果を送る"); s1.type = "button"; s1.addEventListener("click", () => { if(!lastCard){ toast("まだバトル結果がありません"); return; } sendDM(fid, { card: lastCard }); });
       const s2 = el("a", "btn ghost small", "カメラでとって送る"); s2.href = "./selfie.html?to=" + encodeURIComponent(fid);
-      share.append(s1, s2);
+      const s3 = el("button", "btn small wduel wduelbar"); s3.type = "button"; s3.innerHTML = ICON.duel + "<span>" + "すぐ対戦にさそう" + "</span>"; s3.addEventListener("click", () => duel(fid));
+      share.append(s3, s1, s2);
       P.body.append(P.log, form, share);
       view = { kind: "thread", fid, P };
     }
@@ -469,6 +473,8 @@
       const b = el("div", "wmsg" + (m.me ? " me" : "") + (m.k ? " sys" : ""));
       if(m.k === "wave") b.append(el("span", null, m.me ? "💥 コツン依頼を送りました" : "💥 コツン依頼が来ました"));
       else if(m.k === "call") b.append(el("span", null, m.me ? "📞 電話をかけました" : "📞 電話がありました"));
+      else if(m.k === "game"){ b.append(el("span", null, m.me ? "🎮 対戦にさそいました" : "🎮 対戦にさそわれました"));
+        if(!m.me && m.code && now() - m.at < DUEL_TTL){ const j = el("button", "btn primary small", "入る"); j.type = "button"; j.addEventListener("click", () => joinDuel(m.code)); b.append(j); } }
       if(m.img){ const im = el("img"); im.src = m.img; im.alt = "写真"; im.loading = "lazy"; b.append(im); } else if(m.gone) b.append(el("span", "wgone", "（古い写真は消えました）"));
       if(m.card) b.append(cardEl(m.card));
       if(m.x) b.append(el("span", null, m.x));
@@ -589,7 +595,7 @@
   }
   function wave(fids){
     if(!party) return;
-    for(const fid of fids){ if(!ST.friends[fid]) continue; liveTo(fid, { t: "wave", party: party.id, host: party.host }); const m = { id: rid(10), me: true, at: now(), k: "wave" }; (ST.msgs[fid] = ST.msgs[fid] || []).push(m); publishMailbox(fid); }
+    for(const fid of fids){ if(!ST.friends[fid]) continue; const m = { id: rid(10), me: true, at: now(), k: "wave" }; liveTo(fid, { t: "wave", party: party.id, host: party.host, mid: m.id }); (ST.msgs[fid] = ST.msgs[fid] || []).push(m); publishMailbox(fid); }
     save(); toast("💥 コツン依頼を送りました");
   }
   // sponsor：入るときに橋わたしをしてくれるフレンド（ホストがフレンドなら直接）
@@ -873,6 +879,37 @@
     setTimeout(() => { const c = $("b-create"); if(c) c.click(); let tries = 0;
       const t = setInterval(() => { const code = ($("l-code") || {}).textContent || ""; if(code.trim() || ++tries > 40){ clearInterval(t); if(code.trim() && party) for(const id of party.members) if(id !== ST.me.id) route(id, { t: "game", code: code.trim() }); } }, 250); }, 300);
   }
+  // ---------- すぐ対戦：フレンドリスト・コンタクト・トークから、その友達と対戦の部屋をつくってさそう ----------
+  const DUEL_TTL = 10 * 60e3;   // さそいの「入る」は10分まで
+  function duelBtn(fid){
+    const b = el("button", "btn hot small wfi wduel", ""); b.type = "button"; b.innerHTML = ICON.duel;
+    b.setAttribute("aria-label", fname(fid) + "とすぐ対戦"); b.title = "すぐ対戦";
+    b.addEventListener("click", e => { e.stopPropagation(); duel(fid); }); return b;
+  }
+  let duelBusy = false;
+  async function duel(fid){
+    if(!ST.friends[fid] || duelBusy) return;
+    const A = API(); if(!A || !A.duelRoom) return;
+    duelBusy = true;
+    try{
+      const code = await A.duelRoom(); if(!code) return;
+      closePanel();
+      const m = { id: rid(10), me: true, at: now(), k: "game", code };
+      (ST.msgs[fid] = ST.msgs[fid] || []).push(m); save();
+      await liveTo(fid, { t: "duel", code, mid: m.id }); publishMailbox(fid);
+      toast(isOn(fid) ? "🎮 " + fname(fid) + "さんを対戦にさそいました" : "🎮 " + fname(fid) + "さんにさそいを送りました（いまはオフラインです）");
+    }finally{ duelBusy = false; }
+  }
+  function gotDuel(f, m){
+    const code = String(m.code || ""); if(!/^\d{6}$/.test(code)) return;
+    if(mergeMsg(f, { id: m.mid ? clean(String(m.mid)) : rid(10), at: now(), k: "game", code })){ save(); badge(); refresh(); }
+    banner("🎮 " + fname(f) + "さんが対戦にさそっています！", "入る", () => joinDuel(code), "duel");
+  }
+  function joinDuel(code){
+    const A = API(); if(!A) return;
+    if(A.busyGame && A.busyGame()){ toast("いまの対戦が終わってから入ってね"); return; }
+    closePanel(); A.joinCode(code);
+  }
   // お知らせ
   function banner(text, okLabel, ok, kind){
     const old = document.querySelector(".wbanner");
@@ -894,10 +931,10 @@
     }catch(e){}
   }
   // 部屋に入ったら、部屋のお知らせ（とコツン依頼）は閉じる
-  function dropBanners(){ const b = document.querySelector(".wbanner"); if(b && (b.dataset.kind === "room" || b.dataset.kind === "wave")) b.remove(); }
+  function dropBanners(){ const b = document.querySelector(".wbanner"); if(b && ["room", "wave", "duel"].includes(b.dataset.kind)) b.remove(); }
   const waveFor = new Map();   // コツン依頼が来ている部屋（その部屋の「集まっています」は出さない）
-  function showWave(f, pid, host){
-    const m = { id: rid(10), me: false, at: now(), k: "wave" }; (ST.msgs[f] = ST.msgs[f] || []).push(m); save(); badge();
+  function showWave(f, pid, host, mid){
+    if(mergeMsg(f, { id: mid ? clean(String(mid)) : rid(10), at: now(), k: "wave" })){ save(); badge(); }   // 同じidは、あとで届くメールボックスと二重にならない
     if(party && party.id === pid) return;
     waveFor.set(pid, now());
     banner("💥 " + fname(f) + "さんがコツン依頼をしてきている！", "入る", () => joinCall(f, pid, host || f), "wave");
@@ -1022,6 +1059,7 @@
 
   // ---------------------------------------------------------------- アイコン
   const ICON = {
+    duel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.2h5.6L9.4 22 19 10h-5.8z"/></svg>',
     call: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/><path d="M15 3a6 6 0 0 1 6 6M15 6.5A2.5 2.5 0 0 1 17.5 9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
     contact: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
     sns: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v9l4-4 4 4 2-2 4 4V5zm11 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>',
