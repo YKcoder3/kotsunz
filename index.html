@@ -127,6 +127,8 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .timer{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
   .timer i{display:block;height:100%;width:100%;background:var(--ink)}
+  .timer i{transform-origin:left center;will-change:transform}   /* 残り時間のバーは幅ではなく transform で動かす（毎回の再レイアウトをしない） */
+  .choices button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .choices.one{grid-template-columns:1fr}
   .choices button{appearance:none;font:inherit;font-size:16px;font-weight:800;line-height:1.35;padding:12px 10px;min-height:72px;border-radius:16px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
@@ -1468,7 +1470,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W20">
+<link rel="stylesheet" href="styles/world.css?v=W21">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C3"></script>
@@ -4215,8 +4217,9 @@
   // 結果は大事なので、0.8秒後と2秒後にもう一度だけ送る（受けとった人は同じ結果を無視する。受けとりもれた人もすぐ追いつく）
   // 問題も、カウントダウンのあいだに2回送り直す（問題が始まる前に、受けとりもれた人も間に合う）
   function resendQ(G){
-    const m = G.lastQ, again = () => { if(role !== "host" || H.game !== G || G.lastQ !== m || !G.q) return; for(const c of conns.values()) if(c.open) try{ c.send(m); }catch(e){} };
-    setTimeout(again, 600); setTimeout(again, 1500);
+    // 送り直しは「問題が出るまであと何秒」を入れなおす（受けとりがおくれた人も、ほかの人と同じ時刻に問題が出る）
+    const m = G.lastQ, again = () => { if(role !== "host" || H.game !== G || G.lastQ !== m || !G.q) return; const x = Object.assign({}, m, { wait: Math.round(G.qAt - performance.now()) }); for(const c of conns.values()) if(c.open) try{ c.send(x); }catch(e){} };
+    setTimeout(again, 400); setTimeout(again, 1000); setTimeout(again, 2000);
   }
   function resendRes(G){
     const m = G.lastRes, again = () => { if(role !== "host" || H.game !== G || G.lastRes !== m) return; for(const c of conns.values()) if(c.open) try{ c.send(m); }catch(e){} };
@@ -4447,8 +4450,9 @@
         if(H.phase === "lobby") sendTo(from, lobbyView());
         else if(H.phase === "game" && H.game){
           const G = H.game; sendTo(from, startView());
-          if(G.q && G.lastQ) sendTo(from, G.lastQ);
-          else if(G.lastRes && G.lastRes.r === G.r){ if(G.lastQ && G.lastQ.r === G.r) sendTo(from, G.lastQ); sendTo(from, G.lastRes); }
+          const qNow = () => Object.assign({}, G.lastQ, { wait: Math.round(G.qAt - performance.now()) });   // 「あと何秒で出る（マイナスならもう出ている）」を入れなおす
+          if(G.q && G.lastQ) sendTo(from, qNow());
+          else if(G.lastRes && G.lastRes.r === G.r){ if(G.lastQ && G.lastQ.r === G.r) sendTo(from, qNow()); sendTo(from, G.lastRes); }
           if(G.picks && G.lastPick) sendTo(from, G.lastPick);
         }
         else if(H.phase === "end" && H.lastEnd) sendTo(from, H.lastEnd);
@@ -4596,11 +4600,11 @@
     const at = performance.now() + COUNTDOWN;
     G.qAt = at; G.declareUntil = at - SP_CLOSE; G.intent = new Map(); G.nonces = new Map();
     // 正解の番号は送らない（答え合わせで送る）
-    G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, br: !!G.br, final: G.final ? 1 : 0, genre, gname: GENRES[genre] || "", gby: G.gby || null, prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: 0, lock, extra, sealed: [], peek, retry };
+    G.lastQ = { t:"q", id: G.id, r: G.r, total: G.total, br: !!G.br, final: G.final ? 1 : 0, genre, gname: GENRES[genre] || "", gby: G.gby || null, prompt: q.prompt, choices: q.choices, flag: q.flag, melody: q.melody, img: q.img || null, qid: q.qid || null, at, wait: COUNTDOWN, close: SP_CLOSE, limit, hide, sp: 0, lock, extra, sealed: [], peek, retry, hp: Object.fromEntries([...H.players.values()].map(p => [p.id, p.hp])) };
     G.gby = null;
     bcast(G.lastQ); resendQ(G);
     for(const [id, i] of Object.entries(cut)) sendTo(id, { t:"qcut", id: G.id, r: G.r, i });     // 消す選択肢は本人にだけ送る
-    G.timer = setTimeout(resolveQ, COUNTDOWN + BASE_LIMIT + 1500);
+    G.timer = setTimeout(() => waitLate(G), COUNTDOWN + BASE_LIMIT + 1200);
     const CL = CPU_LV[H.cpuLv] || CPU_LV.normal;
     for(const p of H.players.values()) if(p.cpu && !p.gone){
       if(!p.alive && ((p.revives || 0) >= REVIVE_PER || Math.random() < .5)) continue;   // KOされたCPUも、ときどき復活をねらう（1回まで）
@@ -4642,7 +4646,7 @@
     }
     G.ans.set(id, a);
     bcast({ t:"answered", r, ids: [...G.ans.keys()] });
-    if(live().every(x => G.ans.has(x.id) || x.gone)){ clearTimeout(G.timer); G.timer = setTimeout(resolveQ, 600); }
+    if(live().every(x => G.ans.has(x.id) || x.gone)){ clearTimeout(G.timer); G.timer = setTimeout(resolveQ, 350); }
   }
   // カンニング：自分が答える前に、もう答えた相手1人（いちばん先に答えた人）の答えを見る。正誤は出さない
   function onPeek(id, m){
@@ -4735,6 +4739,16 @@
     return { id, st: f.st, P, chC: 0, chT: 0, pend: null, shield: null, used: false, endured: false, off: false };
   }
   const abPct = v => "+" + Math.round(v * 100) + "%";
+  // 制限時間をすぎても、つながっている人の答え（時間切れの知らせもふくむ）がまだ届いていなければ、少しだけ待つ。
+  // 電波が悪くて答えが遅れて届いても「押したのに未回答」にしない（だれかが答えないままでも最大 LATE_MAX で進む）
+  const LATE_MAX = 3500;
+  function waitLate(G){
+    if(!H || H.game !== G || !G.q || G.tsel) return;
+    const t0 = performance.now();
+    const missing = () => [...H.players.values()].some(p => !p.cpu && !p.gone && G.limit[p.id] && !(p.alive ? G.ans.has(p.id) : (G.gans.has(p.id) || (p.revives || 0) >= REVIVE_PER)));
+    const step = () => { if(H.game !== G || !G.q || G.tsel) return; if(!missing() || performance.now() - t0 >= LATE_MAX) return resolveQ(); G.timer = setTimeout(step, 100); };
+    step();
+  }
   function resolveQ(){
     const G = H.game; if(!G || !G.q || G.tsel) return;
     clearTimeout(G.timer);
@@ -5299,14 +5313,16 @@
     if(m.id && G.id && m.id !== G.id) return;
     if(G.q && G.q.r === m.r) return;            // 同じ問題の送り直しは無視
     stopGameTimers();
-    G.r = m.r; G.q = m; G.res = null; G.answered = false; G.att = 1; G.cutI = G.cutPend && G.cutPend.r === m.r ? G.cutPend.i : null; G.cutPend = null; G.peekBtn = null; G.tselR = G.tselR === m.r ? G.tselR : null; G.lastMarks = null; G.shown = false; G.animUntil = 0; G.mfail = false;
+    G.r = m.r; G.q = m; G.res = null; G.answered = false; G.ansIds = [];   /* 前の問題の「答えた人」を持ちこまない（持ちこむと答えの送り直しが止まる） */
+     G.att = 1; G.cutI = G.cutPend && G.cutPend.r === m.r ? G.cutPend.i : null; G.cutPend = null; G.peekBtn = null; G.tselR = G.tselR === m.r ? G.tselR : null; G.lastMarks = null; G.shown = false; G.animUntil = 0; G.mfail = false;
     G.jamSet = new Set(); G.qShownAt = 0; $("ko").hidden = true; { const pb = $("g-pick"); if(pb){ pb.hidden = true; pb.className = "gpick"; } } $("g-bigfx").className = "bigfx"; document.body.classList.remove("koshake", "revflash");
+    if(m.hp) for(const [id, hp] of Object.entries(m.hp)){ const p = G.players.get(id); if(p && p.hp !== hp){ p.hp = hp; p.alive = hp > 0; } }   // 問題ごとにHPをホストの値にそろえる
     G.sealedSet = new Set(m.sealed || []);
     $("g-me").classList.toggle("sealed", G.sealedSet.has(myId));
     const me = G.players.get(myId), alive = me && me.alive;
     $("g-round").textContent = "第" + (m.r + 1) + "問" + (m.br ? "（KOまで）" : " / " + m.total);
     $("g-genre").textContent = GENRES[m.genre] || m.gname || "";
-    $("g-res").hidden = true; $("g-stat").textContent = ""; $("g-stat").className = "gstat"; $("g-timer").style.width = "100%";
+    $("g-res").hidden = true; $("g-stat").textContent = ""; $("g-stat").className = "gstat"; $("g-timer").style.transform = "scaleX(1)";
     renderRoster([]);
     const f = me && me.fighter;
     const aff = "neutral";
@@ -5316,7 +5332,9 @@
     const card = $("g-card"), ch = $("g-choices"); card.textContent = ""; ch.textContent = "";
     // 時計合わせに頼らず「受けとってから何秒後」で出す。通信にかかる時間の半分だけ早める
     const lat = isFinite(bestRtt) ? Math.min(800, bestRtt / 2) : 120;
-    const showAt = role === "host" ? m.at : performance.now() + Math.max(500, (m.wait || COUNTDOWN) - lat);
+    const left0 = (m.wait != null ? m.wait : COUNTDOWN) - lat;
+    const showAt = role === "host" ? m.at : performance.now() + Math.max(0, left0);
+    const qLate = role === "host" ? 0 : Math.max(0, -left0);   // 受けとるのがおそくて、もう問題が出ているはずの時間（その分だけ残り時間をへらし、秒数にたす）
     const cd = el("div", "count3"); card.append(el("div", "genre-big", GENRES[m.genre] || m.gname || ""));
     if(m.gby && G.players.get(m.gby)) card.append(el("div", "gby", G.players.get(m.gby).name + "がえらんだジャンル"));
     if(m.final) card.append(el("div", "finalq", "最終問題！ ダメージ2倍"));
@@ -5352,8 +5370,9 @@
         if(!imgOk) later(() => { if(!imgOk && !G.mfail && !G.res){ G.mfail = true; sendToHost({ t:"mfail", r: m.r }); } }, 2500); }
       if(m.melody){ card.append(el("div", "disc")); const again = el("button", "btn ghost small", "もう一度きく"); again.style.width = "auto"; again.addEventListener("click", () => playMelody(m.melody)); card.append(again); playMelody(m.melody); }
       ch.className = "choices" + (m.choices.some(x => String(x).length > 9) ? " one" : "");
-      const t0 = performance.now(), limit = (m.limit && m.limit[myId]) || BASE_LIMIT;
+      let t0 = performance.now(); const limit = Math.max(1500, ((m.limit && m.limit[myId]) || BASE_LIMIT) - qLate);
       G.qShownAt = t0;
+      requestAnimationFrame(() => { if(G.q === m && !G.answered){ t0 = performance.now(); G.qShownAt = t0; } });   // 画面に出た時刻から数える
       const canAns = alive || (me && !me.gone && m.limit && m.limit[myId]);           // KOされた人も答えられる（敗者復活）
       const lockMs = (m.lock && m.lock[myId]) || 0;
       const list = m.extra && m.extra[myId] ? m.choices.concat([m.extra[myId]]) : m.choices;
@@ -5370,16 +5389,20 @@
         if(m.hide && m.hide[myId] === i) b.classList.add("gone");
         if(G.cutI === i){ b.classList.add("gone", "cut"); b.disabled = true; }
         if(!canAns) b.disabled = true;
-        b.addEventListener("click", () => {
+        // 指がふれた瞬間に答える（クリックを待たない）。秒数は、ふれた時刻で数える（画面が重くても不利にならない）
+        const press = e => {
+          if(e && e.type === "pointerdown" && (e.button > 0 || e.isPrimary === false)) return;
           if(G.answered || !canAns || b.disabled || ch.classList.contains("jammed") || ch.classList.contains("locked")) return; G.answered = true;
-          const ms = performance.now() - t0;
+          const nowT = performance.now(), ts = e && e.timeStamp > t0 && e.timeStamp <= nowT ? e.timeStamp : nowT;
+          const ms = Math.max(0, ts - t0) + qLate;
           b.classList.add("mine"); for(const x of ch.children) x.disabled = true;
           buzz(25);
           $("g-stat").textContent = (ms / 1000).toFixed(2) + "秒で回答！ みんなを待っています…";
           if(G.peekBtn) G.peekBtn.disabled = true;
           G.myPick = { r: m.r, c: i };   // 自分がえらんだ答え（KO中の答えは結果にのらないので、ここで覚えておく）
           sendAns(G, { t:"ans", r: m.r, c: i, ms, k: G.att || 1 });
-        });
+        };
+        b.addEventListener("pointerdown", press); b.addEventListener("click", press);
         ch.appendChild(b);
       });
       if(!lockMs) $("g-stat").textContent = alive ? "" : G.canRev ? "KO中…敗者復活をねらおう！" : "KO中…最後まで見守ろう";
@@ -5387,7 +5410,7 @@
       renderGhost();
       qTimer = setInterval(() => {
         const left = Math.max(0, limit - (performance.now() - t0));
-        $("g-timer").style.width = (left / limit * 100) + "%";
+        $("g-timer").style.transform = "scaleX(" + (left / limit).toFixed(4) + ")";
         $("g-timer").classList.toggle("hurry", left < 3000);
         if(left <= 0){ clearInterval(qTimer); if(!G.answered && canAns){ G.answered = true; for(const x of ch.children) x.disabled = true; $("g-stat").textContent = "時間切れ…"; sendAns(G, { t:"ans", r: m.r, c: -1, ms: limit, k: G.att || 1 }); } }
       }, 80);
@@ -5396,8 +5419,8 @@
   // 答えは、ホストに届いたとわかるまで送り直す（ホストは同じ人の2回目を受けつけないので、二重にはならない）
   function sendAns(G, a){
     sendToHost(a); let n = 0;
-    const again = () => { if(VS.game !== G || G.r !== a.r || G.resR === a.r || (G.ansIds || []).includes(myId) || (a.k || 1) < (G.att || 1) || ++n > 8) return; sendToHost(a); fxTimers.push(setTimeout(again, 1000)); };
-    fxTimers.push(setTimeout(again, 1000));
+    const again = () => { if(VS.game !== G || G.r !== a.r || G.resR === a.r || (G.ansIds || []).includes(myId) || (a.k || 1) < (G.att || 1) || ++n > 12) return; sendToHost(a); fxTimers.push(setTimeout(again, 600)); };
+    fxTimers.push(setTimeout(again, 400));   // 届いたと返事がなければ 0.4秒後から送り直す
   }
   function onAnswered(m){
     const G = VS.game; if(!G || m.r !== G.r || G.res) return;
@@ -5475,7 +5498,7 @@
     if(m.skip){
       $("g-sp").hidden = true;
       const card = $("g-card"); card.textContent = ""; card.append(el("div", "qsmall", "写真を読みこめなかった人がいたので、この問題はノーカウント"));
-      $("g-choices").textContent = ""; $("g-stat").textContent = ""; $("g-skev").textContent = ""; $("g-timer").style.width = "0%";
+      $("g-choices").textContent = ""; $("g-stat").textContent = ""; $("g-skev").textContent = ""; $("g-timer").style.transform = "scaleX(0)";
       return;
     }
     $("g-sp").hidden = true; $("g-card").classList.remove("aff-favorite", "aff-weak", "aff-favorite-q", "aff-weak-q");
@@ -5511,7 +5534,7 @@
       choices.forEach(txt => ch.appendChild(el("button", null, txt)));
     }
     [...ch.children].forEach((b, i) => { b.disabled = true; b.classList.remove("gone"); if(i === m.answer) b.classList.add("correct"); else if(i === myAns) b.classList.add("wrong"); });
-    $("g-timer").style.width = "0%";
+    $("g-timer").style.transform = "scaleX(0)";
     const card = $("g-card"); card.textContent = "";
     const ansBox = el("div", "ansbox"); ansBox.append(el("div", "al", "正解"), el("div", "at", m.atext || choices[m.answer] || ""));
     card.append(el("div", "qsmall", m.prompt || (G.q && G.q.prompt) || ""), ansBox);
@@ -7254,6 +7277,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");ws.src="world.js?v=W20";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W20";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");ws.src="world.js?v=W21";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W21";document.body.appendChild(ss);}</script>
 </body>
 </html>
