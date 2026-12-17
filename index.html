@@ -1310,7 +1310,7 @@
   .bigfx.ko{background:radial-gradient(circle at 50% 45%,rgba(217,75,75,.55),rgba(80,0,0,0) 70%)}
   .bigfx.ko .bf-main{color:#FF4D4D;font-size:76px}
   .bigfx.rev{background:radial-gradient(circle at 50% 45%,rgba(255,216,102,.65),rgba(255,122,28,0) 70%)}
-  .bigfx.rev .bf-main{color:#FFD84D;-webkit-text-stroke:2px #3a1d00;text-shadow:0 6px 0 #3a1d00,0 0 26px rgba(255,184,0,.8)}
+  .bigfx.rev .bf-main{font-size:min(60px,12.5vw);white-space:nowrap;color:#FFD84D;-webkit-text-stroke:2px #3a1d00;text-shadow:0 6px 0 #3a1d00,0 0 26px rgba(255,184,0,.8)}
   .bigfx.fin{background:radial-gradient(circle at 50% 45%,rgba(255,216,77,.5),rgba(0,0,0,0) 70%)}
   .bigfx.fin .bf-main{font-size:72px;color:#FFD84D}
   .bigfx .bf-rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:50%;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.28) 0 6deg,transparent 6deg 18deg);animation:spin 6s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%);mask-image:radial-gradient(circle,#000 8%,transparent 55%)}
@@ -1470,7 +1470,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W22">
+<link rel="stylesheet" href="styles/world.css?v=W23">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C3"></script>
@@ -4893,10 +4893,13 @@
     const nowAlive = live();
     const answers = {}; for(const [k, v] of G.ans) answers[k] = v.c === 9 ? 4 : v.c;
     const streak = {}; for(const p of nowAlive) if(p.ts >= 2) streak[p.id] = p.ts;
+    // 連続1位（いちばん速く正解した回数の連続。だれも正解しなければ止まる）
+    const t1 = correct[0] && correct[0].id;
+    G.run1 = t1 ? (G.run1 && G.run1.id === t1 ? { id: t1, n: G.run1.n + 1 } : { id: t1, n: 1 }) : null;
     G.lastRes = { t:"res", id: G.id, r: G.r, genre: q.genre, prompt: q.prompt, choices: q.choices, answer: q.answer, atext: q.choices[q.answer], qid: q.qid || null, ex: q.ex || "",
             ranking: correct.map(p => ({ id: p.id, ms: Math.round(ms(p.id)), re: G.ans.get(p.id).retry ? 1 : 0 })),
             answers, taken, dealt, why, heal, self: {}, out, guard, weak: {}, skillEvents: [], sealedNext: [],
-            atk: atk.map((p, i) => ({ id: p.id, rank: i + 1 })), solo, final: G.final ? 1 : 0, mult: Math.round(mult * 100) / 100, streak, revive, ab: ev, snipe,
+            atk: atk.map((p, i) => ({ id: p.id, rank: i + 1 })), solo, final: G.final ? 1 : 0, mult: Math.round(mult * 100) / 100, streak, revive, ab: ev, snipe, run1: G.run1,
             hp: Object.fromEntries([...H.players.values()].map(p => [p.id, p.hp])), max: Object.fromEntries([...H.players.values()].map(p => [p.id, p.max])) };
     bcast(G.lastRes); resendRes(G);
     G.timer = setTimeout(afterRes, RESULT_MS + (revive ? 900 : 0) + (solo ? 500 : 0));
@@ -5555,7 +5558,8 @@
         banner(atk.length > 1 ? atk.map((a, i) => (i + 1) + "位 " + names[i]).join("・") + " の攻撃！" : (top.id === myId ? "あなたの攻撃！" : names[0] + "の攻撃！") + st, mine ? "crit" : "");
         sfx("crit");
       }else banner("だれも正解できなかった！", "none");
-      if(m.solo){ const p = G.players.get(m.solo); later(() => { bigFx("solo", (m.solo === myId ? "あなた" : (p ? p.name + "さん" : "")) + "だけ知ってた！", "ひとりだけ正解"); sfx("rev"); }, 350); }
+      if(m.solo && !moments.out.length && !moments.rev && !moments.run){ const p = G.players.get(m.solo); later(() => {   // ほかの見せ場があるときは出さない（演出を重ねすぎない）
+         bigFx("solo", (m.solo === myId ? "あなた" : (p ? p.name + "さん" : "")) + "だけ知ってた！", "ひとりだけ正解"); sfx("rev"); }, 350); }
     }, 450);
     later(() => {
       renderRoster(null, marks);
@@ -5605,12 +5609,11 @@
       const before = G.order.filter(id => prev[id] && prev[id].alive);
       const lead = (ids, hpOf) => { let best = null, bh = -1, tie = false; for(const id of ids){ const h = hpOf(id); if(h > bh){ best = id; bh = h; tie = false; } else if(h === bh) tie = true; } return tie ? null : best; };
       const lb = lead(before, id => prev[id].hp), la = lead(aliveAfter, id => G.players.get(id).hp);
-      const koOthers = out.filter(id => id !== A);
-      if(ratio <= .3 && koOthers.length) rev = { kind: "gekoku", text: "下剋上KO！", sub: nm(A) + " → " + koOthers.map(nm).join("・") };
-      else if(la === A && lb != null && lb !== A && prev[A].hp < prev[lb].hp) rev = { kind: "overtake", text: "逆転！", sub: nm(A) + "がトップに浮上！" };
-      else if(ratio <= .3) rev = { kind: "comeback", text: "起死回生！", sub: "ピンチの" + nm(A) + "が一撃！" };
+      if(la === A && lb != null && lb !== A && prev[A].hp < prev[lb].hp) rev = { kind: "overtake" };   // HPでトップが入れかわった
     }
-    return { A, rev, finish, out, nm };
+    const run = m.run1 && m.run1.id === A && m.run1.n >= 3 ? m.run1.n : 0;   // 3回以上連続1位
+    const win = finish ? aliveAfter[0] || null : null;
+    return { A, rev, run, finish, win, out, nm };
   }
   // ---------- えらぶ時間（最下位のジャンル） ----------
   function pickBox(){ let b = $("g-pick"); if(!b){ b = el("div", "gpick"); b.id = "g-pick"; b.setAttribute("aria-live", "polite"); $("s-game").append(b); } return b; }
@@ -5656,35 +5659,38 @@
     void b.offsetWidth; b.classList.add("on");
   }
   function bodyFx(cls){ document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); later(() => document.body.classList.remove(cls), 900); }
+  // 見せ場の演出は「K.O.」「逆転」「〇回連続1位」だけ。大きな演出は1問に2つまで
   function playMoments(fx){
     const G = VS.game;
+    const who = id => id === myId ? "あなた" : fx.nm(id) + "さん";
     for(const d of $("g-roster").children){
       const id = d.dataset.id;
       if(fx.out.includes(id)){ d.classList.add("koed"); d.append(el("span", "kostamp", "K.O.")); }
-      if(fx.rev && id === fx.A){ d.classList.add("rev"); d.append(el("span", "revtag", fx.rev.kind === "overtake" ? "逆転" : fx.rev.kind === "gekoku" ? "下剋上" : "反撃")); }
+      if(id === fx.A && (fx.rev || fx.run)){ d.classList.add("rev"); d.append(el("span", "revtag", fx.run ? fx.run + "連続1位" : "逆転")); }
     }
-    const revFx = () => { bigFx("rev", fx.rev.text, fx.rev.sub); bodyFx("revflash"); sfx("rev"); buzz([30, 30, 30, 30, 160]); };
+    // 1つ目：KO（決着）。2つ目：連続1位か逆転（同じ人なので1つにまとめる）
+    const q = [];
+    if(fx.out.length && !fx.out.includes(myId)){
+      const names = fx.out.map(who).join("・");
+      q.push(fx.finish
+        ? () => { bodyFx("koshake"); sfx("fin"); buzz([60, 40, 120]); bigFx("fin", "FINISH", fx.win ? who(fx.win) + "の勝ち" : names + " K.O."); }
+        : () => { bodyFx("koshake"); sfx("ko"); buzz([60, 40, 120]); bigFx("ko", "K.O.", names); });
+    }
+    if(!fx.finish && (fx.run || fx.rev)){
+      const main = fx.run ? fx.run + "回連続1位" : "逆転", sub = who(fx.A) + (fx.run && fx.rev ? "・逆転でトップ" : fx.rev ? "がトップに" : "");
+      q.push(() => { bigFx("rev", main, sub); bodyFx("revflash"); sfx("rev"); buzz([30, 30, 30, 30, 160]); });
+    }
     if(fx.out.includes(myId)){
-      // 自分がKO：だれの一撃でやられたかを大きく出す
+      // 自分がKO：だれの攻撃でやられたかを出す
       later(() => {
-        const how = fx.rev ? (fx.rev.kind === "gekoku" ? "下剋上の一撃" : "逆転の一撃") : "一撃";
-        $("ko-by").textContent = fx.A && fx.A !== myId ? fx.nm(fx.A) + "の" + how + "で…" : "HPが0になった…";
-        $("ko-sub").textContent = fx.finish ? "決着！" : G.jamOn ? "このあとは観戦。優勝予想と、1回だけの「おじゃま」ができるよ" : "このあとは観戦。優勝予想ができるよ";
+        $("ko-by").textContent = fx.A && fx.A !== myId ? who(fx.A) + "の攻撃で…" : "HPが0になった…";
+        $("ko-sub").textContent = fx.finish ? "決着" : G.jamOn ? "このあとは観戦。優勝予想と、1回だけの「おじゃま」ができるよ" : "このあとは観戦。優勝予想ができるよ";
         $("ko").hidden = false; sfx("ko"); buzz([120, 60, 220]);
         later(() => { $("ko").hidden = true; renderGhost(); }, 2100);
       }, 300);
       return;
     }
-    if(fx.out.length){
-      later(() => {
-        bodyFx("koshake"); sfx(fx.finish ? "fin" : "ko"); buzz([60, 40, 120]);
-        const who = fx.out.map(fx.nm).join("・");
-        if(fx.rev && fx.rev.kind === "gekoku"){ bigFx("rev", fx.finish ? "下剋上FINISH！" : fx.rev.text, fx.rev.sub); sfx("rev"); }
-        else if(fx.finish) bigFx("fin", "FINISH！", who + " K.O.　決着！");
-        else bigFx("ko", "K.O.！", who + " がKOされた！");
-      }, 300);
-      if(fx.rev && fx.rev.kind !== "gekoku" && !fx.finish) later(revFx, 1700);
-    }else if(fx.rev) later(revFx, 300);
+    q.slice(0, 2).forEach((f, i) => later(f, 300 + i * 1400));
   }
 
   // ---------- KOされた人：観戦パネル（優勝予想・おじゃま） ----------
@@ -7277,6 +7283,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");ws.src="world.js?v=W22";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W22";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");ws.src="world.js?v=W23";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W23";document.body.appendChild(ss);}</script>
 </body>
 </html>
