@@ -7,6 +7,7 @@ const NS = (process.env.N || '10,8,5,3').split(',').map(Number), GAMES = +(proce
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let F = 0, P_ = 0; const fails = [];
 const ok = (n, c, x) => { if(c){ P_++; return; } F++; fails.push(n); console.log('FAIL ' + n + (x !== undefined ? '  ' + JSON.stringify(x).slice(0, 400) : '')); };
+const CAP = 35;   // 1回のダメージの上限
 const atkK = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
@@ -70,8 +71,11 @@ const atkK = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;
         // 正解だけど遅い人は、まちがえた人より少ない（半分）
         const wrong = aliveBefore.filter(id => !rankIds.includes(id) && !evs.some(e => e.id === id && (e.k === 'defense' || e.k === 'endurance')) && taken[id]);
         const slow = rankIds.filter(id => !atk.includes(id) && !evs.some(e => e.id === id && (e.k === 'defense' || e.k === 'endurance')));
-        if(wrong.length && slow.length){ const w = taken[wrong[0]]; for(const id of slow) ok(`N${N} 正解だけど遅い人は半分`, taken[id] > 0 && Math.abs(taken[id] - Math.min(60, Math.round(w / 2))) <= 1 || (w >= 60 && taken[id] <= w), { id, slow: taken[id], wrong: w }); }
+        if(wrong.length && slow.length){ const w = taken[wrong[0]]; for(const id of slow) ok(`N${N} 正解だけど遅い人は半分`, taken[id] > 0 && Math.abs(taken[id] - Math.min(CAP, Math.round(w / 2))) <= 1 || (w >= CAP && taken[id] <= w), { id, slow: taken[id], wrong: w }); }
       }
+      ok(`N${N} 1回のダメージは${CAP}まで`, Object.values(taken).every(d => d <= CAP), taken);
+      // ひとりだけ正解でもダメージは上がらない（倍率に1.5がかからない）
+      if(res.solo) ok(`N${N} ひとりだけ正解でも倍率はふえない`, res.mult <= 1.3 * (res.final ? 2 : 1) + .01, { mult: res.mult, final: res.final });
       if(!atk.length) ok(`N${N} だれも正解しなければダメージなし`, Object.keys(taken).length === 0, taken);
       // HP の計算：前 − ダメージ ＋ 回復 ＝ 後（KO なら 0）
       for(const id of aliveBefore){

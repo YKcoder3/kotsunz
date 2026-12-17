@@ -1470,7 +1470,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W21">
+<link rel="stylesheet" href="styles/world.css?v=W22">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C3"></script>
@@ -1994,7 +1994,7 @@
   const START_HP = 100;                                 // 最初のHPはみんな100
   const atkK = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;        // 攻撃できる順位（2〜4人は1位、5〜7人は2位まで、8〜10人は3位まで）
   const STREAK_MUL = [1, 1, 1.15, 1.3];                 // 攻撃権のある正解の連続：2連続1.15倍、3連続から1.3倍
-  const SOLO_MUL = 1.5, FINAL_MUL = 2, DMG_CAP = 60;    // 自分だけ正解1.5倍・最終問題2倍・1回のダメージの上限
+  const FINAL_MUL = 2, DMG_CAP = 35;    // 最終問題2倍・1回のダメージの上限（2026-12-17 60→35。勝っていた人が1問で一気に減りすぎないように）
   // 「コツン技」（だれでも3連続で使えた狙い撃ち・封印・選択肢ふやし）はなくなり、キャラの能力（v2）になった
   const PICK_MS = 4500;                                 // 最下位がジャンルをえらぶ時間
   const REVIVE_HP = 1, REVIVE_MAX = 20, REVIVE_STEP = 10, REVIVE_PER = 1;   // 敗者復活：HP1でもどる（最大20）。ダメージはほかの人と同じに受ける。攻撃する側（1位など）になったら、攻撃と同時にHP+10（20まで）。1人1バトル1回まで
@@ -4829,7 +4829,7 @@
       const A = atk[0];
       const pw = attackPower(A, q.genre, ms(A.id), G.limit[A.id] || BASE_LIMIT, 1);
       const sm = STREAK_MUL[Math.min(3, A.ts)] || 1; mult *= sm; why[A.id] = pw.why.slice(); if(sm > 1) why[A.id].push(A.ts + "連続");
-      if(correct.length === 1 && alive.length >= 3){ mult *= SOLO_MUL; solo = A.id; }
+      if(correct.length === 1 && alive.length >= 3) solo = A.id;   // ひとりだけ正解：演出だけ（ダメージは上げない）
       if(G.final) mult *= FINAL_MUL;
       // 攻撃する人の能力（いつものダメージにかける）
       let abMul = 1; const AB = A.ab;
@@ -5555,7 +5555,7 @@
         banner(atk.length > 1 ? atk.map((a, i) => (i + 1) + "位 " + names[i]).join("・") + " の攻撃！" : (top.id === myId ? "あなたの攻撃！" : names[0] + "の攻撃！") + st, mine ? "crit" : "");
         sfx("crit");
       }else banner("だれも正解できなかった！", "none");
-      if(m.solo){ const p = G.players.get(m.solo); later(() => { bigFx("solo", (m.solo === myId ? "あなた" : (p ? p.name + "さん" : "")) + "だけ知ってた！", "ダメージ1.5倍"); sfx("rev"); }, 350); }
+      if(m.solo){ const p = G.players.get(m.solo); later(() => { bigFx("solo", (m.solo === myId ? "あなた" : (p ? p.name + "さん" : "")) + "だけ知ってた！", "ひとりだけ正解"); sfx("rev"); }, 350); }
     }, 450);
     later(() => {
       renderRoster(null, marks);
@@ -7277,6 +7277,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");ws.src="world.js?v=W21";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W21";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");ws.src="world.js?v=W22";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W22";document.body.appendChild(ss);}</script>
 </body>
 </html>
