@@ -1470,7 +1470,7 @@
 <link rel="preload" as="image" href="assets/title/title-art.webp?v=T20" fetchpriority="high">
 <link rel="stylesheet" href="styles/title.css?v=T29">
 <link rel="stylesheet" href="styles/screens.css?v=S20">
-<link rel="stylesheet" href="styles/world.css?v=W23">
+<link rel="stylesheet" href="styles/world.css?v=W24">
 <script>/* 表示は学園のワールド表示だけ（以前の切り替えの記録は消す） */try{localStorage.removeItem("kz-ui")}catch(e){}</script>
 <script src="data/kz-characters-v2.js?v=C2"></script>
 <script src="data/kz-gacha-rates.js?v=C3"></script>
@@ -4170,6 +4170,7 @@
       }));
     });
   }
+  const ROOM_STALE = 3 * 3600e3;   // 3時間以上、出し直されていない目印は、終わった部屋とみなす（ホストは部屋にいるあいだ1分ごとに出し直す）
   // 部屋の目印（保存されたメッセージ）が来るのを待つ。来なければ、取り直しを2回まで（電波が悪いときのため）
   function waitRoom(c, code){
     return new Promise(res => {
@@ -4177,7 +4178,7 @@
       const fin = v => { if(done) return; done = true; clearTimeout(t); res(v); };
       const again = () => { if(done) return; if(++n > 2) return fin(false); try{ c.unsubscribe(tRoom(code), () => c.subscribe(tRoom(code), { qos: 1 })); }catch(e){} t = setTimeout(again, 1800); };
       t = setTimeout(again, 1800);
-      c.on("message", (topic, buf) => { if(topic === tRoom(code)){ const d = parse(buf); if(d && d.v) fin(true); } });
+      c.on("message", (topic, buf) => { if(topic === tRoom(code)){ const d = parse(buf); if(d && d.v && !(d.at && Date.now() - d.at > ROOM_STALE)) fin(true); } });
       c.subscribe(tRoom(code), { qos: 1 });
     });
   }
@@ -4254,7 +4255,9 @@
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     const list = brokers(), tok = {};
     const attachLater = c => { if(hostTok !== tok || role !== "host") return false; hostAttach(c, code); };
-    const got = await openFirst(list, { topic: tRoom(code), payload: "", retain: true, qos: 1 }, attachLater);
+    // 切れたときに部屋の目印を消す設定（will）はつけない。iPhoneはLINEなどに切りかえると通信を止めるので、
+    // コードを送っているあいだに部屋が消えて「部屋がありません」になっていた。目印は、部屋を出るときに消す
+    const got = await openFirst(list, undefined, attachLater);
     const c = got ? got.c : null; if(got) brokerIx = got.i;
     busy = false;
     if(!c){ homeStatus("通信サーバーにつながりません。電波を確認して、もう一度ためしてね。", true); if(opts.online) leave("通信サーバーにつながりません。"); return null; }
@@ -4268,6 +4271,7 @@
   function hostAttach(c, code){
     hostCls.push(c);
     const announce = () => pubOn(c, tRoom(code), { v: 1, at: Date.now() }, true);
+    c.kzAnnounce = announce;
     c.on("message", (topic, buf) => {
       if(topic !== tHost(code) || role !== "host") return;
       const d = parse(buf); if(!d || !d.m) return;
@@ -4316,7 +4320,10 @@
     const t0 = performance.now();
     const retry = () => {
       if(role !== "guest" || screen !== "home") return;
-      if(performance.now() - t0 > 20000){ leave("部屋から返事がありません。ホストの人に、部屋の画面を開いておいてもらってね。"); return; }
+      const w = performance.now() - t0;
+      if(w > 180000){ leave("部屋から返事がありません。ホストの人にコツンズを開いてもらってから、もう一度入ってね。"); return; }
+      // ホストがLINEなどを開いていると、もどるまで返事がない。そのあいだは待つ（もどったらすぐ入れる）
+      if(w > 5000) homeStatus("ホストの人がコツンズにもどるのを待っています…（ホストの人はコツンズの画面を開いてね）");
       hello(); joinT = setTimeout(retry, 1500);
     };
     joinT = setTimeout(retry, 1500);
@@ -4334,7 +4341,7 @@
     const tick = () => { if(!hostConn || n++ >= 8) return; sendToHost({ t:"ping", a: performance.now() }); setTimeout(tick, 150); };
     tick();
   }
-  let hbTimer = null, lastHost = 0;
+  let hbTimer = null, lastHost = 0, hbN = 0;
   function startHeartbeat(){
     clearInterval(hbTimer); lastHost = performance.now();
     hbTimer = setInterval(() => {
@@ -4346,6 +4353,7 @@
       }
       if(role === "host" && H && H.online && H.phase === "lobby") onlineTick();
       if(role === "host" && H && !demo){
+        if(++hbN % 30 === 0) for(const c of hostCls) if(c.kzAnnounce && c.connected) c.kzAnnounce();   // 1分ごとに部屋の目印を出し直す
         const hb = hbView();
         for(const c of conns.values()) if(c.open) try{ c.send(hb); }catch(e){}
         for(const p of H.players.values()) if(!p.cpu && p.id !== "host" && !p.gone && performance.now() - p.seen > 20000) dropPlayer(p.id);
@@ -7283,6 +7291,6 @@
     quickLogin: name => { const a = { uid: rid(10), name: String(name || "テスト").slice(0, 10), salt: rid(12), ph: "0".repeat(64), at: Date.now() }; AC.list.push(a); localStorage.setItem(DATA(a.uid), JSON.stringify(blankS(a.name))); enterAs(a); const x = addInst(S.col, pick(KIDS), "test"); S.fid = x.iid; save(); renderHome(); } };
 })();
 </script>
-<script>{var ws=document.createElement("script");ws.src="world.js?v=W23";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W23";document.body.appendChild(ss);}</script>
+<script>{var ws=document.createElement("script");ws.src="world.js?v=W24";document.body.appendChild(ws);var ss=document.createElement("script");ss.src="social.js?v=W24";document.body.appendChild(ss);}</script>
 </body>
 </html>
